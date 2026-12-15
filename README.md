@@ -1,0 +1,13 @@
+# WoW Forever AH scan
+
+Personal tracker for the WoW Forever auction house (US, PvP rule set, Horde),
+using the [Undermine Exchange API](https://undermine.exchange/api.html).
+
+- `collector/collect.py` pulls one snapshot (price and quantity of every item on sale)
+  and stores it in SQLite. Hourly rows are kept 45 days and rolled into daily candles.
+- `.github/workflows/collect.yml` runs it every 30 minutes and saves the database to the
+  `data` branch (`ah.sqlite`), force-pushed as one commit so the repo stays small.
+
+Setup: add the API key as the Actions secret `UE_API_KEY`.
+
+Data is for personal use only, per the Undermine Exchange API terms.

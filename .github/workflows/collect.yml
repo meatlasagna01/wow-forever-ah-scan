@@ -1,0 +1,53 @@
+name: Collect AH snapshot
+
+on:
+  schedule:
+    # Every 30 minutes. Blizzard snapshots are hourly; runs that find no new
+    # snapshot exit early. 30 min keeps a private repo inside the free 2,000 min/month.
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: collect
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch existing database from data branch
+        run: |
+          mkdir -p data
+          if git fetch --depth 1 origin data 2>/dev/null; then
+            git show origin/data:ah.sqlite > data/ah.sqlite || rm -f data/ah.sqlite
+          fi
+
+      - name: Collect snapshot
+        env:
+          UE_API_KEY: ${{ secrets.UE_API_KEY }}
+          UE_REGION: usf
+          UE_RULESET: pvp-horde
+          AH_DB: data/ah.sqlite
+        run: python3 collector/collect.py | tee collect.log
+
+      - name: Save database to data branch
+        if: success()
+        run: |
+          if grep -q "already stored" collect.log; then
+            echo "No new snapshot, nothing to save."
+            exit 0
+          fi
+          cd data
+          git init -q -b data
+          git config user.name "ah-collector"
+          git config user.email "ah-collector@users.noreply.github.com"
+          git add ah.sqlite
+          git commit -q -m "Snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
+          # Single-commit branch, force-pushed, so the repo never grows.
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data:data
