@@ -44,7 +44,9 @@
 
   <section>
     <div class="filters">
-      <input id="q" type="search" placeholder="Search item name or ID">
+      <input id="q" type="search" placeholder="Search all items by name or ID">
+      <label>Category <select id="cat"></select></label>
+      <label>Type <select id="subcat"><option value="">All</option></select></label>
       <label>Min sold/day <input id="minSold" type="number" min="0" step="1" value="1"></label>
       <label>Min discount % <input id="minDisc" type="number" step="1" value=""></label>
       <label><input id="onlyListed" type="checkbox" checked> Listed now</label>
@@ -66,7 +68,10 @@
         <tbody></tbody>
       </table>
     </div>
-    <div id="count" class="muted small-text"></div>
+    <div class="table-foot">
+      <span id="count" class="muted small-text"></span>
+      <button id="more" class="ghost" hidden>Show more</button>
+    </div>
   </section>
 </main>
 

@@ -109,6 +109,7 @@ def main() -> int:
             "n": meta[0] if meta else None,
             "q": meta[1] if meta else None,
             "c": meta[2] if meta else None,
+            "sc": meta[3] if meta else None,
             "price": price if listed_now else None,
             "qty": qty if listed_now else 0,
             "last": price,

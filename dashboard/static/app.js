@@ -11,6 +11,8 @@ let sortKey = "score";
 let sortAsc = false;
 let current = null; // { row, hist }
 let interval = 3600;
+let limit = 300;
+const UNKNOWN = "__unknown";
 let chart = null, qchart = null;
 const bucketCache = new Map();
 
@@ -51,8 +53,12 @@ function filtered() {
   const minDisc = minDiscRaw === "" ? null : parseFloat(minDiscRaw) / 100;
   const onlyListed = document.getElementById("onlyListed").checked;
   const hideGrey = document.getElementById("hideGrey").checked;
+  const cat = document.getElementById("cat").value;
+  const sub = document.getElementById("subcat").value;
   let rows = INDEX.items.filter((r) => {
-    if (q) return (r.n || "").toLowerCase().includes(q) || String(r.id) === q;
+    if (q) return (r.n || "").toLowerCase().includes(q) || String(r.id) === q; // search ignores other filters
+    if (cat === UNKNOWN ? r.c : cat && r.c !== cat) return false;
+    if (sub && r.sc !== sub) return false;
     if (onlyListed && !r.price) return false;
     if (hideGrey && r.q === 0) return false;
     if (minSold && (r.sold == null || r.sold < minSold) && INDEX.snapshots7 > 1) return false;
@@ -73,7 +79,8 @@ function filtered() {
 
 function renderTable() {
   const rows = filtered();
-  const shown = rows.slice(0, 300);
+  const shown = rows.slice(0, limit);
+  document.getElementById("more").hidden = rows.length <= limit;
   document.querySelector("#tbl tbody").innerHTML = shown.map((r) => `
     <tr data-id="${r.id}">
       <td>${itemLink(r)}</td>
@@ -85,7 +92,7 @@ function renderTable() {
       <td class="num">${r.score == null ? "–" : r.score.toFixed(3)}</td>
     </tr>`).join("");
   document.getElementById("count").textContent =
-    `${rows.length.toLocaleString()} items match${rows.length > shown.length ? `, showing the top ${shown.length}` : ""}.`;
+    `${rows.length.toLocaleString()} items match${rows.length > shown.length ? `, showing the top ${shown.length.toLocaleString()}` : ""}.`;
   document.querySelectorAll("#tbl th").forEach((th) => {
     th.classList.toggle("sorted", th.dataset.k === sortKey);
     th.classList.toggle("asc", th.dataset.k === sortKey && sortAsc);
@@ -236,6 +243,34 @@ async function openItem(id) {
   if (window.$WowheadPower) window.$WowheadPower.refreshLinks();
 }
 
+// ---------- categories ----------
+function countBy(rows, key) {
+  const m = new Map();
+  for (const r of rows) if (r[key]) m.set(r[key], (m.get(r[key]) || 0) + 1);
+  return [...m.entries()].sort((a, b) => b[1] - a[1]);
+}
+function setupCategories() {
+  const listed = INDEX.items.filter((r) => r.price);
+  const unknown = listed.filter((r) => !r.c).length;
+  const saved = localStorage.getItem("cat") ?? "Consumable";
+  document.getElementById("cat").innerHTML =
+    `<option value="">All categories</option>` +
+    countBy(listed, "c").map(([c, n]) => `<option value="${escapeHtml(c)}">${escapeHtml(c)} (${n})</option>`).join("") +
+    (unknown ? `<option value="${UNKNOWN}">New Forever items, not categorized (${unknown})</option>` : "");
+  document.getElementById("cat").value = saved;
+  if (document.getElementById("cat").value !== saved) document.getElementById("cat").value = "";
+  fillSub();
+}
+function fillSub() {
+  const cat = document.getElementById("cat").value;
+  localStorage.setItem("cat", cat);
+  const sel = document.getElementById("subcat");
+  const rows = INDEX.items.filter((r) => r.price && cat && cat !== UNKNOWN && r.c === cat);
+  sel.innerHTML = `<option value="">All</option>` +
+    countBy(rows, "sc").map(([c, n]) => `<option value="${escapeHtml(c)}">${escapeHtml(c)} (${n})</option>`).join("");
+  sel.disabled = !rows.length;
+}
+
 // ---------- boot ----------
 async function boot() {
   INDEX = await fetch("data/index.json", { cache: "no-cache" }).then((r) => r.json());
@@ -269,8 +304,11 @@ async function boot() {
     const tr = e.target.closest("tr");
     if (tr) openItem(+tr.dataset.id);
   });
-  ["q", "minSold", "minDisc", "onlyListed", "hideGrey"].forEach((id) =>
-    document.getElementById(id).addEventListener("input", renderTable));
+  setupCategories();
+  ["q", "minSold", "minDisc", "onlyListed", "hideGrey", "subcat"].forEach((id) =>
+    document.getElementById(id).addEventListener("input", () => { limit = 300; renderTable(); }));
+  document.getElementById("cat").addEventListener("input", () => { limit = 300; fillSub(); renderTable(); });
+  document.getElementById("more").addEventListener("click", () => { limit += 500; renderTable(); });
   document.getElementById("d-close").addEventListener("click", () => {
     document.getElementById("detail").hidden = true;
     current = null;
