@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AH Flip Dashboard</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="favicon.svg">
+<script>const whTooltips = { colorLinks: true, iconizeLinks: false, renameLinks: true };</script>
+<script src="https://wow.zamimg.com/js/tooltips.js" defer></script>
+<script src="vendor/lightweight-charts.standalone.production.js"></script>
+</head>
+<body>
+<header>
+  <div>
+    <h1>AH Flip Dashboard</h1>
+    <div id="sub" class="muted">Loading…</div>
+  </div>
+  <div id="fresh" class="pill"></div>
+</header>
+
+<div id="banner" class="banner" hidden></div>
+
+<main>
+  <section id="detail" hidden>
+    <div class="detail-head">
+      <div>
+        <h2 id="d-name"></h2>
+        <div id="d-meta" class="muted"></div>
+      </div>
+      <button id="d-close" class="ghost" aria-label="Close">✕</button>
+    </div>
+    <div id="d-stats" class="stats"></div>
+    <div class="toolbar">
+      <span class="muted">Candle:</span>
+      <div id="intervals" class="seg"></div>
+    </div>
+    <div id="chart" class="chart"></div>
+    <div class="chart-caption muted">Bars under the candles: estimated units sold per candle (drops in listed quantity).</div>
+    <div id="qchart" class="chart small"></div>
+    <div class="chart-caption muted">Units listed.</div>
+    <div id="d-times" class="times"></div>
+  </section>
+
+  <section>
+    <div class="filters">
+      <input id="q" type="search" placeholder="Search item name or ID">
+      <label>Min sold/day <input id="minSold" type="number" min="0" step="1" value="1"></label>
+      <label>Min discount % <input id="minDisc" type="number" step="1" value=""></label>
+      <label><input id="onlyListed" type="checkbox" checked> Listed now</label>
+      <label><input id="hideGrey" type="checkbox" checked> Hide grey items</label>
+    </div>
+    <div class="table-wrap">
+      <table id="tbl">
+        <thead>
+          <tr>
+            <th data-k="n">Item</th>
+            <th data-k="price" class="num">Price</th>
+            <th data-k="med7" class="num">7d median</th>
+            <th data-k="disc" class="num">Discount</th>
+            <th data-k="sold" class="num">Est. sold/day</th>
+            <th data-k="qty" class="num">Listed</th>
+            <th data-k="score" class="num">Flip score</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div id="count" class="muted small-text"></div>
+  </section>
+</main>
+
+<footer class="muted small-text">
+  Data: Undermine Exchange API (personal use). Item names: wow-classic-items (MIT) and Wowhead tooltips.
+  Prices shown in gold. Discount compares the current lowest price to its 7-day median.
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
