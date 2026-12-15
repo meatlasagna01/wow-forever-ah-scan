@@ -16,7 +16,7 @@ Env:
   UE_REGION       default "usf" (US, WoW Forever)
   UE_RULESET      default "pvp-horde"
   AH_DB           default "data/ah.sqlite"
-  RETENTION_DAYS  default 45
+  RETENTION_DAYS  default 30
 """
 
 from __future__ import annotations
@@ -34,7 +34,7 @@ API = "https://api.undermine.exchange"
 REGION = os.environ.get("UE_REGION", "usf")
 RULESET = os.environ.get("UE_RULESET", "pvp-horde")
 DB_PATH = os.environ.get("AH_DB", "data/ah.sqlite")
-RETENTION_DAYS = int(os.environ.get("RETENTION_DAYS", "45"))
+RETENTION_DAYS = int(os.environ.get("RETENTION_DAYS", "30"))
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS snapshots (

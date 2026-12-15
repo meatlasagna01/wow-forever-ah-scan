@@ -24,8 +24,12 @@ jobs:
       - name: Fetch existing database from data branch
         run: |
           mkdir -p data
-          if git fetch --depth 1 origin data 2>/dev/null; then
-            git show origin/data:ah.sqlite > data/ah.sqlite || rm -f data/ah.sqlite
+          # The database is stored xz-compressed (about 10x smaller) to stay well under
+          # GitHub's 100 MB file limit. If the branch exists but can't be read, fail
+          # rather than start over and overwrite the history.
+          if git ls-remote --exit-code --heads origin data >/dev/null; then
+            git fetch --depth 1 origin data
+            git show FETCH_HEAD:ah.sqlite.xz | xz -d > data/ah.sqlite
           fi
 
       - name: Collect snapshot
@@ -34,6 +38,7 @@ jobs:
           UE_REGION: usf
           UE_RULESET: pvp-horde
           AH_DB: data/ah.sqlite
+          RETENTION_DAYS: "30"
         run: python3 collector/collect.py | tee collect.log
 
       - name: Save database to data branch
@@ -44,10 +49,11 @@ jobs:
             exit 0
           fi
           cd data
+          xz -6 -T0 -k -f ah.sqlite
           git init -q -b data
           git config user.name "ah-collector"
           git config user.email "ah-collector@users.noreply.github.com"
-          git add ah.sqlite
+          git add ah.sqlite.xz
           git commit -q -m "Snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
           # Single-commit branch, force-pushed, so the repo never grows.
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data:data
