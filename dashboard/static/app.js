@@ -256,7 +256,7 @@ function setupCategories() {
   const unknown = listed.filter((r) => !r.c).length;
   const saved = localStorage.getItem("cat2") ?? (INDEX.watch_count ? WATCH : "Consumable");
   document.getElementById("cat").innerHTML =
-    (INDEX.watch_count ? `<option value="${WATCH}">★ Watchlist: flasks and herbs (${INDEX.watch_count})</option>` : "") +
+    (INDEX.watch_count ? `<option value="${WATCH}">★ Watchlist: flasks, herbs, elixirs (${INDEX.watch_count})</option>` : "") +
     `<option value="">All categories</option>` +
     countBy(listed, "c").map(([c, n]) => `<option value="${escapeHtml(c)}">${escapeHtml(c)} (${n})</option>`).join("") +
     (unknown ? `<option value="${UNKNOWN}">New Forever items, not categorized (${unknown})</option>` : "");

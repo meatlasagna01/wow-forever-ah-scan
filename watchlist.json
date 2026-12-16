@@ -1,26 +1,200 @@
 {
-  "_comment": "Priority items. Full hourly history is kept forever, gaps are refilled from the API, and they get their own alerts and dashboard view.",
+  "_comment": "Priority items (flasks, herbs, elixirs). Full hourly history is kept forever, gaps are refilled from the API, and they get their own alerts and dashboard view.",
   "items": [
-    {"id": 274273, "name": "Flask of Natural Accuracy", "group": "Flask"},
-    {"id": 274274, "name": "Flask of Natural Aggression", "group": "Flask"},
-    {"id": 274275, "name": "Flask of Natural Precision", "group": "Flask"},
-    {"id": 274276, "name": "Flask of Natural Swiftness", "group": "Flask"},
-    {"id": 13513, "name": "Flask of Chromatic Resistance", "group": "Flask"},
-    {"id": 13511, "name": "Flask of Distilled Wisdom", "group": "Flask"},
-    {"id": 13506, "name": "Flask of Petrification", "group": "Flask"},
-    {"id": 13512, "name": "Flask of Supreme Power", "group": "Flask"},
-    {"id": 13510, "name": "Flask of the Titans", "group": "Flask"},
-    {"id": 13468, "name": "Black Lotus", "group": "Herb"},
-    {"id": 248821, "name": "Demonsage", "group": "Herb"},
-    {"id": 248822, "name": "Death Lotus", "group": "Herb"},
-    {"id": 248823, "name": "Marefoil", "group": "Herb"},
-    {"id": 13463, "name": "Dreamfoil", "group": "Herb"},
-    {"id": 8846, "name": "Gromsblood", "group": "Herb"},
-    {"id": 8845, "name": "Ghost Mushroom", "group": "Herb"},
-    {"id": 249399, "name": "Frilled Lichen", "group": "Herb"},
-    {"id": 8839, "name": "Blindweed", "group": "Herb"},
-    {"id": 8836, "name": "Arthas' Tears", "group": "Herb"},
-    {"id": 13466, "name": "Plaguebloom", "group": "Herb"},
-    {"id": 4625, "name": "Firebloom", "group": "Herb"}
+    {
+      "id": 274273,
+      "name": "Flask of Natural Accuracy",
+      "group": "Flask"
+    },
+    {
+      "id": 274274,
+      "name": "Flask of Natural Aggression",
+      "group": "Flask"
+    },
+    {
+      "id": 274275,
+      "name": "Flask of Natural Precision",
+      "group": "Flask"
+    },
+    {
+      "id": 274276,
+      "name": "Flask of Natural Swiftness",
+      "group": "Flask"
+    },
+    {
+      "id": 13513,
+      "name": "Flask of Chromatic Resistance",
+      "group": "Flask"
+    },
+    {
+      "id": 13511,
+      "name": "Flask of Distilled Wisdom",
+      "group": "Flask"
+    },
+    {
+      "id": 13506,
+      "name": "Flask of Petrification",
+      "group": "Flask"
+    },
+    {
+      "id": 13512,
+      "name": "Flask of Supreme Power",
+      "group": "Flask"
+    },
+    {
+      "id": 13510,
+      "name": "Flask of the Titans",
+      "group": "Flask"
+    },
+    {
+      "id": 13468,
+      "name": "Black Lotus",
+      "group": "Herb"
+    },
+    {
+      "id": 248821,
+      "name": "Demonsage",
+      "group": "Herb"
+    },
+    {
+      "id": 248822,
+      "name": "Death Lotus",
+      "group": "Herb"
+    },
+    {
+      "id": 248823,
+      "name": "Marefoil",
+      "group": "Herb"
+    },
+    {
+      "id": 13463,
+      "name": "Dreamfoil",
+      "group": "Herb"
+    },
+    {
+      "id": 8846,
+      "name": "Gromsblood",
+      "group": "Herb"
+    },
+    {
+      "id": 8845,
+      "name": "Ghost Mushroom",
+      "group": "Herb"
+    },
+    {
+      "id": 249399,
+      "name": "Frilled Lichen",
+      "group": "Herb"
+    },
+    {
+      "id": 8839,
+      "name": "Blindweed",
+      "group": "Herb"
+    },
+    {
+      "id": 8836,
+      "name": "Arthas' Tears",
+      "group": "Herb"
+    },
+    {
+      "id": 13466,
+      "name": "Plaguebloom",
+      "group": "Herb"
+    },
+    {
+      "id": 4625,
+      "name": "Firebloom",
+      "group": "Herb"
+    },
+    {
+      "id": 250328,
+      "name": "Elixir of Cunning",
+      "group": "Elixir"
+    },
+    {
+      "id": 250350,
+      "name": "Elixir of Ferocity",
+      "group": "Elixir"
+    },
+    {
+      "id": 250335,
+      "name": "Elixir of Greater Fortitude",
+      "group": "Elixir"
+    },
+    {
+      "id": 250347,
+      "name": "Elixir of Greater Spirit",
+      "group": "Elixir"
+    },
+    {
+      "id": 250343,
+      "name": "Elixir of Nature Power",
+      "group": "Elixir"
+    },
+    {
+      "id": 250338,
+      "name": "Elixir of Sages",
+      "group": "Elixir"
+    },
+    {
+      "id": 250351,
+      "name": "Elixir of the Grizzly",
+      "group": "Elixir"
+    },
+    {
+      "id": 250337,
+      "name": "Elixir of the Owl",
+      "group": "Elixir"
+    },
+    {
+      "id": 250329,
+      "name": "Elixir of the Phalanx",
+      "group": "Elixir"
+    },
+    {
+      "id": 250348,
+      "name": "Elixir of the Whale",
+      "group": "Elixir"
+    },
+    {
+      "id": 250336,
+      "name": "Elixir of Wicked Regeneration",
+      "group": "Elixir"
+    },
+    {
+      "id": 250333,
+      "name": "Greater Cleric's Elixir",
+      "group": "Elixir"
+    },
+    {
+      "id": 250341,
+      "name": "Greater Mageblood Elixir",
+      "group": "Elixir"
+    },
+    {
+      "id": 9206,
+      "name": "Elixir of Greater Strength",
+      "group": "Elixir"
+    },
+    {
+      "id": 13454,
+      "name": "Greater Arcane Elixir",
+      "group": "Elixir"
+    },
+    {
+      "id": 13452,
+      "name": "Elixir of the Mongoose",
+      "group": "Elixir"
+    },
+    {
+      "id": 13453,
+      "name": "Elixir of Brute Force",
+      "group": "Elixir"
+    },
+    {
+      "id": 250332,
+      "name": "Cleric's Elixir",
+      "group": "Elixir"
+    }
   ]
 }

@@ -221,8 +221,8 @@ def main() -> int:
     if new and watch:
         store_watch(db, payload, watch)
         refill_watch(db, key, watch)
-    elif watch and not db.execute("SELECT 1 FROM watch_hourly LIMIT 1").fetchone():
-        # First run after adding a watchlist: backfill even without a new snapshot.
+    elif watch and set(watch) - {r[0] for r in db.execute("SELECT DISTINCT item FROM watch_hourly")}:
+        # Items newly added to the watchlist: backfill right away, even without a new snapshot.
         store_watch(db, payload, watch)
         refill_watch(db, key, watch)
         print("watchlist backfilled")
