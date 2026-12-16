@@ -1,0 +1,26 @@
+{
+  "_comment": "Priority items. Full hourly history is kept forever, gaps are refilled from the API, and they get their own alerts and dashboard view.",
+  "items": [
+    {"id": 274273, "name": "Flask of Natural Accuracy", "group": "Flask"},
+    {"id": 274274, "name": "Flask of Natural Aggression", "group": "Flask"},
+    {"id": 274275, "name": "Flask of Natural Precision", "group": "Flask"},
+    {"id": 274276, "name": "Flask of Natural Swiftness", "group": "Flask"},
+    {"id": 13513, "name": "Flask of Chromatic Resistance", "group": "Flask"},
+    {"id": 13511, "name": "Flask of Distilled Wisdom", "group": "Flask"},
+    {"id": 13506, "name": "Flask of Petrification", "group": "Flask"},
+    {"id": 13512, "name": "Flask of Supreme Power", "group": "Flask"},
+    {"id": 13510, "name": "Flask of the Titans", "group": "Flask"},
+    {"id": 13468, "name": "Black Lotus", "group": "Herb"},
+    {"id": 248821, "name": "Demonsage", "group": "Herb"},
+    {"id": 248822, "name": "Death Lotus", "group": "Herb"},
+    {"id": 248823, "name": "Marefoil", "group": "Herb"},
+    {"id": 13463, "name": "Dreamfoil", "group": "Herb"},
+    {"id": 8846, "name": "Gromsblood", "group": "Herb"},
+    {"id": 8845, "name": "Ghost Mushroom", "group": "Herb"},
+    {"id": 249399, "name": "Frilled Lichen", "group": "Herb"},
+    {"id": 8839, "name": "Blindweed", "group": "Herb"},
+    {"id": 8836, "name": "Arthas' Tears", "group": "Herb"},
+    {"id": 13466, "name": "Plaguebloom", "group": "Herb"},
+    {"id": 4625, "name": "Firebloom", "group": "Herb"}
+  ]
+}

@@ -13,6 +13,7 @@ let current = null; // { row, hist }
 let interval = 3600;
 let limit = 300;
 const UNKNOWN = "__unknown";
+const WATCH = "__watch";
 let chart = null, qchart = null;
 const bucketCache = new Map();
 
@@ -57,6 +58,7 @@ function filtered() {
   const sub = document.getElementById("subcat").value;
   let rows = INDEX.items.filter((r) => {
     if (q) return (r.n || "").toLowerCase().includes(q) || String(r.id) === q; // search ignores other filters
+    if (cat === WATCH) return !!r.w && (!sub || r.w === sub); // watchlist: always show every item
     if (cat === UNKNOWN ? r.c : cat && r.c !== cat) return false;
     if (sub && r.sc !== sub) return false;
     if (onlyListed && !r.price) return false;
@@ -83,7 +85,7 @@ function renderTable() {
   document.getElementById("more").hidden = rows.length <= limit;
   document.querySelector("#tbl tbody").innerHTML = shown.map((r) => `
     <tr data-id="${r.id}">
-      <td>${itemLink(r)}</td>
+      <td>${r.w ? '<span class="star" title="Watchlist">★</span> ' : ""}${itemLink(r)}</td>
       <td class="num">${gold(r.price)}</td>
       <td class="num">${gold(r.med7)}</td>
       <td class="num ${r.disc > 0 ? "pos" : r.disc < 0 ? "neg" : ""}">${pct(r.disc)}</td>
@@ -252,8 +254,9 @@ function countBy(rows, key) {
 function setupCategories() {
   const listed = INDEX.items.filter((r) => r.price);
   const unknown = listed.filter((r) => !r.c).length;
-  const saved = localStorage.getItem("cat") ?? "Consumable";
+  const saved = localStorage.getItem("cat2") ?? (INDEX.watch_count ? WATCH : "Consumable");
   document.getElementById("cat").innerHTML =
+    (INDEX.watch_count ? `<option value="${WATCH}">★ Watchlist: flasks and herbs (${INDEX.watch_count})</option>` : "") +
     `<option value="">All categories</option>` +
     countBy(listed, "c").map(([c, n]) => `<option value="${escapeHtml(c)}">${escapeHtml(c)} (${n})</option>`).join("") +
     (unknown ? `<option value="${UNKNOWN}">New Forever items, not categorized (${unknown})</option>` : "");
@@ -263,11 +266,12 @@ function setupCategories() {
 }
 function fillSub() {
   const cat = document.getElementById("cat").value;
-  localStorage.setItem("cat", cat);
+  localStorage.setItem("cat2", cat);
   const sel = document.getElementById("subcat");
-  const rows = INDEX.items.filter((r) => r.price && cat && cat !== UNKNOWN && r.c === cat);
+  const isWatch = cat === WATCH;
+  const rows = isWatch ? INDEX.items.filter((r) => r.w) : INDEX.items.filter((r) => r.price && cat && cat !== UNKNOWN && r.c === cat);
   sel.innerHTML = `<option value="">All</option>` +
-    countBy(rows, "sc").map(([c, n]) => `<option value="${escapeHtml(c)}">${escapeHtml(c)} (${n})</option>`).join("");
+    countBy(rows, isWatch ? "w" : "sc").map(([c, n]) => `<option value="${escapeHtml(c)}">${escapeHtml(c)} (${n})</option>`).join("");
   sel.disabled = !rows.length;
 }
 
@@ -284,8 +288,9 @@ async function boot() {
   if (INDEX.snapshots7 < 24) {
     banner.hidden = false;
     banner.textContent = `Still collecting: ${INDEX.snapshots7} hourly snapshot${INDEX.snapshots7 === 1 ? "" : "s"} so far. ` +
-      `Flip scores need 24 (about a day); best buy and sell times need 3 days. Sorted by listed quantity until then.`;
-    sortKey = INDEX.snapshots7 > 1 ? "sold" : "qty";
+      `Flip scores need 24 (about a day); best buy and sell times need 3 days.` +
+      (INDEX.watch_count ? " Watchlist items already include about 14 days of history pulled from the API." : "");
+    if (!INDEX.watch_count) sortKey = INDEX.snapshots7 > 1 ? "sold" : "qty";
   }
 
   document.getElementById("intervals").innerHTML =

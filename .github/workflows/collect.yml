@@ -51,7 +51,8 @@ jobs:
       - name: Build dashboard
         if: success()
         run: |
-          if grep -q "already stored" collect.log && [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
+          if grep -q "already stored" collect.log && ! grep -q "watchlist backfilled" collect.log \
+             && [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
             echo "skip=1" >> "$GITHUB_ENV"; exit 0
           fi
           python3 dashboard/build.py data/ah.sqlite site
@@ -67,7 +68,7 @@ jobs:
       - name: Save database to data branch
         if: success()
         run: |
-          if grep -q "already stored" collect.log && [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
+          if [ "${skip:-0}" = "1" ]; then
             echo "No new snapshot, nothing to save."
             exit 0
           fi
@@ -80,6 +81,24 @@ jobs:
           git commit -q -m "Snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
           # Single-commit branch, force-pushed, so the repo never grows.
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data:data
+
+      - name: Back up watchlist history (append-only branch)
+        if: success() && env.skip != '1'
+        run: |
+          python3 collector/export_watch.py data/ah.sqlite wh
+          cd wh
+          git init -q -b watch-history
+          git config user.name "ah-collector"
+          git config user.email "ah-collector@users.noreply.github.com"
+          REMOTE="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          if git ls-remote --exit-code --heads "$REMOTE" watch-history >/dev/null; then
+            git fetch -q --depth 1 "$REMOTE" watch-history
+            git reset -q --soft FETCH_HEAD
+          fi
+          git add -A
+          git diff --cached --quiet && { echo "No watchlist changes."; exit 0; }
+          git commit -q -m "Watchlist $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q "$REMOTE" watch-history:watch-history
 
       - name: Deploy to Cloudflare Pages
         if: success() && env.skip != '1' && env.HAS_CF == 'true'

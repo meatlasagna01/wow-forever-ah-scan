@@ -65,11 +65,41 @@ def main() -> int:
     ):
         hourly[item].append((snap, price, qty))
 
+    # Watchlist items: use their permanent, gap-filled history (includes quantity-0 hours).
+    try:
+        wl = json.load(open(os.path.join(HERE, "..", "watchlist.json"), encoding="utf-8"))["items"]
+        watch = {x["id"]: x["group"] for x in wl}
+        watch_names = {x["id"]: x["name"] for x in wl}
+    except FileNotFoundError:
+        watch, watch_names = {}, {}
+    has_watch = db.execute("SELECT name FROM sqlite_master WHERE name = 'watch_hourly'").fetchone()
+    watch_series: dict[int, list[tuple[str, int, int]]] = defaultdict(list)
+    if has_watch:
+        for item, snap, price, qty in db.execute(
+            "SELECT item, snapshot, price, quantity FROM watch_hourly ORDER BY item, snapshot"
+        ):
+            watch_series[item].append((snap, price, qty))
+        for item, series in watch_series.items():
+            # Our scan and the API refill can stamp the same Blizzard snapshot a few seconds apart.
+            merged: list[tuple[str, int, int]] = []
+            for row in series:
+                if merged and iso_to_epoch(row[0]) - iso_to_epoch(merged[-1][0]) < 900:
+                    merged[-1] = row
+                else:
+                    merged.append(row)
+            hourly[item] = merged
+
     daily: dict[int, list] = defaultdict(list)
     for row in db.execute(
         "SELECT item, day, open, high, low, close, avg_qty FROM daily ORDER BY item, day"
     ):
         daily[row[0]].append([row[1], row[2], row[3], row[4], row[5], round(row[6], 1)])
+    if has_watch:
+        for item, day, price, qty in db.execute("SELECT item, day, price, quantity FROM watch_daily ORDER BY item, day"):
+            if item in watch and not any(d[0] == day for d in daily[item]):
+                daily[item].append([day, price, price, price, price, qty])
+        for item in watch:
+            daily[item].sort()
 
     rows = []
     buckets: dict[int, dict] = defaultdict(dict)
@@ -78,11 +108,13 @@ def main() -> int:
         if not recent:
             continue
         last_snap, price, qty = series[-1]
-        listed_now = last_snap == latest
+        listed_now = last_snap == latest and qty > 0
+        is_watch = item in watch_series
+        timeline = [s for s, _, _ in recent] if is_watch else snaps7
 
-        prices7 = [p for _, p, _ in recent]
+        prices7 = [p for _, p, q in recent if q > 0] or [p for _, p, _ in recent]
         cut30 = (now - timedelta(days=30)).isoformat().replace("+00:00", "Z")
-        prices30 = [p for s, p, _ in series if s >= cut30]
+        prices30 = [p for s, p, q in series if s >= cut30 and q > 0] or [p for s, p, _ in series if s >= cut30]
         med7 = statistics.median(prices7)
         med30 = statistics.median(prices30)
 
@@ -90,13 +122,13 @@ def main() -> int:
         sold = 0
         prev_q = None
         by_snap = {s: q for s, _, q in recent}
-        for s in snaps7:
+        for s in timeline:
             q = by_snap.get(s, 0)
             if prev_q is not None and q < prev_q:
                 sold += prev_q - q
             prev_q = q
-        span_days = max((iso_to_epoch(snaps7[-1]) - iso_to_epoch(snaps7[0])) / 86400, 1 / 24)
-        sold_day = sold / span_days if len(snaps7) > 1 else None
+        span_days = max((iso_to_epoch(timeline[-1]) - iso_to_epoch(timeline[0])) / 86400, 1 / 24)
+        sold_day = sold / span_days if len(timeline) > 1 else None
 
         discount = (1 - price / med7) if listed_now and med7 else None
         score = None
@@ -104,6 +136,9 @@ def main() -> int:
             score = discount * math.log10(1 + sold_day)
 
         meta = names.get(str(item))
+        if item in watch_names:  # watchlist names win (Forever renamed some items)
+            meta = [watch_names[item], meta[1] if meta else 1, meta[2] if meta else "Consumable" if watch[item] == "Flask" else "Trade Goods",
+                    meta[3] if meta else watch[item]]
         rows.append({
             "id": item,
             "n": meta[0] if meta else None,
@@ -119,7 +154,8 @@ def main() -> int:
             "high30": max(prices30),
             "disc": round(discount, 4) if discount is not None else None,
             "sold": round(sold_day, 1) if sold_day is not None else None,
-            "pres": round(len(recent) / len(snaps7), 3),
+            "pres": round(sum(1 for _, _, q in recent if q > 0) / len(timeline), 3),
+            "w": watch.get(item),
             "score": round(score, 4) if score is not None else None,
             "n7": len(prices7),
         })
@@ -136,6 +172,7 @@ def main() -> int:
         "snapshots7": len(snaps7),
         "first": snaps[0],
         "buckets": BUCKETS,
+        "watch_count": len(watch),
         "items": rows,
     }
     with open(os.path.join(out, "data", "index.json"), "w", encoding="utf-8") as f:

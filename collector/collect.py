@@ -35,6 +35,7 @@ REGION = os.environ.get("UE_REGION", "usf")
 RULESET = os.environ.get("UE_RULESET", "pvp-horde")
 DB_PATH = os.environ.get("AH_DB", "data/ah.sqlite")
 RETENTION_DAYS = int(os.environ.get("RETENTION_DAYS", "30"))
+WATCHLIST = os.environ.get("WATCHLIST", "watchlist.json")
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS snapshots (
@@ -51,6 +52,22 @@ CREATE TABLE IF NOT EXISTS prices (
   PRIMARY KEY (item, snapshot)
 ) WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS prices_snapshot ON prices(snapshot);
+CREATE TABLE IF NOT EXISTS watch_hourly (
+  item INTEGER NOT NULL,
+  snapshot TEXT NOT NULL,
+  price INTEGER NOT NULL,
+  quantity INTEGER NOT NULL,
+  source TEXT NOT NULL,            -- 'scan' (our snapshot) or 'api' (refilled from hourly history)
+  PRIMARY KEY (item, snapshot)
+) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS watch_daily (
+  item INTEGER NOT NULL,
+  day TEXT NOT NULL,
+  price INTEGER,
+  quantity INTEGER,
+  PRIMARY KEY (item, day)
+) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT);
 CREATE TABLE IF NOT EXISTS daily (
   day TEXT NOT NULL,
   item INTEGER NOT NULL,
@@ -97,6 +114,68 @@ def store(db: sqlite3.Connection, payload: dict) -> bool:
     return True
 
 
+def load_watchlist() -> list[int]:
+    try:
+        with open(WATCHLIST, encoding="utf-8") as f:
+            return [int(x["id"]) for x in json.load(f)["items"]]
+    except FileNotFoundError:
+        return []
+
+
+def store_watch(db: sqlite3.Connection, payload: dict, watch: list[int]) -> None:
+    """Record every watchlist item in this snapshot, including quantity 0 when not listed."""
+    result = payload["result"]
+    snapshot = result["snapshot"]
+    items = result["items"]
+    rows = []
+    for item in watch:
+        r = items.get(str(item))
+        if r:
+            rows.append((item, snapshot, int(r["price"]), int(r.get("quantity", 0)), "scan"))
+        else:
+            last = db.execute(
+                "SELECT price FROM watch_hourly WHERE item = ? ORDER BY snapshot DESC LIMIT 1", (item,)
+            ).fetchone()
+            if last:
+                rows.append((item, snapshot, last[0], 0, "scan"))
+    with db:
+        db.executemany("INSERT OR REPLACE INTO watch_hourly VALUES (?,?,?,?,?)", rows)
+
+
+def refill_watch(db: sqlite3.Connection, key: str, watch: list[int]) -> None:
+    """Fill gaps from the API's ~14-day hourly history and full daily history (3 points per call).
+
+    Runs on every new snapshot, so as long as any run succeeds within 14 days, no hour is lost.
+    Daily history is fetched once per UTC day.
+    """
+    today = datetime.now(timezone.utc).date().isoformat()
+    row = db.execute("SELECT v FROM meta WHERE k = 'watch_daily_fetched'").fetchone()
+    do_daily = not row or row[0] != today
+    added = 0
+    for item in watch:
+        try:
+            h = api_get(f"/v1/realm/{REGION}/{RULESET}/items/{item}/hourly.json", key)["result"]["hourly"]
+            with db:
+                cur = db.executemany(
+                    "INSERT OR IGNORE INTO watch_hourly VALUES (?,?,?,?, 'api')",
+                    [(item, x["snapshot"], int(x["price"]), int(x.get("quantity", 0))) for x in h],
+                )
+                added += cur.rowcount
+            if do_daily:
+                d = api_get(f"/v1/realm/{REGION}/{RULESET}/items/{item}/daily.json", key)["result"]["daily"]
+                with db:
+                    db.executemany(
+                        "INSERT OR REPLACE INTO watch_daily VALUES (?,?,?,?)",
+                        [(item, x["day"], int(x["price"]), int(x.get("quantity", 0))) for x in d],
+                    )
+        except (urllib.error.URLError, KeyError, ValueError) as e:
+            print(f"watchlist refill failed for {item}: {e}", file=sys.stderr)
+    if do_daily:
+        with db:
+            db.execute("INSERT OR REPLACE INTO meta VALUES ('watch_daily_fetched', ?)", (today,))
+    print(f"watchlist: refilled {added} hourly rows{' + daily history' if do_daily else ''}")
+
+
 def rollup_and_prune(db: sqlite3.Connection) -> None:
     """Roll complete UTC days into `daily`, then drop hourly rows past retention."""
     today = datetime.now(timezone.utc).date().isoformat()
@@ -138,6 +217,15 @@ def main() -> int:
     new = store(db, payload)
     snap = payload["result"]["snapshot"]
     print(f"snapshot {snap}: {'stored' if new else 'already stored, skipped'}")
+    watch = load_watchlist()
+    if new and watch:
+        store_watch(db, payload, watch)
+        refill_watch(db, key, watch)
+    elif watch and not db.execute("SELECT 1 FROM watch_hourly LIMIT 1").fetchone():
+        # First run after adding a watchlist: backfill even without a new snapshot.
+        store_watch(db, payload, watch)
+        refill_watch(db, key, watch)
+        print("watchlist backfilled")
     if new:
         rollup_and_prune(db)
         db.execute("VACUUM")

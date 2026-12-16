@@ -50,3 +50,4 @@ button.ghost { background: none; border: 1px solid var(--line); color: var(--tex
 .times { margin-top: 12px; display: grid; gap: 6px; }
 a { color: inherit; }
 footer { padding: 12px 20px 24px; }
+.star { color: var(--accent); }

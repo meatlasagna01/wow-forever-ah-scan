@@ -44,6 +44,8 @@ COOLDOWN_H = float(os.environ.get("ALERT_COOLDOWN_HOURS", "12"))
 SUMMARY_HOUR = int(os.environ.get("SUMMARY_HOUR", "9"))
 TZ = ZoneInfo(os.environ.get("SUMMARY_TZ", "America/New_York"))
 MIN_SAMPLES = 24
+WATCH_MIN_DISC = float(os.environ.get("WATCH_MIN_DISCOUNT", "0.10"))
+WATCH_COOLDOWN_H = float(os.environ.get("WATCH_COOLDOWN_HOURS", "6"))
 
 GREEN, RED, GOLD, GREY = 0x2FBF71, 0xE5534B, 0xD9A441, 0x8A92A3
 
@@ -102,16 +104,38 @@ def instant_alerts(db: sqlite3.Connection, index: dict) -> int:
     now = datetime.now(timezone.utc)
     cutoff = (now - timedelta(hours=COOLDOWN_H)).isoformat()
     recent = {row[0] for row in db.execute("SELECT item FROM alert_log WHERE sent_at >= ?", (cutoff,))}
+    wcut = (now - timedelta(hours=WATCH_COOLDOWN_H)).isoformat()
+    wrecent = {row[0] for row in db.execute("SELECT item FROM alert_log WHERE sent_at >= ?", (wcut,))}
+    watch_hits = [
+        r for r in index["items"]
+        if r.get("w") and r.get("price") and r.get("disc") is not None and r["n7"] >= MIN_SAMPLES
+        and r["disc"] >= WATCH_MIN_DISC and r["id"] not in wrecent
+    ]
+    watch_hits.sort(key=lambda r: r["disc"], reverse=True)
     hits = [
         r for r in index["items"]
-        if in_scope(r) and r.get("price") and r.get("disc") is not None and r.get("sold") is not None
+        if not r.get("w") and in_scope(r) and r.get("price") and r.get("disc") is not None and r.get("sold") is not None
         and r["n7"] >= MIN_SAMPLES and r["disc"] >= MIN_DISC and r["sold"] >= MIN_SOLD
         and r["id"] not in recent
     ]
     hits.sort(key=lambda r: r.get("score") or 0, reverse=True)
     hits = hits[:10]
+    if watch_hits:
+        post({"embeds": [{
+            "title": f"⭐ Watchlist: {len(watch_hits)} below normal",
+            "description": "\n".join(
+                f"**{link(r)}** {gold(r['price'])}, **{r['disc'] * 100:.0f}% under** its 7d median {gold(r['med7'])} · "
+                f"{r['qty']:,} listed" + (f" · ~{r['sold']:,.0f} sold/day" if r.get("sold") is not None else "")
+                for r in watch_hits[:10]),
+            "color": GOLD,
+            "footer": {"text": f"Snapshot {index['latest']} · {index['label']}"},
+        }]})
     if not hits:
-        return 0
+        if watch_hits:
+            with db:
+                db.executemany("INSERT OR REPLACE INTO alert_log VALUES (?,?,?)",
+                               [(r["id"], now.isoformat(), r["price"]) for r in watch_hits[:10]])
+        return len(watch_hits[:10])
     lines = [
         f"**{link(r)}** {gold(r['price'])}, **{r['disc'] * 100:.0f}% under** its 7d median {gold(r['med7'])} · "
         f"~{r['sold']:,.0f} sold/day · {r['qty']:,} listed"
@@ -126,9 +150,9 @@ def instant_alerts(db: sqlite3.Connection, index: dict) -> int:
     with db:
         db.executemany(
             "INSERT OR REPLACE INTO alert_log VALUES (?,?,?)",
-            [(r["id"], now.isoformat(), r["price"]) for r in hits],
+            [(r["id"], now.isoformat(), r["price"]) for r in hits + watch_hits[:10]],
         )
-    return len(hits)
+    return len(hits) + len(watch_hits[:10])
 
 
 def moves_24h(db: sqlite3.Connection, latest: str) -> dict[int, int]:
@@ -147,6 +171,21 @@ def summary(db: sqlite3.Connection, index: dict, preview: bool = False) -> None:
     items = [r for r in index["items"] if in_scope(r) and r.get("price")]
     scope = ", ".join(sorted(CATEGORIES)) or "all items"
     embeds = []
+    wl = sorted([r for r in index["items"] if r.get("w")], key=lambda r: (r["w"], -(r.get("disc") or -9)))
+    if wl:
+        def wline(r):
+            p = gold(r["price"]) if r.get("price") else "none listed"
+            d = ""
+            if r.get("disc") is not None:
+                word = "under" if r["disc"] >= 0 else "over"
+                d = f" · {abs(r['disc']) * 100:.0f}% {word} {gold(r['med7'])}"
+            return f"{link(r)} {p}{d} · {r['qty']:,} listed"
+        for grp in sorted({r["w"] for r in wl}):
+            embeds.append({
+                "title": f"⭐ Watchlist: {grp}s",
+                "description": "\n".join(wline(r) for r in wl if r["w"] == grp)[:4000],
+                "color": GOLD,
+            })
     if index["snapshots7"] < MIN_SAMPLES:
         embeds.append({
             "title": "Still collecting data",
