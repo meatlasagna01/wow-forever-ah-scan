@@ -151,6 +151,7 @@ def refill_watch(db: sqlite3.Connection, key: str, watch: list[int]) -> None:
     today = datetime.now(timezone.utc).date().isoformat()
     row = db.execute("SELECT v FROM meta WHERE k = 'watch_daily_fetched'").fetchone()
     do_daily = not row or row[0] != today
+    have_daily = {r[0] for r in db.execute("SELECT DISTINCT item FROM watch_daily")}
     added = 0
     for item in watch:
         try:
@@ -161,7 +162,7 @@ def refill_watch(db: sqlite3.Connection, key: str, watch: list[int]) -> None:
                     [(item, x["snapshot"], int(x["price"]), int(x.get("quantity", 0))) for x in h],
                 )
                 added += cur.rowcount
-            if do_daily:
+            if do_daily or item not in have_daily:
                 d = api_get(f"/v1/realm/{REGION}/{RULESET}/items/{item}/daily.json", key)["result"]["daily"]
                 with db:
                     db.executemany(
