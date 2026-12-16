@@ -52,7 +52,7 @@ jobs:
         if: success()
         run: |
           if grep -q "already stored" collect.log && ! grep -q "watchlist backfilled" collect.log \
-             && [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
+             && [ "${{ inputs.send_test }}" != "true" ]; then
             echo "skip=1" >> "$GITHUB_ENV"; exit 0
           fi
           python3 dashboard/build.py data/ah.sqlite site
