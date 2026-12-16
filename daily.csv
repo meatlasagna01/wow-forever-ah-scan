@@ -14,6 +14,7 @@ item,name,day,price_copper,quantity
 8839,Blindweed,2026-11-08,1540,968
 8845,Ghost Mushroom,2026-11-08,20000,4
 8846,Gromsblood,2026-11-08,5098,113
+9206,Elixir of Greater Strength,2026-11-08,25000,4
 13463,Dreamfoil,2026-11-08,20000,11
 13466,Plaguebloom,2026-11-08,20000,7
 13468,Black Lotus,2026-11-08,450000,4
@@ -23,35 +24,56 @@ item,name,day,price_copper,quantity
 8839,Blindweed,2026-11-09,701,1091
 8845,Ghost Mushroom,2026-11-09,18898,82
 8846,Gromsblood,2026-11-09,3971,397
+9206,Elixir of Greater Strength,2026-11-09,20000,16
 13463,Dreamfoil,2026-11-09,14500,69
 13466,Plaguebloom,2026-11-09,20000,7
 13468,Black Lotus,2026-11-09,450000,14
 249399,Frilled Lichen,2026-11-09,1667,874
+250332,Cleric's Elixir,2026-11-09,15000,5
 4625,Firebloom,2026-11-10,1299,957
 8836,Arthas' Tears,2026-11-10,3250,470
 8839,Blindweed,2026-11-10,794,1366
 8845,Ghost Mushroom,2026-11-10,7988,367
 8846,Gromsblood,2026-11-10,2000,510
+9206,Elixir of Greater Strength,2026-11-10,10045,181
+13452,Elixir of the Mongoose,2026-11-10,90000,36
 13463,Dreamfoil,2026-11-10,9942,639
 13466,Plaguebloom,2026-11-10,18997,99
 13468,Black Lotus,2026-11-10,400000,17
 249399,Frilled Lichen,2026-11-10,2050,1107
+250329,Elixir of the Phalanx,2026-11-10,25000,2
+250332,Cleric's Elixir,2026-11-10,6000,40
+250335,Elixir of Greater Fortitude,2026-11-10,12000,1
+250341,Greater Mageblood Elixir,2026-11-10,12000,2
+250351,Elixir of the Grizzly,2026-11-10,12500,28
 4625,Firebloom,2026-11-11,1528,1745
 8836,Arthas' Tears,2026-11-11,3866,594
 8839,Blindweed,2026-11-11,585,1717
 8845,Ghost Mushroom,2026-11-11,5093,254
 8846,Gromsblood,2026-11-11,2090,874
+9206,Elixir of Greater Strength,2026-11-11,2570,243
+13452,Elixir of the Mongoose,2026-11-11,53998,70
 13463,Dreamfoil,2026-11-11,3498,1022
 13466,Plaguebloom,2026-11-11,7087,415
 13468,Black Lotus,2026-11-11,159999,56
 248821,Demonsage,2026-11-11,20000,1
 248822,Death Lotus,2026-11-11,352300,1
 249399,Frilled Lichen,2026-11-11,2000,1482
+250329,Elixir of the Phalanx,2026-11-11,12000,10
+250332,Cleric's Elixir,2026-11-11,5000,42
+250333,Greater Cleric's Elixir,2026-11-11,8000,5
+250335,Elixir of Greater Fortitude,2026-11-11,8500,10
+250341,Greater Mageblood Elixir,2026-11-11,12000,2
+250348,Elixir of the Whale,2026-11-11,14000,10
+250350,Elixir of Ferocity,2026-11-11,15000,5
+250351,Elixir of the Grizzly,2026-11-11,29900,45
 4625,Firebloom,2026-11-12,1395,1862
 8836,Arthas' Tears,2026-11-12,2500,627
 8839,Blindweed,2026-11-12,1024,2021
 8845,Ghost Mushroom,2026-11-12,5298,625
 8846,Gromsblood,2026-11-12,2989,871
+9206,Elixir of Greater Strength,2026-11-12,4999,222
+13452,Elixir of the Mongoose,2026-11-12,22598,336
 13463,Dreamfoil,2026-11-12,2499,862
 13466,Plaguebloom,2026-11-12,5000,560
 13468,Black Lotus,2026-11-12,280000,72
@@ -59,11 +81,26 @@ item,name,day,price_copper,quantity
 248822,Death Lotus,2026-11-12,202300,9
 248823,Marefoil,2026-11-12,299999,45
 249399,Frilled Lichen,2026-11-12,2290,1989
+250328,Elixir of Cunning,2026-11-12,20000,1
+250329,Elixir of the Phalanx,2026-11-12,15000,15
+250332,Cleric's Elixir,2026-11-12,4800,35
+250333,Greater Cleric's Elixir,2026-11-12,8000,11
+250335,Elixir of Greater Fortitude,2026-11-12,9999,41
+250337,Elixir of the Owl,2026-11-12,30000,18
+250341,Greater Mageblood Elixir,2026-11-12,7000,10
+250343,Elixir of Nature Power,2026-11-12,20000,5
+250347,Elixir of Greater Spirit,2026-11-12,12500,2
+250348,Elixir of the Whale,2026-11-12,15000,14
+250350,Elixir of Ferocity,2026-11-12,20000,8
+250351,Elixir of the Grizzly,2026-11-12,20000,73
 4625,Firebloom,2026-11-13,1020,1953
 8836,Arthas' Tears,2026-11-13,3044,599
 8839,Blindweed,2026-11-13,940,2183
 8845,Ghost Mushroom,2026-11-13,3950,815
 8846,Gromsblood,2026-11-13,2268,1504
+9206,Elixir of Greater Strength,2026-11-13,5794,333
+13452,Elixir of the Mongoose,2026-11-13,17000,502
+13454,Greater Arcane Elixir,2026-11-13,30000,33
 13463,Dreamfoil,2026-11-13,2566,1657
 13466,Plaguebloom,2026-11-13,3249,1976
 13468,Black Lotus,2026-11-13,179090,81
@@ -71,11 +108,27 @@ item,name,day,price_copper,quantity
 248822,Death Lotus,2026-11-13,169900,24
 248823,Marefoil,2026-11-13,30000,134
 249399,Frilled Lichen,2026-11-13,2143,1255
+250328,Elixir of Cunning,2026-11-13,22500,10
+250329,Elixir of the Phalanx,2026-11-13,15000,25
+250332,Cleric's Elixir,2026-11-13,4499,30
+250333,Greater Cleric's Elixir,2026-11-13,8000,28
+250335,Elixir of Greater Fortitude,2026-11-13,9991,71
+250336,Elixir of Wicked Regeneration,2026-11-13,30000,2
+250337,Elixir of the Owl,2026-11-13,30000,20
+250341,Greater Mageblood Elixir,2026-11-13,11500,46
+250343,Elixir of Nature Power,2026-11-13,20000,5
+250347,Elixir of Greater Spirit,2026-11-13,12500,2
+250348,Elixir of the Whale,2026-11-13,15000,19
+250350,Elixir of Ferocity,2026-11-13,20000,6
+250351,Elixir of the Grizzly,2026-11-13,24900,115
 4625,Firebloom,2026-11-14,1167,3043
 8836,Arthas' Tears,2026-11-14,1498,960
 8839,Blindweed,2026-11-14,985,3815
 8845,Ghost Mushroom,2026-11-14,6600,883
 8846,Gromsblood,2026-11-14,2115,1466
+9206,Elixir of Greater Strength,2026-11-14,4000,356
+13452,Elixir of the Mongoose,2026-11-14,9894,311
+13454,Greater Arcane Elixir,2026-11-14,30000,44
 13463,Dreamfoil,2026-11-14,1720,1619
 13466,Plaguebloom,2026-11-14,3343,1949
 13468,Black Lotus,2026-11-14,119900,130
@@ -83,11 +136,28 @@ item,name,day,price_copper,quantity
 248822,Death Lotus,2026-11-14,165500,32
 248823,Marefoil,2026-11-14,10089,227
 249399,Frilled Lichen,2026-11-14,2200,973
+250328,Elixir of Cunning,2026-11-14,22499,9
+250329,Elixir of the Phalanx,2026-11-14,15000,40
+250332,Cleric's Elixir,2026-11-14,6450,134
+250333,Greater Cleric's Elixir,2026-11-14,9849,32
+250335,Elixir of Greater Fortitude,2026-11-14,8900,148
+250336,Elixir of Wicked Regeneration,2026-11-14,30000,5
+250337,Elixir of the Owl,2026-11-14,24899,54
+250338,Elixir of Sages,2026-11-14,25000,7
+250341,Greater Mageblood Elixir,2026-11-14,10099,271
+250343,Elixir of Nature Power,2026-11-14,24999,17
+250347,Elixir of Greater Spirit,2026-11-14,12437,27
+250348,Elixir of the Whale,2026-11-14,15000,35
+250350,Elixir of Ferocity,2026-11-14,25000,27
+250351,Elixir of the Grizzly,2026-11-14,24000,188
 4625,Firebloom,2026-11-15,1188,2411
 8836,Arthas' Tears,2026-11-15,2100,1200
 8839,Blindweed,2026-11-15,899,1927
 8845,Ghost Mushroom,2026-11-15,3500,1458
 8846,Gromsblood,2026-11-15,2150,1452
+9206,Elixir of Greater Strength,2026-11-15,4050,428
+13452,Elixir of the Mongoose,2026-11-15,9278,440
+13454,Greater Arcane Elixir,2026-11-15,30000,181
 13463,Dreamfoil,2026-11-15,1800,1917
 13466,Plaguebloom,2026-11-15,3800,2150
 13468,Black Lotus,2026-11-15,101700,140
@@ -97,11 +167,29 @@ item,name,day,price_copper,quantity
 248822,Death Lotus,2026-11-15,209900,35
 248823,Marefoil,2026-11-15,6800,426
 249399,Frilled Lichen,2026-11-15,2767,1758
+250328,Elixir of Cunning,2026-11-15,20000,26
+250329,Elixir of the Phalanx,2026-11-15,15000,60
+250332,Cleric's Elixir,2026-11-15,6300,175
+250333,Greater Cleric's Elixir,2026-11-15,9600,52
+250335,Elixir of Greater Fortitude,2026-11-15,8797,115
+250336,Elixir of Wicked Regeneration,2026-11-15,30000,29
+250337,Elixir of the Owl,2026-11-15,19999,118
+250338,Elixir of Sages,2026-11-15,25000,27
+250341,Greater Mageblood Elixir,2026-11-15,9975,278
+250343,Elixir of Nature Power,2026-11-15,24999,15
+250347,Elixir of Greater Spirit,2026-11-15,12246,62
+250348,Elixir of the Whale,2026-11-15,15000,41
+250350,Elixir of Ferocity,2026-11-15,24300,44
+250351,Elixir of the Grizzly,2026-11-15,22080,195
 4625,Firebloom,2026-11-16,1335,2024
 8836,Arthas' Tears,2026-11-16,1516,903
 8839,Blindweed,2026-11-16,943,2392
 8845,Ghost Mushroom,2026-11-16,2700,756
 8846,Gromsblood,2026-11-16,1969,1971
+9206,Elixir of Greater Strength,2026-11-16,6965,715
+13452,Elixir of the Mongoose,2026-11-16,12282,1063
+13453,Elixir of Brute Force,2026-11-16,20000,10
+13454,Greater Arcane Elixir,2026-11-16,29900,508
 13463,Dreamfoil,2026-11-16,1401,2699
 13466,Plaguebloom,2026-11-16,2840,2551
 13468,Black Lotus,2026-11-16,104082,189
@@ -111,11 +199,29 @@ item,name,day,price_copper,quantity
 248822,Death Lotus,2026-11-16,89900,92
 248823,Marefoil,2026-11-16,6608,453
 249399,Frilled Lichen,2026-11-16,2750,1629
+250328,Elixir of Cunning,2026-11-16,20100,29
+250329,Elixir of the Phalanx,2026-11-16,23400,88
+250332,Cleric's Elixir,2026-11-16,5333,87
+250333,Greater Cleric's Elixir,2026-11-16,9998,121
+250335,Elixir of Greater Fortitude,2026-11-16,8000,126
+250336,Elixir of Wicked Regeneration,2026-11-16,17498,132
+250337,Elixir of the Owl,2026-11-16,18999,122
+250338,Elixir of Sages,2026-11-16,25000,30
+250341,Greater Mageblood Elixir,2026-11-16,11443,200
+250343,Elixir of Nature Power,2026-11-16,24000,62
+250347,Elixir of Greater Spirit,2026-11-16,12057,78
+250348,Elixir of the Whale,2026-11-16,15000,49
+250350,Elixir of Ferocity,2026-11-16,22200,55
+250351,Elixir of the Grizzly,2026-11-16,14498,243
 4625,Firebloom,2026-11-17,989,2434
 8836,Arthas' Tears,2026-11-17,1698,553
 8839,Blindweed,2026-11-17,1044,2659
 8845,Ghost Mushroom,2026-11-17,3499,1097
 8846,Gromsblood,2026-11-17,2234,1893
+9206,Elixir of Greater Strength,2026-11-17,4598,976
+13452,Elixir of the Mongoose,2026-11-17,9600,800
+13453,Elixir of Brute Force,2026-11-17,21500,45
+13454,Greater Arcane Elixir,2026-11-17,19499,466
 13463,Dreamfoil,2026-11-17,1669,3370
 13466,Plaguebloom,2026-11-17,2996,3824
 13468,Black Lotus,2026-11-17,105299,225
@@ -126,11 +232,29 @@ item,name,day,price_copper,quantity
 248822,Death Lotus,2026-11-17,76499,104
 248823,Marefoil,2026-11-17,3699,572
 249399,Frilled Lichen,2026-11-17,3148,1371
+250328,Elixir of Cunning,2026-11-17,20000,45
+250329,Elixir of the Phalanx,2026-11-17,15897,211
+250332,Cleric's Elixir,2026-11-17,6000,258
+250333,Greater Cleric's Elixir,2026-11-17,9979,189
+250335,Elixir of Greater Fortitude,2026-11-17,8595,191
+250336,Elixir of Wicked Regeneration,2026-11-17,17451,127
+250337,Elixir of the Owl,2026-11-17,14097,120
+250338,Elixir of Sages,2026-11-17,24999,47
+250341,Greater Mageblood Elixir,2026-11-17,9999,270
+250343,Elixir of Nature Power,2026-11-17,24000,69
+250347,Elixir of Greater Spirit,2026-11-17,11775,80
+250348,Elixir of the Whale,2026-11-17,14999,43
+250350,Elixir of Ferocity,2026-11-17,22199,94
+250351,Elixir of the Grizzly,2026-11-17,11000,281
 4625,Firebloom,2026-11-18,1130,2203
 8836,Arthas' Tears,2026-11-18,2699,1156
 8839,Blindweed,2026-11-18,1155,3503
 8845,Ghost Mushroom,2026-11-18,5000,1328
 8846,Gromsblood,2026-11-18,2475,1301
+9206,Elixir of Greater Strength,2026-11-18,4773,811
+13452,Elixir of the Mongoose,2026-11-18,9009,723
+13453,Elixir of Brute Force,2026-11-18,18500,102
+13454,Greater Arcane Elixir,2026-11-18,17990,350
 13463,Dreamfoil,2026-11-18,1620,4367
 13466,Plaguebloom,2026-11-18,2797,3740
 13468,Black Lotus,2026-11-18,100000,432
@@ -141,11 +265,29 @@ item,name,day,price_copper,quantity
 248822,Death Lotus,2026-11-18,141699,108
 248823,Marefoil,2026-11-18,6772,515
 249399,Frilled Lichen,2026-11-18,4638,1298
+250328,Elixir of Cunning,2026-11-18,18800,65
+250329,Elixir of the Phalanx,2026-11-18,15094,251
+250332,Cleric's Elixir,2026-11-18,5535,237
+250333,Greater Cleric's Elixir,2026-11-18,9000,165
+250335,Elixir of Greater Fortitude,2026-11-18,8178,272
+250336,Elixir of Wicked Regeneration,2026-11-18,12598,112
+250337,Elixir of the Owl,2026-11-18,14094,113
+250338,Elixir of Sages,2026-11-18,20099,53
+250341,Greater Mageblood Elixir,2026-11-18,11289,225
+250343,Elixir of Nature Power,2026-11-18,17499,89
+250347,Elixir of Greater Spirit,2026-11-18,10126,132
+250348,Elixir of the Whale,2026-11-18,14849,47
+250350,Elixir of Ferocity,2026-11-18,20999,193
+250351,Elixir of the Grizzly,2026-11-18,10997,140
 4625,Firebloom,2026-11-19,999,1764
 8836,Arthas' Tears,2026-11-19,2019,1402
 8839,Blindweed,2026-11-19,1412,2840
 8845,Ghost Mushroom,2026-11-19,4700,1438
 8846,Gromsblood,2026-11-19,2198,2013
+9206,Elixir of Greater Strength,2026-11-19,4748,615
+13452,Elixir of the Mongoose,2026-11-19,8994,1257
+13453,Elixir of Brute Force,2026-11-19,17599,138
+13454,Greater Arcane Elixir,2026-11-19,12898,398
 13463,Dreamfoil,2026-11-19,1450,4536
 13466,Plaguebloom,2026-11-19,2350,3016
 13468,Black Lotus,2026-11-19,109994,503
@@ -156,11 +298,29 @@ item,name,day,price_copper,quantity
 248822,Death Lotus,2026-11-19,94999,175
 248823,Marefoil,2026-11-19,9400,647
 249399,Frilled Lichen,2026-11-19,4055,1225
+250328,Elixir of Cunning,2026-11-19,18398,86
+250329,Elixir of the Phalanx,2026-11-19,14898,231
+250332,Cleric's Elixir,2026-11-19,5100,296
+250333,Greater Cleric's Elixir,2026-11-19,8798,110
+250335,Elixir of Greater Fortitude,2026-11-19,6894,247
+250336,Elixir of Wicked Regeneration,2026-11-19,3500,89
+250337,Elixir of the Owl,2026-11-19,21598,204
+250338,Elixir of Sages,2026-11-19,20099,56
+250341,Greater Mageblood Elixir,2026-11-19,10500,430
+250343,Elixir of Nature Power,2026-11-19,12000,103
+250347,Elixir of Greater Spirit,2026-11-19,9841,121
+250348,Elixir of the Whale,2026-11-19,14000,105
+250350,Elixir of Ferocity,2026-11-19,19996,311
+250351,Elixir of the Grizzly,2026-11-19,11997,212
 4625,Firebloom,2026-11-20,1509,2951
 8836,Arthas' Tears,2026-11-20,2178,1811
 8839,Blindweed,2026-11-20,1099,3230
 8845,Ghost Mushroom,2026-11-20,3000,968
 8846,Gromsblood,2026-11-20,2100,1826
+9206,Elixir of Greater Strength,2026-11-20,4835,1159
+13452,Elixir of the Mongoose,2026-11-20,8294,1185
+13453,Elixir of Brute Force,2026-11-20,14099,181
+13454,Greater Arcane Elixir,2026-11-20,12099,478
 13463,Dreamfoil,2026-11-20,1600,3337
 13466,Plaguebloom,2026-11-20,2099,4437
 13468,Black Lotus,2026-11-20,106000,395
@@ -172,11 +332,29 @@ item,name,day,price_copper,quantity
 248822,Death Lotus,2026-11-20,86965,178
 248823,Marefoil,2026-11-20,8010,677
 249399,Frilled Lichen,2026-11-20,3969,1336
+250328,Elixir of Cunning,2026-11-20,15505,111
+250329,Elixir of the Phalanx,2026-11-20,14575,421
+250332,Cleric's Elixir,2026-11-20,4999,176
+250333,Greater Cleric's Elixir,2026-11-20,8000,172
+250335,Elixir of Greater Fortitude,2026-11-20,7090,404
+250336,Elixir of Wicked Regeneration,2026-11-20,17990,137
+250337,Elixir of the Owl,2026-11-20,15597,240
+250338,Elixir of Sages,2026-11-20,19299,115
+250341,Greater Mageblood Elixir,2026-11-20,9846,423
+250343,Elixir of Nature Power,2026-11-20,11998,129
+250347,Elixir of Greater Spirit,2026-11-20,9095,137
+250348,Elixir of the Whale,2026-11-20,12995,175
+250350,Elixir of Ferocity,2026-11-20,15800,457
+250351,Elixir of the Grizzly,2026-11-20,10889,278
 4625,Firebloom,2026-11-21,1300,4410
 8836,Arthas' Tears,2026-11-21,1999,2285
 8839,Blindweed,2026-11-21,1550,3824
 8845,Ghost Mushroom,2026-11-21,3394,923
 8846,Gromsblood,2026-11-21,2861,2259
+9206,Elixir of Greater Strength,2026-11-21,4599,1200
+13452,Elixir of the Mongoose,2026-11-21,7010,759
+13453,Elixir of Brute Force,2026-11-21,10999,216
+13454,Greater Arcane Elixir,2026-11-21,7493,635
 13463,Dreamfoil,2026-11-21,1500,3999
 13466,Plaguebloom,2026-11-21,2173,4460
 13468,Black Lotus,2026-11-21,90000,400
@@ -188,11 +366,29 @@ item,name,day,price_copper,quantity
 248822,Death Lotus,2026-11-21,76564,112
 248823,Marefoil,2026-11-21,3300,386
 249399,Frilled Lichen,2026-11-21,4449,1194
+250328,Elixir of Cunning,2026-11-21,12800,96
+250329,Elixir of the Phalanx,2026-11-21,14565,538
+250332,Cleric's Elixir,2026-11-21,6777,112
+250333,Greater Cleric's Elixir,2026-11-21,8798,323
+250335,Elixir of Greater Fortitude,2026-11-21,6900,318
+250336,Elixir of Wicked Regeneration,2026-11-21,13308,221
+250337,Elixir of the Owl,2026-11-21,26969,252
+250338,Elixir of Sages,2026-11-21,19000,106
+250341,Greater Mageblood Elixir,2026-11-21,10092,673
+250343,Elixir of Nature Power,2026-11-21,9999,118
+250347,Elixir of Greater Spirit,2026-11-21,9094,113
+250348,Elixir of the Whale,2026-11-21,12499,207
+250350,Elixir of Ferocity,2026-11-21,13098,483
+250351,Elixir of the Grizzly,2026-11-21,15592,291
 4625,Firebloom,2026-11-22,1068,2004
 8836,Arthas' Tears,2026-11-22,4199,1657
 8839,Blindweed,2026-11-22,1398,4227
 8845,Ghost Mushroom,2026-11-22,3593,1464
 8846,Gromsblood,2026-11-22,2820,2164
+9206,Elixir of Greater Strength,2026-11-22,4580,1031
+13452,Elixir of the Mongoose,2026-11-22,7487,817
+13453,Elixir of Brute Force,2026-11-22,9498,90
+13454,Greater Arcane Elixir,2026-11-22,8569,584
 13463,Dreamfoil,2026-11-22,1698,8100
 13466,Plaguebloom,2026-11-22,2696,7582
 13468,Black Lotus,2026-11-22,92592,741
@@ -204,11 +400,29 @@ item,name,day,price_copper,quantity
 248822,Death Lotus,2026-11-22,98996,157
 248823,Marefoil,2026-11-22,4487,612
 249399,Frilled Lichen,2026-11-22,3600,1245
+250328,Elixir of Cunning,2026-11-22,17999,94
+250329,Elixir of the Phalanx,2026-11-22,11300,399
+250332,Cleric's Elixir,2026-11-22,5498,215
+250333,Greater Cleric's Elixir,2026-11-22,8689,317
+250335,Elixir of Greater Fortitude,2026-11-22,8588,814
+250336,Elixir of Wicked Regeneration,2026-11-22,8999,266
+250337,Elixir of the Owl,2026-11-22,19598,507
+250338,Elixir of Sages,2026-11-22,14000,101
+250341,Greater Mageblood Elixir,2026-11-22,9984,677
+250343,Elixir of Nature Power,2026-11-22,9398,67
+250347,Elixir of Greater Spirit,2026-11-22,10000,153
+250348,Elixir of the Whale,2026-11-22,12899,233
+250350,Elixir of Ferocity,2026-11-22,11000,148
+250351,Elixir of the Grizzly,2026-11-22,12499,432
 4625,Firebloom,2026-11-23,2111,4291
 8836,Arthas' Tears,2026-11-23,2380,3125
 8839,Blindweed,2026-11-23,1595,6323
 8845,Ghost Mushroom,2026-11-23,5500,943
 8846,Gromsblood,2026-11-23,2700,2465
+9206,Elixir of Greater Strength,2026-11-23,5399,790
+13452,Elixir of the Mongoose,2026-11-23,7500,980
+13453,Elixir of Brute Force,2026-11-23,10833,239
+13454,Greater Arcane Elixir,2026-11-23,9898,695
 13463,Dreamfoil,2026-11-23,1683,4947
 13466,Plaguebloom,2026-11-23,2128,6224
 13468,Black Lotus,2026-11-23,89800,822
@@ -220,11 +434,29 @@ item,name,day,price_copper,quantity
 248822,Death Lotus,2026-11-23,75000,231
 248823,Marefoil,2026-11-23,2748,757
 249399,Frilled Lichen,2026-11-23,5600,1251
+250328,Elixir of Cunning,2026-11-23,12997,133
+250329,Elixir of the Phalanx,2026-11-23,14598,498
+250332,Cleric's Elixir,2026-11-23,6499,238
+250333,Greater Cleric's Elixir,2026-11-23,7897,235
+250335,Elixir of Greater Fortitude,2026-11-23,7077,648
+250336,Elixir of Wicked Regeneration,2026-11-23,12400,182
+250337,Elixir of the Owl,2026-11-23,13977,319
+250338,Elixir of Sages,2026-11-23,15000,44
+250341,Greater Mageblood Elixir,2026-11-23,10484,519
+250343,Elixir of Nature Power,2026-11-23,12718,179
+250347,Elixir of Greater Spirit,2026-11-23,7500,130
+250348,Elixir of the Whale,2026-11-23,12899,270
+250350,Elixir of Ferocity,2026-11-23,18989,395
+250351,Elixir of the Grizzly,2026-11-23,12054,454
 4625,Firebloom,2026-11-24,1490,4704
 8836,Arthas' Tears,2026-11-24,1723,2479
 8839,Blindweed,2026-11-24,1509,3829
 8845,Ghost Mushroom,2026-11-24,3749,1716
 8846,Gromsblood,2026-11-24,2400,2427
+9206,Elixir of Greater Strength,2026-11-24,5120,506
+13452,Elixir of the Mongoose,2026-11-24,7862,1466
+13453,Elixir of Brute Force,2026-11-24,10833,269
+13454,Greater Arcane Elixir,2026-11-24,9690,751
 13463,Dreamfoil,2026-11-24,1633,4296
 13466,Plaguebloom,2026-11-24,1880,3682
 13468,Black Lotus,2026-11-24,89396,394
@@ -237,11 +469,29 @@ item,name,day,price_copper,quantity
 248822,Death Lotus,2026-11-24,69295,189
 248823,Marefoil,2026-11-24,3021,776
 249399,Frilled Lichen,2026-11-24,5499,1077
+250328,Elixir of Cunning,2026-11-24,12999,80
+250329,Elixir of the Phalanx,2026-11-24,11895,530
+250332,Cleric's Elixir,2026-11-24,7500,244
+250333,Greater Cleric's Elixir,2026-11-24,7869,249
+250335,Elixir of Greater Fortitude,2026-11-24,8199,510
+250336,Elixir of Wicked Regeneration,2026-11-24,11000,231
+250337,Elixir of the Owl,2026-11-24,16099,362
+250338,Elixir of Sages,2026-11-24,17500,163
+250341,Greater Mageblood Elixir,2026-11-24,10402,587
+250343,Elixir of Nature Power,2026-11-24,10000,185
+250347,Elixir of Greater Spirit,2026-11-24,9047,63
+250348,Elixir of the Whale,2026-11-24,9500,218
+250350,Elixir of Ferocity,2026-11-24,14755,524
+250351,Elixir of the Grizzly,2026-11-24,19062,453
 4625,Firebloom,2026-11-25,1178,4045
 8836,Arthas' Tears,2026-11-25,1900,2345
 8839,Blindweed,2026-11-25,1350,6164
 8845,Ghost Mushroom,2026-11-25,3966,1569
 8846,Gromsblood,2026-11-25,2801,2814
+9206,Elixir of Greater Strength,2026-11-25,4496,938
+13452,Elixir of the Mongoose,2026-11-25,8390,1280
+13453,Elixir of Brute Force,2026-11-25,13999,206
+13454,Greater Arcane Elixir,2026-11-25,10666,765
 13463,Dreamfoil,2026-11-25,1859,3470
 13466,Plaguebloom,2026-11-25,2000,4068
 13468,Black Lotus,2026-11-25,89499,639
@@ -254,11 +504,29 @@ item,name,day,price_copper,quantity
 248822,Death Lotus,2026-11-25,69099,182
 248823,Marefoil,2026-11-25,3469,911
 249399,Frilled Lichen,2026-11-25,6089,1802
+250328,Elixir of Cunning,2026-11-25,11599,110
+250329,Elixir of the Phalanx,2026-11-25,11096,191
+250332,Cleric's Elixir,2026-11-25,4900,275
+250333,Greater Cleric's Elixir,2026-11-25,9611,419
+250335,Elixir of Greater Fortitude,2026-11-25,8061,342
+250336,Elixir of Wicked Regeneration,2026-11-25,10000,227
+250337,Elixir of the Owl,2026-11-25,17500,346
+250338,Elixir of Sages,2026-11-25,11599,130
+250341,Greater Mageblood Elixir,2026-11-25,11883,800
+250343,Elixir of Nature Power,2026-11-25,17420,200
+250347,Elixir of Greater Spirit,2026-11-25,8847,33
+250348,Elixir of the Whale,2026-11-25,12280,162
+250350,Elixir of Ferocity,2026-11-25,13514,391
+250351,Elixir of the Grizzly,2026-11-25,14499,563
 4625,Firebloom,2026-11-26,1095,1664
 8836,Arthas' Tears,2026-11-26,2130,1846
 8839,Blindweed,2026-11-26,1396,5016
 8845,Ghost Mushroom,2026-11-26,6775,2276
 8846,Gromsblood,2026-11-26,2896,2678
+9206,Elixir of Greater Strength,2026-11-26,5763,1153
+13452,Elixir of the Mongoose,2026-11-26,8590,1425
+13453,Elixir of Brute Force,2026-11-26,13107,199
+13454,Greater Arcane Elixir,2026-11-26,10046,1196
 13463,Dreamfoil,2026-11-26,2086,7637
 13466,Plaguebloom,2026-11-26,2242,3969
 13468,Black Lotus,2026-11-26,88755,369
@@ -271,11 +539,29 @@ item,name,day,price_copper,quantity
 248822,Death Lotus,2026-11-26,89983,234
 248823,Marefoil,2026-11-26,2631,1302
 249399,Frilled Lichen,2026-11-26,5772,1991
+250328,Elixir of Cunning,2026-11-26,14800,120
+250329,Elixir of the Phalanx,2026-11-26,12466,550
+250332,Cleric's Elixir,2026-11-26,6314,281
+250333,Greater Cleric's Elixir,2026-11-26,9020,646
+250335,Elixir of Greater Fortitude,2026-11-26,8355,420
+250336,Elixir of Wicked Regeneration,2026-11-26,8100,118
+250337,Elixir of the Owl,2026-11-26,17500,409
+250338,Elixir of Sages,2026-11-26,18000,90
+250341,Greater Mageblood Elixir,2026-11-26,10994,812
+250343,Elixir of Nature Power,2026-11-26,11599,267
+250347,Elixir of Greater Spirit,2026-11-26,8500,58
+250348,Elixir of the Whale,2026-11-26,11154,231
+250350,Elixir of Ferocity,2026-11-26,16400,129
+250351,Elixir of the Grizzly,2026-11-26,11827,399
 4625,Firebloom,2026-11-27,1700,6207
 8836,Arthas' Tears,2026-11-27,2007,2327
 8839,Blindweed,2026-11-27,1677,4971
 8845,Ghost Mushroom,2026-11-27,5399,2803
 8846,Gromsblood,2026-11-27,3279,4162
+9206,Elixir of Greater Strength,2026-11-27,5999,1130
+13452,Elixir of the Mongoose,2026-11-27,7998,1223
+13453,Elixir of Brute Force,2026-11-27,12500,110
+13454,Greater Arcane Elixir,2026-11-27,12597,1349
 13463,Dreamfoil,2026-11-27,2299,3943
 13466,Plaguebloom,2026-11-27,1854,3825
 13468,Black Lotus,2026-11-27,94099,716
@@ -288,11 +574,29 @@ item,name,day,price_copper,quantity
 248822,Death Lotus,2026-11-27,83685,314
 248823,Marefoil,2026-11-27,2998,1024
 249399,Frilled Lichen,2026-11-27,4663,1753
+250328,Elixir of Cunning,2026-11-27,17800,130
+250329,Elixir of the Phalanx,2026-11-27,9500,404
+250332,Cleric's Elixir,2026-11-27,7999,315
+250333,Greater Cleric's Elixir,2026-11-27,8935,548
+250335,Elixir of Greater Fortitude,2026-11-27,8905,563
+250336,Elixir of Wicked Regeneration,2026-11-27,8100,125
+250337,Elixir of the Owl,2026-11-27,17200,308
+250338,Elixir of Sages,2026-11-27,19998,128
+250341,Greater Mageblood Elixir,2026-11-27,10473,333
+250343,Elixir of Nature Power,2026-11-27,12197,103
+250347,Elixir of Greater Spirit,2026-11-27,9699,119
+250348,Elixir of the Whale,2026-11-27,19985,494
+250350,Elixir of Ferocity,2026-11-27,21990,427
+250351,Elixir of the Grizzly,2026-11-27,14360,769
 4625,Firebloom,2026-11-28,1569,5709
 8836,Arthas' Tears,2026-11-28,3200,2475
 8839,Blindweed,2026-11-28,1592,2847
 8845,Ghost Mushroom,2026-11-28,5549,2273
 8846,Gromsblood,2026-11-28,2995,4604
+9206,Elixir of Greater Strength,2026-11-28,6525,1520
+13452,Elixir of the Mongoose,2026-11-28,7897,1158
+13453,Elixir of Brute Force,2026-11-28,13967,198
+13454,Greater Arcane Elixir,2026-11-28,10976,1069
 13463,Dreamfoil,2026-11-28,2280,6257
 13466,Plaguebloom,2026-11-28,2173,4993
 13468,Black Lotus,2026-11-28,90260,717
@@ -305,11 +609,29 @@ item,name,day,price_copper,quantity
 248822,Death Lotus,2026-11-28,74999,339
 248823,Marefoil,2026-11-28,3300,853
 249399,Frilled Lichen,2026-11-28,4740,1624
+250328,Elixir of Cunning,2026-11-28,16700,134
+250329,Elixir of the Phalanx,2026-11-28,11484,290
+250332,Cleric's Elixir,2026-11-28,6780,299
+250333,Greater Cleric's Elixir,2026-11-28,13371,755
+250335,Elixir of Greater Fortitude,2026-11-28,8773,840
+250336,Elixir of Wicked Regeneration,2026-11-28,11991,104
+250337,Elixir of the Owl,2026-11-28,17098,509
+250338,Elixir of Sages,2026-11-28,19098,131
+250341,Greater Mageblood Elixir,2026-11-28,11600,721
+250343,Elixir of Nature Power,2026-11-28,11300,189
+250347,Elixir of Greater Spirit,2026-11-28,9691,119
+250348,Elixir of the Whale,2026-11-28,14514,557
+250350,Elixir of Ferocity,2026-11-28,18899,779
+250351,Elixir of the Grizzly,2026-11-28,11539,743
 4625,Firebloom,2026-11-29,1530,3661
 8836,Arthas' Tears,2026-11-29,1890,2042
 8839,Blindweed,2026-11-29,1916,5080
 8845,Ghost Mushroom,2026-11-29,5017,2193
 8846,Gromsblood,2026-11-29,3199,3603
+9206,Elixir of Greater Strength,2026-11-29,6073,1788
+13452,Elixir of the Mongoose,2026-11-29,8076,1034
+13453,Elixir of Brute Force,2026-11-29,13967,224
+13454,Greater Arcane Elixir,2026-11-29,12408,762
 13463,Dreamfoil,2026-11-29,2427,7104
 13466,Plaguebloom,2026-11-29,1918,6981
 13468,Black Lotus,2026-11-29,92294,644
@@ -322,11 +644,29 @@ item,name,day,price_copper,quantity
 248822,Death Lotus,2026-11-29,73519,288
 248823,Marefoil,2026-11-29,3854,1191
 249399,Frilled Lichen,2026-11-29,6495,1915
+250328,Elixir of Cunning,2026-11-29,14599,177
+250329,Elixir of the Phalanx,2026-11-29,13192,650
+250332,Cleric's Elixir,2026-11-29,8420,660
+250333,Greater Cleric's Elixir,2026-11-29,9992,1079
+250335,Elixir of Greater Fortitude,2026-11-29,8617,696
+250336,Elixir of Wicked Regeneration,2026-11-29,15681,114
+250337,Elixir of the Owl,2026-11-29,21999,308
+250338,Elixir of Sages,2026-11-29,21396,124
+250341,Greater Mageblood Elixir,2026-11-29,15168,795
+250343,Elixir of Nature Power,2026-11-29,14895,439
+250347,Elixir of Greater Spirit,2026-11-29,9999,308
+250348,Elixir of the Whale,2026-11-29,12996,443
+250350,Elixir of Ferocity,2026-11-29,11999,542
+250351,Elixir of the Grizzly,2026-11-29,14501,580
 4625,Firebloom,2026-11-30,1589,4695
 8836,Arthas' Tears,2026-11-30,1813,2259
 8839,Blindweed,2026-11-30,1900,5170
 8845,Ghost Mushroom,2026-11-30,6566,2926
 8846,Gromsblood,2026-11-30,3890,4774
+9206,Elixir of Greater Strength,2026-11-30,6858,2253
+13452,Elixir of the Mongoose,2026-11-30,8780,1515
+13453,Elixir of Brute Force,2026-11-30,14282,197
+13454,Greater Arcane Elixir,2026-11-30,14885,864
 13463,Dreamfoil,2026-11-30,3270,7278
 13466,Plaguebloom,2026-11-30,2398,6825
 13468,Black Lotus,2026-11-30,101329,707
@@ -339,11 +679,29 @@ item,name,day,price_copper,quantity
 248822,Death Lotus,2026-11-30,71833,290
 248823,Marefoil,2026-11-30,6003,1293
 249399,Frilled Lichen,2026-11-30,5700,2763
+250328,Elixir of Cunning,2026-11-30,29500,131
+250329,Elixir of the Phalanx,2026-11-30,12999,895
+250332,Cleric's Elixir,2026-11-30,6999,629
+250333,Greater Cleric's Elixir,2026-11-30,8910,420
+250335,Elixir of Greater Fortitude,2026-11-30,9898,773
+250336,Elixir of Wicked Regeneration,2026-11-30,14900,115
+250337,Elixir of the Owl,2026-11-30,24899,892
+250338,Elixir of Sages,2026-11-30,29794,305
+250341,Greater Mageblood Elixir,2026-11-30,11587,537
+250343,Elixir of Nature Power,2026-11-30,14089,292
+250347,Elixir of Greater Spirit,2026-11-30,9985,273
+250348,Elixir of the Whale,2026-11-30,16586,422
+250350,Elixir of Ferocity,2026-11-30,21011,698
+250351,Elixir of the Grizzly,2026-11-30,19000,1388
 4625,Firebloom,2026-12-01,1648,5947
 8836,Arthas' Tears,2026-12-01,2145,3174
 8839,Blindweed,2026-12-01,1926,6530
 8845,Ghost Mushroom,2026-12-01,5500,2409
 8846,Gromsblood,2026-12-01,3700,4248
+9206,Elixir of Greater Strength,2026-12-01,6402,1007
+13452,Elixir of the Mongoose,2026-12-01,9850,2645
+13453,Elixir of Brute Force,2026-12-01,19999,177
+13454,Greater Arcane Elixir,2026-12-01,17629,890
 13463,Dreamfoil,2026-12-01,4289,6533
 13466,Plaguebloom,2026-12-01,2800,8475
 13468,Black Lotus,2026-12-01,130200,678
@@ -356,11 +714,29 @@ item,name,day,price_copper,quantity
 248822,Death Lotus,2026-12-01,92596,444
 248823,Marefoil,2026-12-01,4752,1035
 249399,Frilled Lichen,2026-12-01,6780,1510
+250328,Elixir of Cunning,2026-12-01,17592,344
+250329,Elixir of the Phalanx,2026-12-01,12495,659
+250332,Cleric's Elixir,2026-12-01,6407,271
+250333,Greater Cleric's Elixir,2026-12-01,13583,349
+250335,Elixir of Greater Fortitude,2026-12-01,10896,696
+250336,Elixir of Wicked Regeneration,2026-12-01,18500,220
+250337,Elixir of the Owl,2026-12-01,32075,560
+250338,Elixir of Sages,2026-12-01,29792,416
+250341,Greater Mageblood Elixir,2026-12-01,16592,1041
+250343,Elixir of Nature Power,2026-12-01,14996,289
+250347,Elixir of Greater Spirit,2026-12-01,17399,256
+250348,Elixir of the Whale,2026-12-01,22744,745
+250350,Elixir of Ferocity,2026-12-01,19042,496
+250351,Elixir of the Grizzly,2026-12-01,15087,938
 4625,Firebloom,2026-12-02,1900,7489
 8836,Arthas' Tears,2026-12-02,2599,3331
 8839,Blindweed,2026-12-02,2729,4361
 8845,Ghost Mushroom,2026-12-02,8866,2197
 8846,Gromsblood,2026-12-02,4718,5233
+9206,Elixir of Greater Strength,2026-12-02,8389,1020
+13452,Elixir of the Mongoose,2026-12-02,10940,3277
+13453,Elixir of Brute Force,2026-12-02,19999,150
+13454,Greater Arcane Elixir,2026-12-02,17235,1230
 13463,Dreamfoil,2026-12-02,4237,7127
 13466,Plaguebloom,2026-12-02,2501,8448
 13468,Black Lotus,2026-12-02,167500,690
@@ -373,11 +749,29 @@ item,name,day,price_copper,quantity
 248822,Death Lotus,2026-12-02,115000,289
 248823,Marefoil,2026-12-02,8400,1438
 249399,Frilled Lichen,2026-12-02,6500,1495
+250328,Elixir of Cunning,2026-12-02,17592,276
+250329,Elixir of the Phalanx,2026-12-02,13900,1288
+250332,Cleric's Elixir,2026-12-02,9000,180
+250333,Greater Cleric's Elixir,2026-12-02,12666,772
+250335,Elixir of Greater Fortitude,2026-12-02,9406,955
+250336,Elixir of Wicked Regeneration,2026-12-02,15895,162
+250337,Elixir of the Owl,2026-12-02,32065,767
+250338,Elixir of Sages,2026-12-02,27996,280
+250341,Greater Mageblood Elixir,2026-12-02,16592,1303
+250343,Elixir of Nature Power,2026-12-02,14808,456
+250347,Elixir of Greater Spirit,2026-12-02,11996,397
+250348,Elixir of the Whale,2026-12-02,21014,830
+250350,Elixir of Ferocity,2026-12-02,29999,624
+250351,Elixir of the Grizzly,2026-12-02,21510,2093
 4625,Firebloom,2026-12-03,2244,4583
 8836,Arthas' Tears,2026-12-03,2490,2333
 8839,Blindweed,2026-12-03,2450,4242
 8845,Ghost Mushroom,2026-12-03,8494,4299
 8846,Gromsblood,2026-12-03,4700,4754
+9206,Elixir of Greater Strength,2026-12-03,7900,1149
+13452,Elixir of the Mongoose,2026-12-03,10683,3877
+13453,Elixir of Brute Force,2026-12-03,18805,190
+13454,Greater Arcane Elixir,2026-12-03,18533,2470
 13463,Dreamfoil,2026-12-03,4448,7962
 13466,Plaguebloom,2026-12-03,2792,7224
 13468,Black Lotus,2026-12-03,167200,739
@@ -390,11 +784,29 @@ item,name,day,price_copper,quantity
 248822,Death Lotus,2026-12-03,90050,316
 248823,Marefoil,2026-12-03,5564,2197
 249399,Frilled Lichen,2026-12-03,7389,1230
+250328,Elixir of Cunning,2026-12-03,23097,241
+250329,Elixir of the Phalanx,2026-12-03,14900,1181
+250332,Cleric's Elixir,2026-12-03,9000,266
+250333,Greater Cleric's Elixir,2026-12-03,10900,1031
+250335,Elixir of Greater Fortitude,2026-12-03,9995,980
+250336,Elixir of Wicked Regeneration,2026-12-03,16499,109
+250337,Elixir of the Owl,2026-12-03,27850,491
+250338,Elixir of Sages,2026-12-03,32077,508
+250341,Greater Mageblood Elixir,2026-12-03,15383,952
+250343,Elixir of Nature Power,2026-12-03,14066,333
+250347,Elixir of Greater Spirit,2026-12-03,9995,310
+250348,Elixir of the Whale,2026-12-03,21977,856
+250350,Elixir of Ferocity,2026-12-03,23000,777
+250351,Elixir of the Grizzly,2026-12-03,19608,1189
 4625,Firebloom,2026-12-04,1947,4946
 8836,Arthas' Tears,2026-12-04,3200,3541
 8839,Blindweed,2026-12-04,2607,6384
 8845,Ghost Mushroom,2026-12-04,6166,2980
 8846,Gromsblood,2026-12-04,4329,6947
+9206,Elixir of Greater Strength,2026-12-04,8867,1205
+13452,Elixir of the Mongoose,2026-12-04,9690,2325
+13453,Elixir of Brute Force,2026-12-04,21500,195
+13454,Greater Arcane Elixir,2026-12-04,18527,2160
 13463,Dreamfoil,2026-12-04,4230,6788
 13466,Plaguebloom,2026-12-04,2514,5810
 13468,Black Lotus,2026-12-04,147494,701
@@ -407,11 +819,29 @@ item,name,day,price_copper,quantity
 248822,Death Lotus,2026-12-04,80196,370
 248823,Marefoil,2026-12-04,4200,1641
 249399,Frilled Lichen,2026-12-04,7398,1880
+250328,Elixir of Cunning,2026-12-04,22097,249
+250329,Elixir of the Phalanx,2026-12-04,16982,876
+250332,Cleric's Elixir,2026-12-04,14018,108
+250333,Greater Cleric's Elixir,2026-12-04,12958,1261
+250335,Elixir of Greater Fortitude,2026-12-04,10299,990
+250336,Elixir of Wicked Regeneration,2026-12-04,16498,140
+250337,Elixir of the Owl,2026-12-04,26899,1100
+250338,Elixir of Sages,2026-12-04,25000,423
+250341,Greater Mageblood Elixir,2026-12-04,16700,840
+250343,Elixir of Nature Power,2026-12-04,13492,234
+250347,Elixir of Greater Spirit,2026-12-04,14899,210
+250348,Elixir of the Whale,2026-12-04,18890,533
+250350,Elixir of Ferocity,2026-12-04,20898,387
+250351,Elixir of the Grizzly,2026-12-04,25485,968
 4625,Firebloom,2026-12-05,1900,4658
 8836,Arthas' Tears,2026-12-05,2910,3564
 8839,Blindweed,2026-12-05,2689,4710
 8845,Ghost Mushroom,2026-12-05,7000,3286
 8846,Gromsblood,2026-12-05,4773,5323
+9206,Elixir of Greater Strength,2026-12-05,8542,1393
+13452,Elixir of the Mongoose,2026-12-05,9689,2434
+13453,Elixir of Brute Force,2026-12-05,17097,490
+13454,Greater Arcane Elixir,2026-12-05,16091,1305
 13463,Dreamfoil,2026-12-05,3906,6108
 13466,Plaguebloom,2026-12-05,2398,5589
 13468,Black Lotus,2026-12-05,140000,693
@@ -424,11 +854,29 @@ item,name,day,price_copper,quantity
 248822,Death Lotus,2026-12-05,77821,448
 248823,Marefoil,2026-12-05,3939,1276
 249399,Frilled Lichen,2026-12-05,8000,1504
+250328,Elixir of Cunning,2026-12-05,24990,145
+250329,Elixir of the Phalanx,2026-12-05,16490,942
+250332,Cleric's Elixir,2026-12-05,9849,276
+250333,Greater Cleric's Elixir,2026-12-05,11589,970
+250335,Elixir of Greater Fortitude,2026-12-05,9900,753
+250336,Elixir of Wicked Regeneration,2026-12-05,19900,272
+250337,Elixir of the Owl,2026-12-05,25096,734
+250338,Elixir of Sages,2026-12-05,30698,483
+250341,Greater Mageblood Elixir,2026-12-05,18094,1158
+250343,Elixir of Nature Power,2026-12-05,17500,1092
+250347,Elixir of Greater Spirit,2026-12-05,13200,339
+250348,Elixir of the Whale,2026-12-05,20457,484
+250350,Elixir of Ferocity,2026-12-05,21553,611
+250351,Elixir of the Grizzly,2026-12-05,21790,1710
 4625,Firebloom,2026-12-06,1765,5328
 8836,Arthas' Tears,2026-12-06,2595,5281
 8839,Blindweed,2026-12-06,3120,4356
 8845,Ghost Mushroom,2026-12-06,6099,4366
 8846,Gromsblood,2026-12-06,4748,7345
+9206,Elixir of Greater Strength,2026-12-06,8759,1869
+13452,Elixir of the Mongoose,2026-12-06,9699,3286
+13453,Elixir of Brute Force,2026-12-06,22297,385
+13454,Greater Arcane Elixir,2026-12-06,16996,1053
 13463,Dreamfoil,2026-12-06,4059,10318
 13466,Plaguebloom,2026-12-06,2650,7718
 13468,Black Lotus,2026-12-06,144496,504
@@ -441,11 +889,29 @@ item,name,day,price_copper,quantity
 248822,Death Lotus,2026-12-06,72000,512
 248823,Marefoil,2026-12-06,3700,886
 249399,Frilled Lichen,2026-12-06,8097,1042
+250328,Elixir of Cunning,2026-12-06,25000,258
+250329,Elixir of the Phalanx,2026-12-06,14148,631
+250332,Cleric's Elixir,2026-12-06,9309,356
+250333,Greater Cleric's Elixir,2026-12-06,15786,1334
+250335,Elixir of Greater Fortitude,2026-12-06,9156,715
+250336,Elixir of Wicked Regeneration,2026-12-06,15999,343
+250337,Elixir of the Owl,2026-12-06,27488,389
+250338,Elixir of Sages,2026-12-06,27579,430
+250341,Greater Mageblood Elixir,2026-12-06,19076,2019
+250343,Elixir of Nature Power,2026-12-06,17497,1092
+250347,Elixir of Greater Spirit,2026-12-06,11100,415
+250348,Elixir of the Whale,2026-12-06,20398,624
+250350,Elixir of Ferocity,2026-12-06,21550,598
+250351,Elixir of the Grizzly,2026-12-06,23974,1456
 4625,Firebloom,2026-12-07,1798,3654
 8836,Arthas' Tears,2026-12-07,4055,4438
 8839,Blindweed,2026-12-07,3548,5187
 8845,Ghost Mushroom,2026-12-07,6648,2428
 8846,Gromsblood,2026-12-07,6765,6174
+9206,Elixir of Greater Strength,2026-12-07,9698,2189
+13452,Elixir of the Mongoose,2026-12-07,10725,2736
+13453,Elixir of Brute Force,2026-12-07,19998,536
+13454,Greater Arcane Elixir,2026-12-07,23400,1798
 13463,Dreamfoil,2026-12-07,5956,12267
 13466,Plaguebloom,2026-12-07,2555,5350
 13468,Black Lotus,2026-12-07,159999,768
@@ -458,11 +924,29 @@ item,name,day,price_copper,quantity
 248822,Death Lotus,2026-12-07,80000,333
 248823,Marefoil,2026-12-07,4598,1192
 249399,Frilled Lichen,2026-12-07,10000,1180
+250328,Elixir of Cunning,2026-12-07,25000,187
+250329,Elixir of the Phalanx,2026-12-07,18999,1156
+250332,Cleric's Elixir,2026-12-07,16500,260
+250333,Greater Cleric's Elixir,2026-12-07,14510,1312
+250335,Elixir of Greater Fortitude,2026-12-07,13799,970
+250336,Elixir of Wicked Regeneration,2026-12-07,14086,234
+250337,Elixir of the Owl,2026-12-07,35500,710
+250338,Elixir of Sages,2026-12-07,54798,263
+250341,Greater Mageblood Elixir,2026-12-07,21925,1456
+250343,Elixir of Nature Power,2026-12-07,18095,802
+250347,Elixir of Greater Spirit,2026-12-07,10087,224
+250348,Elixir of the Whale,2026-12-07,25098,418
+250350,Elixir of Ferocity,2026-12-07,19500,153
+250351,Elixir of the Grizzly,2026-12-07,21711,1485
 4625,Firebloom,2026-12-08,2625,5447
 8836,Arthas' Tears,2026-12-08,5014,3578
 8839,Blindweed,2026-12-08,4450,6569
 8845,Ghost Mushroom,2026-12-08,8358,2610
 8846,Gromsblood,2026-12-08,6219,6605
+9206,Elixir of Greater Strength,2026-12-08,11795,1445
+13452,Elixir of the Mongoose,2026-12-08,11098,3972
+13453,Elixir of Brute Force,2026-12-08,39994,328
+13454,Greater Arcane Elixir,2026-12-08,23767,1893
 13463,Dreamfoil,2026-12-08,6343,9747
 13466,Plaguebloom,2026-12-08,2801,8941
 13468,Black Lotus,2026-12-08,160000,900
@@ -475,11 +959,29 @@ item,name,day,price_copper,quantity
 248822,Death Lotus,2026-12-08,94900,502
 248823,Marefoil,2026-12-08,7554,1767
 249399,Frilled Lichen,2026-12-08,10299,1238
+250328,Elixir of Cunning,2026-12-08,39399,195
+250329,Elixir of the Phalanx,2026-12-08,20000,1109
+250332,Cleric's Elixir,2026-12-08,12994,487
+250333,Greater Cleric's Elixir,2026-12-08,17532,1490
+250335,Elixir of Greater Fortitude,2026-12-08,14895,1230
+250336,Elixir of Wicked Regeneration,2026-12-08,20200,57
+250337,Elixir of the Owl,2026-12-08,38780,1152
+250338,Elixir of Sages,2026-12-08,30000,386
+250341,Greater Mageblood Elixir,2026-12-08,28600,1280
+250343,Elixir of Nature Power,2026-12-08,17800,1139
+250347,Elixir of Greater Spirit,2026-12-08,18000,249
+250348,Elixir of the Whale,2026-12-08,29700,625
+250350,Elixir of Ferocity,2026-12-08,24999,253
+250351,Elixir of the Grizzly,2026-12-08,30462,1843
 4625,Firebloom,2026-12-09,2399,3263
 8836,Arthas' Tears,2026-12-09,7055,7436
 8839,Blindweed,2026-12-09,5510,4583
 8845,Ghost Mushroom,2026-12-09,9866,2739
 8846,Gromsblood,2026-12-09,8000,10490
+9206,Elixir of Greater Strength,2026-12-09,14200,2353
+13452,Elixir of the Mongoose,2026-12-09,10599,7138
+13453,Elixir of Brute Force,2026-12-09,32699,1095
+13454,Greater Arcane Elixir,2026-12-09,24988,1704
 13463,Dreamfoil,2026-12-09,6163,11780
 13466,Plaguebloom,2026-12-09,2874,15269
 13468,Black Lotus,2026-12-09,143563,1671
@@ -492,11 +994,29 @@ item,name,day,price_copper,quantity
 248822,Death Lotus,2026-12-09,90000,1374
 248823,Marefoil,2026-12-09,8200,2990
 249399,Frilled Lichen,2026-12-09,11050,1990
+250328,Elixir of Cunning,2026-12-09,35000,249
+250329,Elixir of the Phalanx,2026-12-09,34099,965
+250332,Cleric's Elixir,2026-12-09,17799,640
+250333,Greater Cleric's Elixir,2026-12-09,27089,2279
+250335,Elixir of Greater Fortitude,2026-12-09,18900,1167
+250336,Elixir of Wicked Regeneration,2026-12-09,27367,431
+250337,Elixir of the Owl,2026-12-09,38596,1060
+250338,Elixir of Sages,2026-12-09,45095,497
+250341,Greater Mageblood Elixir,2026-12-09,35474,1750
+250343,Elixir of Nature Power,2026-12-09,25000,1400
+250347,Elixir of Greater Spirit,2026-12-09,31498,1216
+250348,Elixir of the Whale,2026-12-09,29499,896
+250350,Elixir of Ferocity,2026-12-09,24698,1014
+250351,Elixir of the Grizzly,2026-12-09,31599,1227
 4625,Firebloom,2026-12-10,2987,10644
 8836,Arthas' Tears,2026-12-10,7023,6019
 8839,Blindweed,2026-12-10,5239,6499
 8845,Ghost Mushroom,2026-12-10,9300,4701
 8846,Gromsblood,2026-12-10,8797,10120
+9206,Elixir of Greater Strength,2026-12-10,17091,2324
+13452,Elixir of the Mongoose,2026-12-10,10587,5107
+13453,Elixir of Brute Force,2026-12-10,22500,368
+13454,Greater Arcane Elixir,2026-12-10,27084,2446
 13463,Dreamfoil,2026-12-10,5094,13965
 13466,Plaguebloom,2026-12-10,2823,12845
 13468,Black Lotus,2026-12-10,140997,1598
@@ -509,6 +1029,20 @@ item,name,day,price_copper,quantity
 248822,Death Lotus,2026-12-10,88000,1378
 248823,Marefoil,2026-12-10,6999,3391
 249399,Frilled Lichen,2026-12-10,8700,3125
+250328,Elixir of Cunning,2026-12-10,41000,135
+250329,Elixir of the Phalanx,2026-12-10,23200,2620
+250332,Cleric's Elixir,2026-12-10,12099,1175
+250333,Greater Cleric's Elixir,2026-12-10,28433,1669
+250335,Elixir of Greater Fortitude,2026-12-10,21756,1842
+250336,Elixir of Wicked Regeneration,2026-12-10,22562,193
+250337,Elixir of the Owl,2026-12-10,39099,1161
+250338,Elixir of Sages,2026-12-10,40000,323
+250341,Greater Mageblood Elixir,2026-12-10,33580,2793
+250343,Elixir of Nature Power,2026-12-10,25988,1756
+250347,Elixir of Greater Spirit,2026-12-10,31427,1117
+250348,Elixir of the Whale,2026-12-10,32978,1001
+250350,Elixir of Ferocity,2026-12-10,24697,872
+250351,Elixir of the Grizzly,2026-12-10,36082,1145
 274273,Flask of Natural Accuracy,2026-12-10,339998,42
 274274,Flask of Natural Aggression,2026-12-10,388590,153
 274275,Flask of Natural Precision,2026-12-10,449995,65
@@ -518,6 +1052,10 @@ item,name,day,price_copper,quantity
 8839,Blindweed,2026-12-11,3857,10589
 8845,Ghost Mushroom,2026-12-11,7198,4481
 8846,Gromsblood,2026-12-11,5686,12046
+9206,Elixir of Greater Strength,2026-12-11,14398,3263
+13452,Elixir of the Mongoose,2026-12-11,10000,6049
+13453,Elixir of Brute Force,2026-12-11,28021,591
+13454,Greater Arcane Elixir,2026-12-11,16198,2554
 13463,Dreamfoil,2026-12-11,4800,21657
 13466,Plaguebloom,2026-12-11,1300,19453
 13468,Black Lotus,2026-12-11,123041,1919
@@ -530,6 +1068,20 @@ item,name,day,price_copper,quantity
 248822,Death Lotus,2026-12-11,42097,2437
 248823,Marefoil,2026-12-11,4594,4081
 249399,Frilled Lichen,2026-12-11,8450,3538
+250328,Elixir of Cunning,2026-12-11,29999,415
+250329,Elixir of the Phalanx,2026-12-11,13095,2453
+250332,Cleric's Elixir,2026-12-11,14799,1418
+250333,Greater Cleric's Elixir,2026-12-11,13255,3015
+250335,Elixir of Greater Fortitude,2026-12-11,10700,3373
+250336,Elixir of Wicked Regeneration,2026-12-11,18700,556
+250337,Elixir of the Owl,2026-12-11,25199,1244
+250338,Elixir of Sages,2026-12-11,34400,603
+250341,Greater Mageblood Elixir,2026-12-11,33266,2889
+250343,Elixir of Nature Power,2026-12-11,18300,2020
+250347,Elixir of Greater Spirit,2026-12-11,17499,791
+250348,Elixir of the Whale,2026-12-11,34399,1200
+250350,Elixir of Ferocity,2026-12-11,27998,192
+250351,Elixir of the Grizzly,2026-12-11,19996,2497
 274273,Flask of Natural Accuracy,2026-12-11,292300,126
 274274,Flask of Natural Aggression,2026-12-11,359999,274
 274275,Flask of Natural Precision,2026-12-11,389000,149
@@ -539,6 +1091,10 @@ item,name,day,price_copper,quantity
 8839,Blindweed,2026-12-12,4200,7165
 8845,Ghost Mushroom,2026-12-12,6438,5767
 8846,Gromsblood,2026-12-12,6780,8546
+9206,Elixir of Greater Strength,2026-12-12,10587,2489
+13452,Elixir of the Mongoose,2026-12-12,8841,4536
+13453,Elixir of Brute Force,2026-12-12,28999,695
+13454,Greater Arcane Elixir,2026-12-12,17900,2330
 13463,Dreamfoil,2026-12-12,6492,11500
 13466,Plaguebloom,2026-12-12,1577,13156
 13468,Black Lotus,2026-12-12,100000,1932
@@ -551,6 +1107,20 @@ item,name,day,price_copper,quantity
 248822,Death Lotus,2026-12-12,41300,2099
 248823,Marefoil,2026-12-12,6833,4108
 249399,Frilled Lichen,2026-12-12,6395,2272
+250328,Elixir of Cunning,2026-12-12,29998,347
+250329,Elixir of the Phalanx,2026-12-12,12128,2407
+250332,Cleric's Elixir,2026-12-12,9999,737
+250333,Greater Cleric's Elixir,2026-12-12,12148,2690
+250335,Elixir of Greater Fortitude,2026-12-12,10464,3525
+250336,Elixir of Wicked Regeneration,2026-12-12,15099,531
+250337,Elixir of the Owl,2026-12-12,29820,1400
+250338,Elixir of Sages,2026-12-12,34398,732
+250341,Greater Mageblood Elixir,2026-12-12,13388,2646
+250343,Elixir of Nature Power,2026-12-12,17200,1764
+250347,Elixir of Greater Spirit,2026-12-12,4598,257
+250348,Elixir of the Whale,2026-12-12,21111,1155
+250350,Elixir of Ferocity,2026-12-12,22794,1074
+250351,Elixir of the Grizzly,2026-12-12,22210,2149
 274273,Flask of Natural Accuracy,2026-12-12,199900,184
 274274,Flask of Natural Aggression,2026-12-12,269998,180
 274275,Flask of Natural Precision,2026-12-12,260050,161
@@ -560,6 +1130,10 @@ item,name,day,price_copper,quantity
 8839,Blindweed,2026-12-13,4909,6639
 8845,Ghost Mushroom,2026-12-13,6720,3337
 8846,Gromsblood,2026-12-13,7088,9955
+9206,Elixir of Greater Strength,2026-12-13,11289,2397
+13452,Elixir of the Mongoose,2026-12-13,9500,2299
+13453,Elixir of Brute Force,2026-12-13,28099,602
+13454,Greater Arcane Elixir,2026-12-13,21581,1884
 13463,Dreamfoil,2026-12-13,7353,10476
 13466,Plaguebloom,2026-12-13,2100,10891
 13468,Black Lotus,2026-12-13,140087,1586
@@ -572,6 +1146,20 @@ item,name,day,price_copper,quantity
 248822,Death Lotus,2026-12-13,30848,1616
 248823,Marefoil,2026-12-13,9154,3136
 249399,Frilled Lichen,2026-12-13,6250,1671
+250328,Elixir of Cunning,2026-12-13,30200,628
+250329,Elixir of the Phalanx,2026-12-13,12475,2085
+250332,Cleric's Elixir,2026-12-13,10000,339
+250333,Greater Cleric's Elixir,2026-12-13,11092,2104
+250335,Elixir of Greater Fortitude,2026-12-13,15063,1529
+250336,Elixir of Wicked Regeneration,2026-12-13,18067,352
+250337,Elixir of the Owl,2026-12-13,33159,1269
+250338,Elixir of Sages,2026-12-13,28094,281
+250341,Greater Mageblood Elixir,2026-12-13,16792,2513
+250343,Elixir of Nature Power,2026-12-13,16525,1365
+250347,Elixir of Greater Spirit,2026-12-13,11540,602
+250348,Elixir of the Whale,2026-12-13,34825,488
+250350,Elixir of Ferocity,2026-12-13,22569,949
+250351,Elixir of the Grizzly,2026-12-13,20997,1379
 274273,Flask of Natural Accuracy,2026-12-13,264700,150
 274274,Flask of Natural Aggression,2026-12-13,467500,102
 274275,Flask of Natural Precision,2026-12-13,247800,102
@@ -581,6 +1169,10 @@ item,name,day,price_copper,quantity
 8839,Blindweed,2026-12-14,5550,6940
 8845,Ghost Mushroom,2026-12-14,6868,4367
 8846,Gromsblood,2026-12-14,7702,11011
+9206,Elixir of Greater Strength,2026-12-14,14865,2717
+13452,Elixir of the Mongoose,2026-12-14,10373,4124
+13453,Elixir of Brute Force,2026-12-14,28900,683
+13454,Greater Arcane Elixir,2026-12-14,21187,1934
 13463,Dreamfoil,2026-12-14,8200,10650
 13466,Plaguebloom,2026-12-14,2478,10123
 13468,Black Lotus,2026-12-14,148996,1053
@@ -593,6 +1185,20 @@ item,name,day,price_copper,quantity
 248822,Death Lotus,2026-12-14,31050,1245
 248823,Marefoil,2026-12-14,12223,3766
 249399,Frilled Lichen,2026-12-14,6314,1523
+250328,Elixir of Cunning,2026-12-14,29262,278
+250329,Elixir of the Phalanx,2026-12-14,12498,2276
+250332,Cleric's Elixir,2026-12-14,14632,859
+250333,Greater Cleric's Elixir,2026-12-14,11792,2127
+250335,Elixir of Greater Fortitude,2026-12-14,11999,2030
+250336,Elixir of Wicked Regeneration,2026-12-14,19898,652
+250337,Elixir of the Owl,2026-12-14,37795,1357
+250338,Elixir of Sages,2026-12-14,35500,570
+250341,Greater Mageblood Elixir,2026-12-14,16930,3887
+250343,Elixir of Nature Power,2026-12-14,13582,1317
+250347,Elixir of Greater Spirit,2026-12-14,11000,291
+250348,Elixir of the Whale,2026-12-14,34420,710
+250350,Elixir of Ferocity,2026-12-14,27400,527
+250351,Elixir of the Grizzly,2026-12-14,26723,1629
 274273,Flask of Natural Accuracy,2026-12-14,299887,123
 274274,Flask of Natural Aggression,2026-12-14,439772,162
 274275,Flask of Natural Precision,2026-12-14,309997,91
@@ -602,6 +1208,10 @@ item,name,day,price_copper,quantity
 8839,Blindweed,2026-12-15,5599,7245
 8845,Ghost Mushroom,2026-12-15,7100,3142
 8846,Gromsblood,2026-12-15,7800,9634
+9206,Elixir of Greater Strength,2026-12-15,12763,1650
+13452,Elixir of the Mongoose,2026-12-15,10974,3174
+13453,Elixir of Brute Force,2026-12-15,21540,689
+13454,Greater Arcane Elixir,2026-12-15,22961,1941
 13463,Dreamfoil,2026-12-15,7402,12693
 13466,Plaguebloom,2026-12-15,2667,8513
 13468,Black Lotus,2026-12-15,160700,1489
@@ -614,6 +1224,20 @@ item,name,day,price_copper,quantity
 248822,Death Lotus,2026-12-15,21500,1576
 248823,Marefoil,2026-12-15,16000,2865
 249399,Frilled Lichen,2026-12-15,6155,1326
+250328,Elixir of Cunning,2026-12-15,42000,562
+250329,Elixir of the Phalanx,2026-12-15,12518,3105
+250332,Cleric's Elixir,2026-12-15,13885,952
+250333,Greater Cleric's Elixir,2026-12-15,10300,1998
+250335,Elixir of Greater Fortitude,2026-12-15,9244,2508
+250336,Elixir of Wicked Regeneration,2026-12-15,18993,626
+250337,Elixir of the Owl,2026-12-15,33781,1077
+250338,Elixir of Sages,2026-12-15,37000,476
+250341,Greater Mageblood Elixir,2026-12-15,16960,3389
+250343,Elixir of Nature Power,2026-12-15,12573,1108
+250347,Elixir of Greater Spirit,2026-12-15,11295,543
+250348,Elixir of the Whale,2026-12-15,28226,451
+250350,Elixir of Ferocity,2026-12-15,26279,593
+250351,Elixir of the Grizzly,2026-12-15,21799,1455
 274273,Flask of Natural Accuracy,2026-12-15,359886,159
 274274,Flask of Natural Aggression,2026-12-15,439700,114
 274275,Flask of Natural Precision,2026-12-15,394094,103
@@ -623,6 +1247,10 @@ item,name,day,price_copper,quantity
 8839,Blindweed,2026-12-16,5764,3575
 8845,Ghost Mushroom,2026-12-16,7146,3312
 8846,Gromsblood,2026-12-16,7900,10434
+9206,Elixir of Greater Strength,2026-12-16,12455,2535
+13452,Elixir of the Mongoose,2026-12-16,11300,2126
+13453,Elixir of Brute Force,2026-12-16,21540,520
+13454,Greater Arcane Elixir,2026-12-16,22400,2426
 13463,Dreamfoil,2026-12-16,8904,6218
 13466,Plaguebloom,2026-12-16,2700,3135
 13468,Black Lotus,2026-12-16,169798,458
@@ -635,6 +1263,20 @@ item,name,day,price_copper,quantity
 248822,Death Lotus,2026-12-16,22070,1632
 248823,Marefoil,2026-12-16,17900,373
 249399,Frilled Lichen,2026-12-16,6394,1082
+250328,Elixir of Cunning,2026-12-16,27200,339
+250329,Elixir of the Phalanx,2026-12-16,11990,2271
+250332,Cleric's Elixir,2026-12-16,10175,269
+250333,Greater Cleric's Elixir,2026-12-16,10278,1149
+250335,Elixir of Greater Fortitude,2026-12-16,9311,1696
+250336,Elixir of Wicked Regeneration,2026-12-16,15000,284
+250337,Elixir of the Owl,2026-12-16,35049,687
+250338,Elixir of Sages,2026-12-16,36585,392
+250341,Greater Mageblood Elixir,2026-12-16,17897,2395
+250343,Elixir of Nature Power,2026-12-16,12000,825
+250347,Elixir of Greater Spirit,2026-12-16,11144,529
+250348,Elixir of the Whale,2026-12-16,30604,451
+250350,Elixir of Ferocity,2026-12-16,21097,283
+250351,Elixir of the Grizzly,2026-12-16,24764,797
 274273,Flask of Natural Accuracy,2026-12-16,389888,121
 274274,Flask of Natural Aggression,2026-12-16,559398,97
 274275,Flask of Natural Precision,2026-12-16,373333,56
