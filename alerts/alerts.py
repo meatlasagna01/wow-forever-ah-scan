@@ -1,0 +1,230 @@
+"""Discord alerts and daily summary for the AH flip dashboard.
+
+Runs after dashboard/build.py on each new snapshot. Reads site/data/index.json for
+flip metrics and the SQLite DB for 24-hour moves; keeps its own state (cooldowns,
+last summary date) in the same DB so it travels with the data branch.
+
+Modes:
+  python3 alerts/alerts.py              instant alerts, plus the daily summary once per
+                                        day at/after SUMMARY_HOUR (local SUMMARY_TZ)
+  python3 alerts/alerts.py --test       post a test message, plus a summary preview
+
+Env:
+  DISCORD_WEBHOOK_URL   required (skips quietly when unset)
+  AH_DB                 default data/ah.sqlite
+  INDEX_JSON            default site/data/index.json
+  DASHBOARD_URL         default https://wow-ah-dashboard.pages.dev
+  ALERT_CATEGORIES      comma list, default "Consumable"
+  ALERT_MIN_DISCOUNT    default 0.20  (20% under 7-day median)
+  ALERT_MIN_SOLD        default 20    (estimated units sold per day)
+  ALERT_COOLDOWN_HOURS  default 12
+  SUMMARY_HOUR          default 9
+  SUMMARY_TZ            default America/New_York
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import sqlite3
+import sys
+import urllib.error
+import urllib.request
+from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
+
+WEBHOOK = os.environ.get("DISCORD_WEBHOOK_URL", "")
+DB_PATH = os.environ.get("AH_DB", "data/ah.sqlite")
+INDEX_JSON = os.environ.get("INDEX_JSON", "site/data/index.json")
+DASH = os.environ.get("DASHBOARD_URL", "https://wow-ah-dashboard.pages.dev").rstrip("/")
+CATEGORIES = {c.strip() for c in os.environ.get("ALERT_CATEGORIES", "Consumable").split(",") if c.strip()}
+MIN_DISC = float(os.environ.get("ALERT_MIN_DISCOUNT", "0.20"))
+MIN_SOLD = float(os.environ.get("ALERT_MIN_SOLD", "20"))
+COOLDOWN_H = float(os.environ.get("ALERT_COOLDOWN_HOURS", "12"))
+SUMMARY_HOUR = int(os.environ.get("SUMMARY_HOUR", "9"))
+TZ = ZoneInfo(os.environ.get("SUMMARY_TZ", "America/New_York"))
+MIN_SAMPLES = 24
+
+GREEN, RED, GOLD, GREY = 0x2FBF71, 0xE5534B, 0xD9A441, 0x8A92A3
+
+
+def gold(c: int | None) -> str:
+    if c is None:
+        return "–"
+    g, s, cp = c // 10000, (c % 10000) // 100, c % 100
+    if g >= 1000:
+        return f"{g:,}g"
+    if g:
+        return f"{g}g {s}s"
+    if s:
+        return f"{s}s {cp}c"
+    return f"{cp}c"
+
+
+def name(r: dict) -> str:
+    return r.get("n") or f"Item {r['id']}"
+
+
+def link(r: dict) -> str:
+    return f"[{name(r)}]({DASH}/#item={r['id']})"
+
+
+def post(payload: dict) -> None:
+    payload.setdefault("allowed_mentions", {"parse": []})
+    payload.setdefault("username", "AH Flip Scanner")
+    req = urllib.request.Request(
+        WEBHOOK,
+        data=json.dumps(payload).encode(),
+        headers={"Content-Type": "application/json", "User-Agent": "DiscordBot (personal-ah-scanner, 1.0)"},
+        method="POST",
+    )
+    try:
+        urllib.request.urlopen(req, timeout=30).read()
+    except urllib.error.HTTPError as e:
+        print(f"Discord error {e.code}: {e.read()[:300]!r}", file=sys.stderr)
+        raise
+
+
+def setup_state(db: sqlite3.Connection) -> None:
+    db.executescript(
+        """
+        CREATE TABLE IF NOT EXISTS alert_log (item INTEGER PRIMARY KEY, sent_at TEXT, price INTEGER);
+        CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT);
+        """
+    )
+
+
+def in_scope(r: dict) -> bool:
+    return not CATEGORIES or r.get("c") in CATEGORIES
+
+
+def instant_alerts(db: sqlite3.Connection, index: dict) -> int:
+    now = datetime.now(timezone.utc)
+    cutoff = (now - timedelta(hours=COOLDOWN_H)).isoformat()
+    recent = {row[0] for row in db.execute("SELECT item FROM alert_log WHERE sent_at >= ?", (cutoff,))}
+    hits = [
+        r for r in index["items"]
+        if in_scope(r) and r.get("price") and r.get("disc") is not None and r.get("sold") is not None
+        and r["n7"] >= MIN_SAMPLES and r["disc"] >= MIN_DISC and r["sold"] >= MIN_SOLD
+        and r["id"] not in recent
+    ]
+    hits.sort(key=lambda r: r.get("score") or 0, reverse=True)
+    hits = hits[:10]
+    if not hits:
+        return 0
+    lines = [
+        f"**{link(r)}** {gold(r['price'])}, **{r['disc'] * 100:.0f}% under** its 7d median {gold(r['med7'])} · "
+        f"~{r['sold']:,.0f} sold/day · {r['qty']:,} listed"
+        for r in hits
+    ]
+    post({"embeds": [{
+        "title": f"🟢 {len(hits)} buy alert{'s' if len(hits) > 1 else ''}",
+        "description": "\n".join(lines),
+        "color": GREEN,
+        "footer": {"text": f"Snapshot {index['latest']} · {index['label']}"},
+    }]})
+    with db:
+        db.executemany(
+            "INSERT OR REPLACE INTO alert_log VALUES (?,?,?)",
+            [(r["id"], now.isoformat(), r["price"]) for r in hits],
+        )
+    return len(hits)
+
+
+def moves_24h(db: sqlite3.Connection, latest: str) -> dict[int, int]:
+    """Price ~24h before the latest snapshot, per item."""
+    t = datetime.fromisoformat(latest.replace("Z", "+00:00")) - timedelta(hours=24)
+    row = db.execute(
+        "SELECT snapshot FROM snapshots WHERE snapshot <= ? ORDER BY snapshot DESC LIMIT 1",
+        (t.isoformat().replace("+00:00", "Z"),),
+    ).fetchone()
+    if not row:
+        return {}
+    return dict(db.execute("SELECT item, price FROM prices WHERE snapshot = ?", (row[0],)).fetchall())
+
+
+def summary(db: sqlite3.Connection, index: dict, preview: bool = False) -> None:
+    items = [r for r in index["items"] if in_scope(r) and r.get("price")]
+    scope = ", ".join(sorted(CATEGORIES)) or "all items"
+    embeds = []
+    if index["snapshots7"] < MIN_SAMPLES:
+        embeds.append({
+            "title": "Still collecting data",
+            "description": f"{index['snapshots7']} hourly snapshots so far. Buy and sell picks start after "
+                           f"{MIN_SAMPLES} (about a day).",
+            "color": GREY,
+        })
+    else:
+        liquid = [r for r in items if (r.get("sold") or 0) >= MIN_SOLD and r["n7"] >= MIN_SAMPLES]
+        buys = sorted([r for r in liquid if (r.get("disc") or 0) > 0], key=lambda r: r.get("score") or 0, reverse=True)[:10]
+        sells = sorted([r for r in liquid if (r.get("disc") or 0) < 0], key=lambda r: r["disc"])[:10]
+        embeds.append({
+            "title": "🟢 Best buys right now",
+            "description": "\n".join(
+                f"{link(r)} {gold(r['price'])} · {r['disc'] * 100:.0f}% under {gold(r['med7'])} · ~{r['sold']:,.0f}/day"
+                for r in buys) or "Nothing notably under its usual price.",
+            "color": GREEN,
+        })
+        embeds.append({
+            "title": "🔴 Priced above normal (good time to sell)",
+            "description": "\n".join(
+                f"{link(r)} {gold(r['price'])} · {-r['disc'] * 100:.0f}% over {gold(r['med7'])} · ~{r['sold']:,.0f}/day"
+                for r in sells) or "Nothing notably above its usual price.",
+            "color": RED,
+        })
+    prev = moves_24h(db, index["latest"])
+    if prev:
+        moved = []
+        for r in items:
+            p0 = prev.get(r["id"])
+            if p0 and (r.get("sold") or 0) >= MIN_SOLD:
+                moved.append((r["price"] / p0 - 1, r, p0))
+        moved.sort(key=lambda x: abs(x[0]), reverse=True)
+        embeds.append({
+            "title": "📈 Biggest 24-hour moves",
+            "description": "\n".join(
+                f"{link(r)} {gold(p0)} → {gold(r['price'])} ({ch * 100:+.0f}%)" for ch, r, p0 in moved[:10]
+            ) or "No big moves.",
+            "color": GOLD,
+        })
+    local = datetime.now(TZ).strftime("%A %b %-d")
+    post({
+        "content": f"**{'[Preview] ' if preview else ''}Daily AH summary, {local}** · {scope} · "
+                   f"[open dashboard]({DASH})",
+        "embeds": embeds[:10],
+    })
+
+
+def main() -> int:
+    if not WEBHOOK:
+        print("DISCORD_WEBHOOK_URL not set, skipping alerts")
+        return 0
+    test = "--test" in sys.argv
+    index = json.load(open(INDEX_JSON, encoding="utf-8"))
+    db = sqlite3.connect(DB_PATH)
+    setup_state(db)
+    if test:
+        post({"content": f"✅ Test from AH Flip Scanner. Alerts for **{', '.join(sorted(CATEGORIES))}** will land here. "
+                         f"Rules: ≥{MIN_DISC * 100:.0f}% under 7-day median and ≥{MIN_SOLD:.0f} sold/day, "
+                         f"max once per {COOLDOWN_H:.0f}h per item. Daily summary at {SUMMARY_HOUR}:00 {TZ.key}."})
+        summary(db, index, preview=True)
+        return 0
+
+    n = instant_alerts(db, index)
+    print(f"sent {n} instant alerts")
+
+    now_local = datetime.now(TZ)
+    today = now_local.date().isoformat()
+    row = db.execute("SELECT v FROM meta WHERE k = 'last_summary'").fetchone()
+    # Window of 3 hours so a late or missed run still sends it, but never in the evening.
+    if SUMMARY_HOUR <= now_local.hour < SUMMARY_HOUR + 3 and (not row or row[0] != today):
+        summary(db, index)
+        with db:
+            db.execute("INSERT OR REPLACE INTO meta VALUES ('last_summary', ?)", (today,))
+        print("sent daily summary")
+    db.close()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -5,6 +5,8 @@ using the [Undermine Exchange API](https://undermine.exchange/api.html).
 
 - `collector/collect.py` pulls one snapshot (price and quantity of every item on sale)
   and stores it in SQLite. Hourly rows are kept 30 days and rolled into daily candles.
+- `alerts/alerts.py` posts Discord buy alerts after each new snapshot and a daily summary at 9 AM Eastern (secret `DISCORD_WEBHOOK_URL`).
+- `dashboard/` builds the static dashboard, deployed to Cloudflare Pages.
 - `.github/workflows/collect.yml` runs it every 30 minutes and saves the database to the
   `data` branch (`ah.sqlite.xz`, xz-compressed SQLite), force-pushed as one commit so the repo stays small.
 

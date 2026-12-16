@@ -6,6 +6,11 @@ on:
     # snapshot exit early. 30 min keeps a private repo inside the free 2,000 min/month.
     - cron: "7,37 * * * *"
   workflow_dispatch:
+    inputs:
+      send_test:
+        description: Send a Discord test message and summary preview
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -43,10 +48,26 @@ jobs:
           RETENTION_DAYS: "30"
         run: python3 collector/collect.py | tee collect.log
 
+      - name: Build dashboard
+        if: success()
+        run: |
+          if grep -q "already stored" collect.log && [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
+            echo "skip=1" >> "$GITHUB_ENV"; exit 0
+          fi
+          python3 dashboard/build.py data/ah.sqlite site
+
+      - name: Discord alerts and daily summary
+        if: success() && env.skip != '1'
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          AH_DB: data/ah.sqlite
+          INDEX_JSON: site/data/index.json
+        run: python3 alerts/alerts.py ${{ inputs.send_test && '--test' || '' }}
+
       - name: Save database to data branch
         if: success()
         run: |
-          if grep -q "already stored" collect.log; then
+          if grep -q "already stored" collect.log && [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
             echo "No new snapshot, nothing to save."
             exit 0
           fi
@@ -59,14 +80,6 @@ jobs:
           git commit -q -m "Snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
           # Single-commit branch, force-pushed, so the repo never grows.
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data:data
-
-      - name: Build dashboard
-        if: success()
-        run: |
-          if grep -q "already stored" collect.log && [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
-            echo "skip=1" >> "$GITHUB_ENV"; exit 0
-          fi
-          python3 dashboard/build.py data/ah.sqlite site
 
       - name: Deploy to Cloudflare Pages
         if: success() && env.skip != '1' && env.HAS_CF == 'true'
