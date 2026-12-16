@@ -2,7 +2,7 @@ name: Collect AH snapshot and deploy dashboard
 
 on:
   schedule:
-    # Every 30 minutes. Blizzard snapshots are hourly; runs that find no new
+    # Every 30 minutes. Blizzard snapshots are hourly; runs that find no new 
     # snapshot exit early. 30 min keeps a private repo inside the free 2,000 min/month.
     - cron: "7,37 * * * *"
   workflow_dispatch:
