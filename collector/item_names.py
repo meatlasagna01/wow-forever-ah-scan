@@ -42,24 +42,32 @@ def main() -> int:
         print("item names: nothing missing")
         return 0
     tok = blizzard.token(cid, secret)
-    ns_region = blizzard.REGION
     found = failed = 0
-    for item in missing[:MAX_LOOKUPS]:
+    namespace = f"static-forever-{blizzard.REGION}"  # item data lives in the static namespace
+
+    def lookup(item: int):
         try:
-            # Item data lives in the static namespace, not the dynamic one auctions use.
-            blizzard_ns = f"static-forever-{ns_region}"
-            data = get_static(f"/data/wow/item/{item}", tok, blizzard_ns)
-            extra[str(item)] = [
-                data.get("name") or f"Item {item}",
-                QUALITY.get((data.get("quality") or {}).get("type", ""), 1),
-                (data.get("item_class") or {}).get("name") or "",
-                (data.get("item_subclass") or {}).get("name") or "",
-            ]
-            found += 1
+            return item, get_static(f"/data/wow/item/{item}", tok, namespace), None
         except urllib.error.HTTPError as e:
-            failed += 1
-            if e.code == 404:
-                extra[str(item)] = None  # unknown to Blizzard too; don't ask again
+            return item, None, e.code
+        except Exception as e:  # network hiccup: try again next run
+            return item, None, str(e)
+
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        for item, data, err in pool.map(lookup, missing[:MAX_LOOKUPS]):
+            if data is not None:
+                extra[str(item)] = [
+                    data.get("name") or f"Item {item}",
+                    QUALITY.get((data.get("quality") or {}).get("type", ""), 1),
+                    (data.get("item_class") or {}).get("name") or "",
+                    (data.get("item_subclass") or {}).get("name") or "",
+                ]
+                found += 1
+            else:
+                failed += 1
+                if err == 404:
+                    extra[str(item)] = None  # unknown to Blizzard too; don't ask again
     with open(EXTRA, "w", encoding="utf-8") as f:
         json.dump(extra, f, separators=(",", ":"), ensure_ascii=False)
     left = max(len(missing) - MAX_LOOKUPS, 0)
