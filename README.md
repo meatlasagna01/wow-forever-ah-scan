@@ -8,6 +8,7 @@ using the [Undermine Exchange API](https://undermine.exchange/api.html).
 - `alerts/alerts.py` posts Discord buy alerts after each new snapshot and a daily summary at 9 AM Eastern (secret `DISCORD_WEBHOOK_URL`).
 - `watchlist.json` lists priority items (flasks, herbs, elixirs): full hourly history kept forever, gaps refilled from the API each run, extra alerts, and an append-only CSV backup on the `watch-history` branch.
 - `collector/blizzard.py` pulls every individual listing from Blizzard's API (house 113, PvP Horde; secrets `BNET_CLIENT_ID`/`BNET_CLIENT_SECRET`) for price walls and better sales estimates.
+- `collector/reddit.py` reads new posts and comments from the subreddits in `reddit.json` through Reddit's official API (read-only, secrets `REDDIT_CLIENT_ID`/`REDDIT_CLIENT_SECRET`, optional `REDDIT_USERNAME`), tags them by item and tone (shortage, demand, supply cut, flood, more supply), and the dashboard charts mentions under each item's price. Only tagged posts are stored (120 days); the rest are just counted.
 - `dashboard/` builds the static dashboard, deployed to Cloudflare Pages.
 - `.github/workflows/collect.yml` runs it every 30 minutes and saves the database to the
   `data` branch (`ah.sqlite.xz`, xz-compressed SQLite), force-pushed as one commit so the repo stays small.
