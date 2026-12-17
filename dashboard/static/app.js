@@ -14,7 +14,10 @@ let interval = 3600;
 let limit = 300;
 const UNKNOWN = "__unknown";
 const WATCH = "__watch";
-let chart = null, qchart = null;
+let chart = null, qchart = null, rchart = null;
+let REDDIT = null;
+const TONE_DIR = { shortage: 1, demand: 1, supply_cut: 1, flood: -1, supply_up: -1 };
+const TONE_LABEL = { shortage: "shortage", demand: "demand", supply_cut: "supply cut", flood: "flood", supply_up: "more supply" };
 const bucketCache = new Map();
 
 // ---------- formatting ----------
@@ -166,7 +169,13 @@ function makeCharts() {
   chart.priceScale("vol").applyOptions({ scaleMargins: { top: 0.78, bottom: 0 } });
   qchart = LightweightCharts.createChart(document.getElementById("qchart"), base);
   qchart.line = qchart.addAreaSeries({ lineColor: "#6b8afd", topColor: "rgba(107,138,253,0.3)", bottomColor: "rgba(107,138,253,0)", lineWidth: 2 });
-  chart.timeScale().subscribeVisibleLogicalRangeChange((r) => r && qchart.timeScale().setVisibleLogicalRange(r));
+  rchart = LightweightCharts.createChart(document.getElementById("rchart"), base);
+  rchart.bars = rchart.addHistogramSeries({ priceFormat: { type: "volume" } });
+  chart.timeScale().subscribeVisibleLogicalRangeChange((r) => {
+    if (!r) return;
+    qchart.timeScale().setVisibleLogicalRange(r);
+    rchart.timeScale().setVisibleLogicalRange(r);
+  });
 }
 
 function drawChart() {
@@ -176,8 +185,31 @@ function drawChart() {
   chart.candle.setData(out);
   chart.vol.setData(vol);
   qchart.line.setData(qty);
+  const rs = REDDIT && REDDIT.series[String(current.row.id)];
+  document.getElementById("rwrap").hidden = !REDDIT;
+  if (REDDIT) {
+    // One bar per candle (zeros included) so the three charts line up bar for bar.
+    const agg = new Map();
+    for (const [h, n, up, down] of rs || []) {
+      const t = Math.floor(h / interval) * interval;
+      const a = agg.get(t) || [0, 0, 0];
+      a[0] += n; a[1] += up; a[2] += down;
+      agg.set(t, a);
+    }
+    rchart.bars.setData(out.map((c) => {
+      const t = Math.floor(c.time / interval) * interval;
+      const [n, up, down] = agg.get(t) || [0, 0, 0];
+      const color = up > down ? "rgba(47,191,113,0.7)" : down > up ? "rgba(229,83,75,0.7)" : "rgba(138,146,163,0.6)";
+      return { time: c.time, value: n, color };
+    }));
+  }
   chart.timeScale().fitContent();
   qchart.timeScale().fitContent();
+  // The mentions chart may have been hidden (zero width) on first draw; copy the candle range explicitly.
+  requestAnimationFrame(() => {
+    const r = chart.timeScale().getVisibleLogicalRange();
+    if (r) rchart.timeScale().setVisibleLogicalRange(r);
+  });
   document.querySelectorAll("#intervals button").forEach((b) => b.classList.toggle("on", +b.dataset.s === interval));
 }
 
@@ -245,6 +277,12 @@ async function openItem(id) {
        <div class="muted small-text">Based on ${bt.days} days of hourly prices, in your time zone (${TZ}).</div>`
     : `<div class="muted">Best buy and sell times appear after 3 days of data.</div>`;
   document.getElementById("d-book").innerHTML = bookTable(hist.b, row.med7);
+  if (REDDIT) {
+    const posts = REDDIT.recent.filter((p) => p.i.includes(row.id)).slice(0, 8);
+    document.getElementById("d-social").innerHTML = posts.length
+      ? `<h3>Recent social mentions (72h)</h3><div class="posts">${posts.map(postHtml).join("")}</div>`
+      : `<div class="muted small-text">No social mentions of this item in the last 72 hours.</div>`;
+  }
   drawChart();
   document.getElementById("detail").scrollIntoView({ behavior: "smooth", block: "start" });
   history.replaceState(null, "", `#item=${id}`);
@@ -296,6 +334,73 @@ function fillSub() {
   sel.disabled = !rows.length;
 }
 
+// ---------- social chatter ----------
+function rLabel(k) {
+  return (REDDIT.labels[k] || k).replace(/^\w/, (c) => c.toUpperCase());
+}
+
+function postHtml(p) {
+  const chips = [
+    ...p.i.map((i) => `<span class="chip">${escapeHtml(REDDIT.labels[i] || i)}</span>`),
+    ...p.g.map((g) => `<span class="chip">${escapeHtml(g)}</span>`),
+    ...p.to.map((t) => `<span class="chip ${TONE_DIR[t] > 0 ? "up" : "down"}">${TONE_LABEL[t] || t}</span>`),
+  ].join("");
+  const text = p.k === "c" || !p.ti ? p.b : p.ti;
+  const ctx = p.k === "c" ? `comment on “${escapeHtml(p.ti.slice(0, 80))}”` : `post · ${p.sc ?? 0} likes · ${p.nc ?? 0} replies`;
+  return `<div class="post"><a href="${escapeHtml(p.u)}" target="_blank" rel="noopener">${escapeHtml(text.slice(0, 220))}</a>
+    <div class="meta">${escapeHtml(p.s)} · ${ago(new Date(p.t * 1000).toISOString())} · ${ctx}${p.fv ? " · mentions Forever" : ""}</div>
+    <div>${chips}</div></div>`;
+}
+
+function renderPosts() {
+  const f = document.getElementById("r-filter").value;
+  const list = REDDIT.recent.filter((p) => !f || p.i.map(String).includes(f) || p.g.includes(f)).slice(0, 60);
+  document.getElementById("r-posts").innerHTML = list.length
+    ? list.map(postHtml).join("") : `<div class="muted">Nothing tagged in the last 72 hours.</div>`;
+  if (window.$WowheadPower) window.$WowheadPower.refreshLinks();
+}
+
+async function bootReddit() {
+  try {
+    const r = await fetch("data/social.json", { cache: "no-cache" });
+    if (!r.ok) return;
+    REDDIT = await r.json();
+  } catch { return; }
+  const sec = document.getElementById("reddit");
+  sec.hidden = false;
+  const hours = REDDIT.first ? Math.round((REDDIT.built - REDDIT.first) / 3600) : 0;
+  const last24 = REDDIT.volume.filter((v) => v[0] >= REDDIT.built - 86400);
+  const n24 = last24.reduce((s, v) => s + v[1] + v[2], 0), t24 = last24.reduce((s, v) => s + v[3], 0);
+  document.getElementById("r-sub").textContent =
+    `Last 24h: ${n24.toLocaleString()} relevant posts and comments, ${t24.toLocaleString()} about items or the economy. ` +
+    (hours < 7 * 24 ? `Spike ratios firm up after 7 days of collection (${hours}h so far).` : "Spike = last 24h vs daily average of the 6 days before.");
+  const spikes = REDDIT.spikes.filter((s) => s.n > 0).slice(0, 16);
+  document.getElementById("r-spikes").innerHTML = spikes.length ? spikes.map((s) => {
+    const tilt = s.up > s.down ? `<span class="pos">▲ ${s.up}</span>` : s.down > s.up ? `<span class="neg">▼ ${s.down}</span>` : "";
+    const x = s.x != null ? `${s.x.toFixed(1)}× usual` : "new";
+    return `<div class="spike ${s.x >= 2 ? "hot" : ""}" data-k="${escapeHtml(s.k)}"><div class="v">${escapeHtml(rLabel(s.k))}</div>
+      <div class="muted small-text">${s.n} in 24h · ${x} ${tilt}</div></div>`;
+  }).join("") : `<div class="muted">No item or economy mentions in the last 24 hours yet.</div>`;
+  const keys = [...new Set(REDDIT.recent.flatMap((p) => [...p.i.map(String), ...p.g]))];
+  document.getElementById("r-filter").innerHTML = `<option value="">All tagged</option>` +
+    keys.map((k) => `<option value="${escapeHtml(k)}">${escapeHtml(rLabel(k))}</option>`).join("");
+  document.getElementById("r-filter").addEventListener("input", renderPosts);
+  document.getElementById("r-spikes").addEventListener("click", (e) => {
+    const el = e.target.closest(".spike");
+    if (!el) return;
+    const id = +el.dataset.k;
+    if (id && INDEX.items.some((r) => r.id === id)) openItem(id);
+    else { document.getElementById("r-filter").value = el.dataset.k; renderPosts(); }
+  });
+  document.getElementById("r-toggle").addEventListener("click", (e) => {
+    const body = document.getElementById("r-body");
+    body.hidden = !body.hidden;
+    e.target.textContent = body.hidden ? "Show" : "Hide";
+  });
+  renderPosts();
+  if (current) drawChart();
+}
+
 // ---------- boot ----------
 async function boot() {
   INDEX = await fetch("data/index.json", { cache: "no-cache" }).then((r) => r.json());
@@ -341,6 +446,7 @@ async function boot() {
     history.replaceState(null, "", location.pathname);
   });
   renderTable();
+  await bootReddit();
   const m = location.hash.match(/item=(\d+)/);
   if (m) openItem(+m[1]);
 }
