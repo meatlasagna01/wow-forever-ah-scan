@@ -37,21 +37,6 @@
     "video_days": 7,
     "max_videos": 40
   },
-  "bluesky": {
-    "_note": "Searches recent public posts (one request per query per run). Only posts that also mention WoW/Warcraft are kept.",
-    "queries": [
-      "\"wow forever\"",
-      "#wowforever",
-      "wow forever gold",
-      "wow forever auction house"
-    ],
-    "require": [
-      "wow",
-      "warcraft",
-      "wowf",
-      "#?wow ?forever"
-    ]
-  },
   "forever_words": [
     "wow forever",
     "forever",

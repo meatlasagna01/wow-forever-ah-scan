@@ -3,8 +3,6 @@
 Sources (each skipped quietly until its secrets exist; settings in social.json):
   youtube   YouTube Data API v3: finds recent WoW Forever gold/economy videos, then reads
             their new comments. Secret YOUTUBE_API_KEY (free Google Cloud key).
-  bluesky   Bluesky's AT Protocol API: searches recent public posts.
-            Secrets BSKY_HANDLE and BSKY_APP_PASSWORD (an app password, not the account password).
   reddit    Reddit Data API (app-only OAuth). Reddit closed new app sign-ups on 2026-10-31;
             kept in case access reopens. Secrets REDDIT_CLIENT_ID, REDDIT_CLIENT_SECRET.
 
@@ -240,47 +238,6 @@ def collect_youtube(st: Store, cfg: dict) -> None:
     print(f"YouTube: {len(videos)} videos followed, {seen} new comments")
 
 
-# ---------- Bluesky ----------
-def collect_bluesky(st: Store, cfg: dict) -> None:
-    handle, pw = os.environ.get("BSKY_HANDLE"), os.environ.get("BSKY_APP_PASSWORD")
-    if not handle or not pw:
-        print("BSKY_HANDLE/BSKY_APP_PASSWORD not set, skipping Bluesky.")
-        return
-    pds = os.environ.get("BSKY_PDS", "https://bsky.social")
-    sess = http_json(f"{pds}/xrpc/com.atproto.server.createSession",
-                     headers={"Content-Type": "application/json"},
-                     data=json.dumps({"identifier": handle, "password": pw}).encode())
-    auth = {"Authorization": f"Bearer {sess['accessJwt']}"}
-    require = words_re(cfg.get("require", ["wow", "warcraft", "wowf", "#?wow ?forever"]))
-    now = time.time()
-    total = 0
-    for q in cfg["queries"]:
-        key = f"bsky:{q}"
-        since = st.state(key, now - FIRST_RUN_HOURS * 3600)
-        newest, cursor = since, None
-        for _ in range(3):
-            params = {"q": q, "sort": "latest", "limit": 100, "since": epoch_iso(since - 600)}
-            if cursor:
-                params["cursor"] = cursor
-            res = http_json(f"{pds}/xrpc/app.bsky.feed.searchPosts?" + urllib.parse.urlencode(params), headers=auth)
-            posts = res.get("posts", [])
-            for p in posts:
-                created = iso_epoch(p.get("indexedAt") or p["record"]["createdAt"])
-                newest = max(newest, created)
-                rkey = p["uri"].rsplit("/", 1)[-1]
-                h = p["author"]["handle"]
-                text = p["record"].get("text") or ""
-                total += 1
-                st.add(id=f"bsky:{p['uri']}", src="Bluesky", kind="p", created=created, title="", body=text,
-                       link=f"https://bsky.app/profile/{h}/post/{rkey}", score=p.get("likeCount"),
-                       comments=p.get("replyCount"), require=require)
-            cursor = res.get("cursor")
-            if not cursor or not posts:
-                break
-        st.set_state(key, newest)
-    print(f"Bluesky: {total} posts returned across {len(cfg['queries'])} searches")
-
-
 # ---------- Reddit ----------
 def collect_reddit(st: Store, cfg: dict) -> None:
     cid, secret = os.environ.get("REDDIT_CLIENT_ID"), os.environ.get("REDDIT_CLIENT_SECRET")
@@ -338,7 +295,7 @@ def main() -> int:
     db.executescript(SCHEMA)
     st = Store(db, load_matchers(cfg))
     failed = False
-    for name, fn in (("youtube", collect_youtube), ("bluesky", collect_bluesky), ("reddit", collect_reddit)):
+    for name, fn in (("youtube", collect_youtube), ("reddit", collect_reddit)):
         try:
             fn(st, cfg.get(name, {}))
             db.commit()
