@@ -51,3 +51,5 @@ button.ghost { background: none; border: 1px solid var(--line); color: var(--tex
 a { color: inherit; }
 footer { padding: 12px 20px 24px; }
 .star { color: var(--accent); }
+h3 { font-size: 15px; margin: 16px 0 4px; }
+table.book { max-width: 640px; margin-top: 6px; }

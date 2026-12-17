@@ -101,6 +101,36 @@ def main() -> int:
         for item in watch:
             daily[item].sort()
 
+    # Blizzard full-listing data (optional): better sales estimates and price walls.
+    bz_latest: dict[int, tuple] = {}
+    bz_sold: dict[int, float] = {}
+    bz_book: dict[int, list] = {}
+    if db.execute("SELECT name FROM sqlite_master WHERE name = 'bz_items'").fetchone():
+        bsnaps = [r[0] for r in db.execute("SELECT snapshot FROM bz_snapshots ORDER BY snapshot")]
+        if bsnaps and iso_to_epoch(latest) - iso_to_epoch(bsnaps[-1]) < 3 * 3600:
+            lb = bsnaps[-1]
+            for row in db.execute(
+                "SELECT item, listings, quantity, floor, qty_5, qty_10, qty_20, short, medium, long, very_long "
+                "FROM bz_items WHERE snapshot = ?", (lb,)
+            ):
+                bz_latest[row[0]] = row[1:]
+            b7 = [x for x in bsnaps if x >= cut7]
+            scored = db.execute(
+                "SELECT COUNT(*) FROM bz_snapshots s WHERE s.snapshot >= ? AND EXISTS "
+                "(SELECT 1 FROM bz_items i WHERE i.snapshot = s.snapshot AND i.sold_qty IS NOT NULL)", (cut7,)
+            ).fetchone()[0]
+            if scored >= 6:
+                span = max((iso_to_epoch(b7[-1]) - iso_to_epoch(b7[0])) / 86400, 1 / 24)
+                for item, sq in db.execute(
+                    "SELECT item, SUM(sold_qty) FROM bz_items WHERE snapshot >= ? GROUP BY item", (cut7,)
+                ):
+                    bz_sold[item] = (sq or 0) / span
+            for item, unit, qty in db.execute(
+                "SELECT item, unit, SUM(quantity) FROM bz_listings WHERE snapshot = ? AND unit IS NOT NULL "
+                "GROUP BY item, unit ORDER BY item, unit", (lb,)
+            ):
+                bz_book.setdefault(item, []).append([unit, qty])
+
     rows = []
     buckets: dict[int, dict] = defaultdict(dict)
     for item, series in hourly.items():
@@ -130,6 +160,9 @@ def main() -> int:
         span_days = max((iso_to_epoch(timeline[-1]) - iso_to_epoch(timeline[0])) / 86400, 1 / 24)
         sold_day = sold / span_days if len(timeline) > 1 else None
 
+        sold_src = "drops"
+        if item in bz_sold:
+            sold_day, sold_src = bz_sold[item], "listings"
         discount = (1 - price / med7) if listed_now and med7 else None
         score = None
         if discount is not None and sold_day is not None and len(prices7) >= MIN_SAMPLES:
@@ -156,10 +189,20 @@ def main() -> int:
             "sold": round(sold_day, 1) if sold_day is not None else None,
             "pres": round(sum(1 for _, _, q in recent if q > 0) / len(timeline), 3),
             "w": watch.get(item),
+            "ss": sold_src,
             "score": round(score, 4) if score is not None else None,
             "n7": len(prices7),
         })
+        bl = bz_latest.get(item)
+        if bl:
+            rows[-1]["bz"] = {"listings": bl[0], "q5": bl[3], "q10": bl[4], "q20": bl[5],
+                              "tl": [bl[6], bl[7], bl[8], bl[9]]}
+        book = bz_book.get(item)
+        if book and med7:
+            under = [(u, q) for u, q in book if u <= med7 * 0.9]
+            rows[-1]["u90"] = [sum(q for _, q in under), sum(u * q for u, q in under)]
         buckets[item % BUCKETS][item] = {
+            "b": book[:40] if book else None,
             "h": [[iso_to_epoch(s), p, q] for s, p, q in series],
             "d": daily.get(item, []),
         }

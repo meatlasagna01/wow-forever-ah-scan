@@ -37,6 +37,7 @@ jobs:
           if git ls-remote --exit-code --heads origin data >/dev/null; then
             git fetch --depth 1 origin data
             git show FETCH_HEAD:ah.sqlite.xz | xz -d > data/ah.sqlite
+            git show FETCH_HEAD:bz_prev.json.gz > data/bz_prev.json.gz 2>/dev/null || rm -f data/bz_prev.json.gz
           fi
 
       - name: Collect snapshot
@@ -48,11 +49,19 @@ jobs:
           RETENTION_DAYS: "30"
         run: python3 collector/collect.py | tee collect.log
 
+      - name: Collect Blizzard full listings
+        env:
+          BNET_CLIENT_ID: ${{ secrets.BNET_CLIENT_ID }}
+          BNET_CLIENT_SECRET: ${{ secrets.BNET_CLIENT_SECRET }}
+          AH_DB: data/ah.sqlite
+        # A Blizzard outage must not block the Undermine data from being saved.
+        continue-on-error: true
+        run: python3 collector/blizzard.py
+
       - name: Build dashboard
         if: success()
         run: |
-          if grep -q "already stored" collect.log && ! grep -q "watchlist backfilled" collect.log \
-             && [ "${{ inputs.send_test }}" != "true" ]; then
+          if [ ! -f data/changed ] && [ "${{ inputs.send_test }}" != "true" ]; then
             echo "skip=1" >> "$GITHUB_ENV"; exit 0
           fi
           python3 dashboard/build.py data/ah.sqlite site
@@ -78,6 +87,7 @@ jobs:
           git config user.name "ah-collector"
           git config user.email "ah-collector@users.noreply.github.com"
           git add ah.sqlite.xz
+          [ -f bz_prev.json.gz ] && git add bz_prev.json.gz
           git commit -q -m "Snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
           # Single-commit branch, force-pushed, so the repo never grows.
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data:data

@@ -126,6 +126,7 @@ def instant_alerts(db: sqlite3.Connection, index: dict) -> int:
             "description": "\n".join(
                 f"**{link(r)}** {gold(r['price'])}, **{r['disc'] * 100:.0f}% under** its 7d median {gold(r['med7'])} · "
                 f"{r['qty']:,} listed" + (f" · ~{r['sold']:,.0f} sold/day" if r.get("sold") is not None else "")
+                + (f" · {r['u90'][0]:,} units under 90% of median ({gold(r['u90'][1])} to buy all)" if r.get("u90") and r["u90"][0] else "")
                 for r in watch_hits[:10]),
             "color": GOLD,
             "footer": {"text": f"Snapshot {index['latest']} · {index['label']}"},

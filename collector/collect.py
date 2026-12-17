@@ -202,6 +202,11 @@ def rollup_and_prune(db: sqlite3.Connection) -> None:
         db.execute("DELETE FROM snapshots WHERE snapshot < ?", (cutoff,))
 
 
+def mark_changed() -> None:
+    """Tell later workflow steps that the database changed and needs saving and rebuilding."""
+    open(os.path.join(os.path.dirname(DB_PATH) or ".", "changed"), "w").close()
+
+
 def main() -> int:
     key = os.environ.get("UE_API_KEY")
     if not key:
@@ -227,7 +232,9 @@ def main() -> int:
         store_watch(db, payload, watch)
         refill_watch(db, key, watch)
         print("watchlist backfilled")
+        mark_changed()
     if new:
+        mark_changed()
         rollup_and_prune(db)
         db.execute("VACUUM")
     db.close()

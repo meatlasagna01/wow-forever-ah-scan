@@ -229,7 +229,12 @@ async function openItem(id) {
     stat("7-day median", gold(row.med7)),
     stat("Discount vs 7d", pct(row.disc), row.disc > 0 ? "pos" : row.disc < 0 ? "neg" : ""),
     stat("30-day low / high", `${gold(row.low30)} / ${gold(row.high30)}`),
-    stat("Est. sold per day", num(row.sold, 1)),
+    stat(`Est. sold per day${row.ss === "listings" ? " (from listings)" : ""}`, num(row.sold, 1)),
+    ...(row.bz ? [
+      stat("Listings now", num(row.bz.listings)),
+      stat("Units within 5% / 10% of lowest", `${num(row.bz.q5)} / ${num(row.bz.q10)}`),
+    ] : []),
+    ...(row.u90 ? [stat("Under 90% of median: units / cost", `${num(row.u90[0])} / ${gold(row.u90[1])}`)] : []),
     stat("Listed now", num(row.qty)),
     stat("Listed in % of snapshots (7d)", pct(row.pres)),
   ].join("");
@@ -239,10 +244,26 @@ async function openItem(id) {
        <div><b>Usually priciest:</b> around ${bt.sellHour}, and on ${bt.sellDay}.</div>
        <div class="muted small-text">Based on ${bt.days} days of hourly prices, in your time zone (${TZ}).</div>`
     : `<div class="muted">Best buy and sell times appear after 3 days of data.</div>`;
+  document.getElementById("d-book").innerHTML = bookTable(hist.b, row.med7);
   drawChart();
   document.getElementById("detail").scrollIntoView({ behavior: "smooth", block: "start" });
   history.replaceState(null, "", `#item=${id}`);
   if (window.$WowheadPower) window.$WowheadPower.refreshLinks();
+}
+
+function bookTable(book, med7) {
+  if (!book || !book.length) return "";
+  let cumQ = 0, cumC = 0;
+  const rows = book.slice(0, 25).map(([u, q]) => {
+    cumQ += q; cumC += u * q;
+    const vs = med7 ? (u / med7 - 1) : null;
+    return `<tr><td class="num">${gold(u)}</td><td class="num ${vs < 0 ? "pos" : vs > 0 ? "neg" : ""}">${vs == null ? "–" : pct(vs)}</td>
+      <td class="num">${num(q)}</td><td class="num">${num(cumQ)}</td><td class="num">${gold(cumC)}</td></tr>`;
+  }).join("");
+  return `<h3>Price wall (current listings)</h3>
+    <div class="muted small-text">Buying everything down to a row costs the total on that row. Rows under the median (green) are the cheap end.</div>
+    <table class="book"><thead><tr><th class="num">Price each</th><th class="num">vs 7d median</th><th class="num">Units</th>
+    <th class="num">Units total</th><th class="num">Cost to buy all up to here</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 // ---------- categories ----------
