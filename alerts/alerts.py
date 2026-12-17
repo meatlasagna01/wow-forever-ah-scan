@@ -63,6 +63,14 @@ def gold(c: int | None) -> str:
     return f"{cp}c"
 
 
+def clip(text: str, limit: int) -> str:
+    """Cut at a line break so a long list never breaks a Discord limit."""
+    if len(text) <= limit:
+        return text
+    cut = text[:limit].rsplit("\n", 1)[0]
+    return cut + "\n…"
+
+
 def name(r: dict) -> str:
     return r.get("n") or f"Item {r['id']}"
 
@@ -123,11 +131,11 @@ def instant_alerts(db: sqlite3.Connection, index: dict) -> int:
     if watch_hits:
         post({"embeds": [{
             "title": f"⭐ Watchlist: {len(watch_hits)} below normal",
-            "description": "\n".join(
+            "description": clip("\n".join(
                 f"**{link(r)}** {gold(r['price'])}, **{r['disc'] * 100:.0f}% under** its 7d median {gold(r['med7'])} · "
                 f"{r['qty']:,} listed" + (f" · ~{r['sold']:,.0f} sold/day" if r.get("sold") is not None else "")
                 + (f" · {r['u90'][0]:,} units under 90% of median ({gold(r['u90'][1])} to buy all)" if r.get("u90") and r["u90"][0] else "")
-                for r in watch_hits[:10]),
+                for r in watch_hits[:10]), 4000),
             "color": GOLD,
             "footer": {"text": f"Snapshot {index['latest']} · {index['label']}"},
         }]})
@@ -144,7 +152,7 @@ def instant_alerts(db: sqlite3.Connection, index: dict) -> int:
     ]
     post({"embeds": [{
         "title": f"🟢 {len(hits)} buy alert{'s' if len(hits) > 1 else ''}",
-        "description": "\n".join(lines),
+        "description": clip("\n".join(lines), 4000),
         "color": GREEN,
         "footer": {"text": f"Snapshot {index['latest']} · {index['label']}"},
     }]})
@@ -228,11 +236,28 @@ def summary(db: sqlite3.Connection, index: dict, preview: bool = False) -> None:
             "color": GOLD,
         })
     local = datetime.now(TZ).strftime("%A %b %-d")
-    post({
-        "content": f"**{'[Preview] ' if preview else ''}Daily AH summary, {local}** · {scope} · "
-                   f"[open dashboard]({DASH})",
-        "embeds": embeds[:10],
-    })
+    header = (f"**{'[Preview] ' if preview else ''}Daily AH summary, {local}** · {scope} · "
+              f"[open dashboard]({DASH})")
+    # Discord caps a message at 6,000 characters across all embeds, so pack embeds into
+    # as many messages as needed, and never let one bad message stop the rest.
+    for e in embeds:
+        e["description"] = clip(e.get("description", ""), 4000)
+    batches, cur, size = [], [], 0
+    for e in embeds:
+        n = len(e.get("title", "")) + len(e["description"])
+        if cur and (size + n > 5500 or len(cur) == 10):
+            batches.append(cur); cur, size = [], 0
+        cur.append(e); size += n
+    if cur:
+        batches.append(cur)
+    failed = 0
+    for i, b in enumerate(batches):
+        try:
+            post({"content": header, "embeds": b} if i == 0 else {"embeds": b})
+        except urllib.error.HTTPError:
+            failed += 1
+    if failed:
+        print(f"summary: {failed} of {len(batches)} messages failed", file=sys.stderr)
 
 
 def main() -> int:

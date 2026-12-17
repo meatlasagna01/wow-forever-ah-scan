@@ -68,6 +68,8 @@ jobs:
 
       - name: Discord alerts and daily summary
         if: success() && env.skip != '1'
+        # Alerts are best-effort: a Discord problem must never stop the data from being saved.
+        continue-on-error: true
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           AH_DB: data/ah.sqlite
