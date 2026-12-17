@@ -43,6 +43,9 @@ def main() -> int:
     db_path = sys.argv[1] if len(sys.argv) > 1 else "data/ah.sqlite"
     out = sys.argv[2] if len(sys.argv) > 2 else "site"
     names = json.load(open(os.path.join(HERE, "names.json"), encoding="utf-8"))
+    extra_path = os.path.join(os.path.dirname(db_path) or ".", "names_extra.json")
+    if os.path.exists(extra_path):  # Forever items looked up from Blizzard by item_names.py
+        names.update({k: v for k, v in json.load(open(extra_path, encoding="utf-8")).items() if v})
 
     if os.path.exists(out):
         shutil.rmtree(out)

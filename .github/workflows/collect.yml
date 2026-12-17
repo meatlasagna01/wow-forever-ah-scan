@@ -38,6 +38,7 @@ jobs:
             git fetch --depth 1 origin data
             git show FETCH_HEAD:ah.sqlite.xz | xz -d > data/ah.sqlite
             git show FETCH_HEAD:bz_prev.json.gz > data/bz_prev.json.gz 2>/dev/null || rm -f data/bz_prev.json.gz
+            git show FETCH_HEAD:names_extra.json > data/names_extra.json 2>/dev/null || rm -f data/names_extra.json
           fi
 
       - name: Collect snapshot
@@ -57,6 +58,14 @@ jobs:
         # A Blizzard outage must not block the Undermine data from being saved.
         continue-on-error: true
         run: python3 collector/blizzard.py
+
+      - name: Look up names of new Forever items
+        env:
+          BNET_CLIENT_ID: ${{ secrets.BNET_CLIENT_ID }}
+          BNET_CLIENT_SECRET: ${{ secrets.BNET_CLIENT_SECRET }}
+          AH_DB: data/ah.sqlite
+        continue-on-error: true
+        run: python3 collector/item_names.py
 
       - name: Build dashboard
         if: success()
@@ -90,6 +99,7 @@ jobs:
           git config user.email "ah-collector@users.noreply.github.com"
           git add ah.sqlite.xz
           [ -f bz_prev.json.gz ] && git add bz_prev.json.gz
+          [ -f names_extra.json ] && git add names_extra.json
           git commit -q -m "Snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
           # Single-commit branch, force-pushed, so the repo never grows.
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data:data
