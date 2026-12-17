@@ -39,9 +39,9 @@ def iso_to_epoch(s: str) -> int:
     return int(datetime.fromisoformat(s.replace("Z", "+00:00")).timestamp())
 
 
-def build_reddit(db: sqlite3.Connection, out: str, watch_names: dict, watch: dict) -> int:
-    """Write data/reddit.json: hourly mention counts per item/tag, chatter spikes and recent posts."""
-    if not db.execute("SELECT name FROM sqlite_master WHERE name = 'reddit_posts'").fetchone():
+def build_social(db: sqlite3.Connection, out: str, watch_names: dict, watch: dict) -> int:
+    """Write data/social.json: hourly mention counts per item/tag, chatter spikes and recent posts."""
+    if not db.execute("SELECT name FROM sqlite_master WHERE name = 'social_posts'").fetchone():
         return 0
     now = int(datetime.now(timezone.utc).timestamp())
     cut30, cut7, cut1 = now - 30 * 86400, now - 7 * 86400, now - 86400
@@ -49,10 +49,10 @@ def build_reddit(db: sqlite3.Connection, out: str, watch_names: dict, watch: dic
     stats: dict[str, list] = defaultdict(lambda: [0, 0, 0, 0])   # key -> [24h, prior 6d, up 24h, down 24h]
     recent = []
     rows = db.execute(
-        "SELECT id, sub, kind, created, score, comments, title, body, link, fv, items, tags, tones, dir "
-        "FROM reddit_posts WHERE created >= ? ORDER BY created DESC", (cut30,)
+        "SELECT id, src, kind, created, score, comments, title, body, link, fv, items, tags, tones, dir "
+        "FROM social_posts WHERE created >= ? ORDER BY created DESC", (cut30,)
     ).fetchall()
-    for (pid, sub, kind, created, score, ncom, title, body, link, fv, items, tags, tones, d) in rows:
+    for (pid, src, kind, created, score, ncom, title, body, link, fv, items, tags, tones, d) in rows:
         items, tags, tones = json.loads(items), json.loads(tags), json.loads(tones)
         keys = [str(i) for i in items] + tags
         hour = created // 3600 * 3600
@@ -69,13 +69,13 @@ def build_reddit(db: sqlite3.Connection, out: str, watch_names: dict, watch: dic
             elif created >= cut7:
                 st[1] += 1
         if created >= now - 72 * 3600 and len(recent) < 200:
-            recent.append({"t": created, "s": sub, "k": kind, "sc": score, "nc": ncom, "ti": title,
+            recent.append({"t": created, "s": src, "k": kind, "sc": score, "nc": ncom, "ti": title,
                            "b": body[:280], "u": link, "fv": fv, "i": items, "g": tags, "to": tones, "d": d})
     volume = [list(r) for r in db.execute(
         "SELECT hour, SUM(CASE WHEN kind = 'p' THEN n ELSE 0 END), SUM(CASE WHEN kind = 'c' THEN n ELSE 0 END), "
-        "SUM(tagged) FROM reddit_volume WHERE hour >= ? GROUP BY hour ORDER BY hour", (cut30,)
+        "SUM(tagged) FROM social_volume WHERE hour >= ? GROUP BY hour ORDER BY hour", (cut30,)
     )]
-    first = db.execute("SELECT MIN(hour) FROM reddit_volume").fetchone()[0]
+    first = db.execute("SELECT MIN(hour) FROM social_volume").fetchone()[0]
     # Spike = mentions in the last 24h vs the daily average of the 6 days before.
     prior_days = max(min(6, (cut1 - (first or cut1)) / 86400), 0)
     spikes = []
@@ -85,7 +85,7 @@ def build_reddit(db: sqlite3.Connection, out: str, watch_names: dict, watch: dic
                        "x": round(d1 / max(base, 0.5), 2) if base is not None else None, "up": up, "down": down})
     spikes.sort(key=lambda s: (s["n"] == 0, -(s["x"] or 0), -s["n"]))
     labels = {str(i): n for i, n in watch_names.items()}
-    with open(os.path.join(out, "data", "reddit.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(out, "data", "social.json"), "w", encoding="utf-8") as f:
         json.dump({
             "built": now, "first": first, "labels": labels, "watch": {str(i): g for i, g in watch.items()},
             "series": {k: sorted([h, *v] for h, v in hrs.items()) for k, hrs in series.items()},
@@ -281,9 +281,9 @@ def main() -> int:
     for b in range(BUCKETS):
         with open(os.path.join(out, "data", "items", f"{b}.json"), "w") as f:
             json.dump(buckets.get(b, {}), f, separators=(",", ":"))
-    n_reddit = build_reddit(db, out, watch_names, watch)
-    if n_reddit:
-        print(f"reddit: {n_reddit} tagged posts/comments in the last 30 days")
+    n_social = build_social(db, out, watch_names, watch)
+    if n_social:
+        print(f"social: {n_social} tagged posts/comments in the last 30 days")
     print(f"built {len(rows)} items from {len(snaps)} snapshots (latest {latest}) into {out}/")
     return 0
 

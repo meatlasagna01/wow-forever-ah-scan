@@ -67,28 +67,31 @@ jobs:
         continue-on-error: true
         run: python3 collector/item_names.py
 
-      - name: Collect Reddit chatter
+      - name: Collect social chatter (YouTube, Bluesky)
         env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          BSKY_HANDLE: ${{ secrets.BSKY_HANDLE }}
+          BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
           REDDIT_CLIENT_ID: ${{ secrets.REDDIT_CLIENT_ID }}
           REDDIT_CLIENT_SECRET: ${{ secrets.REDDIT_CLIENT_SECRET }}
           REDDIT_USERNAME: ${{ secrets.REDDIT_USERNAME }}
           AH_DB: data/ah.sqlite
-        # Reddit problems must never block the price data from being saved.
+        # Social sources must never block the price data from being saved.
         continue-on-error: true
         timeout-minutes: 3
-        run: python3 collector/reddit.py
+        run: python3 collector/social.py
 
       - name: Build dashboard
         if: success()
         run: |
-          # Rebuild when there is a new AH snapshot or new Reddit chatter.
-          if [ ! -f data/changed ] && [ ! -f data/reddit_changed ] && [ "${{ inputs.send_test }}" != "true" ]; then
+          # Rebuild when there is a new AH snapshot or new social chatter.
+          if [ ! -f data/changed ] && [ ! -f data/social_changed ] && [ "${{ inputs.send_test }}" != "true" ]; then
             echo "skip=1" >> "$GITHUB_ENV"; exit 0
           fi
           python3 dashboard/build.py data/ah.sqlite site
 
       - name: Discord alerts and daily summary
-        # Only on a new AH snapshot (or a test), not on Reddit-only runs.
+        # Only on a new AH snapshot (or a test), not on chatter-only runs.
         if: success() && env.skip != '1' && (hashFiles('data/changed') != '' || inputs.send_test)
         # Alerts are best-effort: a Discord problem must never stop the data from being saved.
         continue-on-error: true

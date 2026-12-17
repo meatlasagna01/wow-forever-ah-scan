@@ -1,0 +1,216 @@
+{
+  "_comment": "Social chatter tracking for collector/social.py. Each source is skipped quietly until its secrets exist. Words are matched case-insensitively on whole words; regex is allowed.",
+  "reddit": {
+    "_note": "Reddit closed new API apps on 2026-10-31; kept in case access reopens.",
+    "subreddits": [
+      {
+        "name": "classicwow",
+        "comments": true,
+        "require_forever": false
+      },
+      {
+        "name": "wowforever",
+        "comments": true,
+        "require_forever": false
+      },
+      {
+        "name": "woweconomy",
+        "comments": true,
+        "require_forever": true
+      },
+      {
+        "name": "wow",
+        "comments": false,
+        "require_forever": true
+      }
+    ]
+  },
+  "youtube": {
+    "_note": "Searches recent videos every 6 hours (100 quota units each), then reads new comments on videos from the last 7 days (1 unit per page). Free quota is 10,000 units a day.",
+    "queries": [
+      "wow forever gold",
+      "wow forever auction house",
+      "wow forever economy",
+      "wow forever goldmaking"
+    ],
+    "search_every_hours": 6,
+    "video_days": 7,
+    "max_videos": 40
+  },
+  "bluesky": {
+    "_note": "Searches recent public posts (one request per query per run). Only posts that also mention WoW/Warcraft are kept.",
+    "queries": [
+      "\"wow forever\"",
+      "#wowforever",
+      "wow forever gold",
+      "wow forever auction house"
+    ],
+    "require": [
+      "wow",
+      "warcraft",
+      "wowf",
+      "#?wow ?forever"
+    ]
+  },
+  "forever_words": [
+    "wow forever",
+    "forever",
+    "wowf"
+  ],
+  "item_aliases": {
+    "13506": [
+      "petri flask",
+      "petri"
+    ],
+    "13510": [
+      "titans flask",
+      "titan flask",
+      "flask of titans"
+    ],
+    "13512": [
+      "supreme power",
+      "spell ?power flask"
+    ],
+    "13511": [
+      "wisdom flask",
+      "mana flask"
+    ],
+    "13513": [
+      "chromatic flask"
+    ],
+    "13468": [
+      "(?<!death )lotus"
+    ],
+    "8836": [
+      "arthas tears"
+    ],
+    "13452": [
+      "mongoose"
+    ],
+    "13453": [
+      "brute force"
+    ],
+    "13454": [
+      "greater arcane",
+      "gae"
+    ],
+    "9206": [
+      "giants elixir",
+      "greater strength"
+    ]
+  },
+  "groups": {
+    "Flask": [
+      "flasks?"
+    ],
+    "Herb": [
+      "herbs?",
+      "herbalism",
+      "herbing",
+      "herbalists?"
+    ],
+    "Elixir": [
+      "elixirs?",
+      "pots",
+      "potions?",
+      "consumables?",
+      "consumes"
+    ]
+  },
+  "topics": {
+    "gold": [
+      "gold (buying|buyers?|sellers?|selling|farm(ing|ers?)?|cap|price|making)",
+      "rmt",
+      "wow token",
+      "gold sinks?"
+    ],
+    "auction house": [
+      "auction house",
+      "ah prices?",
+      "the ah",
+      "on the ah",
+      "ah flipping",
+      "flipping",
+      "undercut(ting)?"
+    ]
+  },
+  "tones": {
+    "shortage": {
+      "dir": 1,
+      "words": [
+        "shortage",
+        "sold out",
+        "can'?t find",
+        "none on the ah",
+        "scarce",
+        "price spike",
+        "sky ?rocket(ed|ing)?",
+        "through the roof",
+        "overpriced",
+        "so expensive",
+        "gouging",
+        "mooned",
+        "price (is|went) up"
+      ]
+    },
+    "demand": {
+      "dir": 1,
+      "words": [
+        "raid release",
+        "new phase",
+        "phase [0-9]",
+        "launch(es|ing)?",
+        "naxx(ramas)?",
+        "aq ?40",
+        "ahn'?qiraj",
+        "bwl",
+        "blackwing lair",
+        "molten core",
+        "world buffs?",
+        "stock(ing)? ?up",
+        "stockpil(e|ing)",
+        "prep(ping)? for",
+        "raid night"
+      ]
+    },
+    "supply_cut": {
+      "dir": 1,
+      "words": [
+        "ban ?waves?",
+        "bots? (got )?banned",
+        "nerf(ed|s)?",
+        "hotfix(ed)?",
+        "drop rates? (nerf|reduc|lower)",
+        "fewer nodes",
+        "economy holds?"
+      ]
+    },
+    "flood": {
+      "dir": -1,
+      "words": [
+        "flooded",
+        "crash(ed|ing)?",
+        "tank(ed|ing)",
+        "cheap(er)?",
+        "over ?supply",
+        "saturated",
+        "bottom(ed)? out",
+        "price (is|went) down"
+      ]
+    },
+    "supply_up": {
+      "dir": -1,
+      "words": [
+        "bots(?! (got |were |are )?banned)",
+        "botting",
+        "botters?",
+        "chinese farmers",
+        "gold farmers",
+        "farm(ed|ing) (herbs|lotus)",
+        "drop rates? (buff|increas)",
+        "more nodes",
+        "buff(ed|s)? (drop|spawn|node)"
+      ]
+    }
+  }
+}

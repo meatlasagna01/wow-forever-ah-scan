@@ -205,7 +205,7 @@ function drawChart() {
   }
   chart.timeScale().fitContent();
   qchart.timeScale().fitContent();
-  // The Reddit chart may have been hidden (zero width) on first draw; copy the candle range explicitly.
+  // The mentions chart may have been hidden (zero width) on first draw; copy the candle range explicitly.
   requestAnimationFrame(() => {
     const r = chart.timeScale().getVisibleLogicalRange();
     if (r) rchart.timeScale().setVisibleLogicalRange(r);
@@ -279,9 +279,9 @@ async function openItem(id) {
   document.getElementById("d-book").innerHTML = bookTable(hist.b, row.med7);
   if (REDDIT) {
     const posts = REDDIT.recent.filter((p) => p.i.includes(row.id)).slice(0, 8);
-    document.getElementById("d-reddit").innerHTML = posts.length
-      ? `<h3>Recent Reddit mentions (72h)</h3><div class="posts">${posts.map(postHtml).join("")}</div>`
-      : `<div class="muted small-text">No Reddit mentions of this item in the last 72 hours.</div>`;
+    document.getElementById("d-social").innerHTML = posts.length
+      ? `<h3>Recent social mentions (72h)</h3><div class="posts">${posts.map(postHtml).join("")}</div>`
+      : `<div class="muted small-text">No social mentions of this item in the last 72 hours.</div>`;
   }
   drawChart();
   document.getElementById("detail").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -334,7 +334,7 @@ function fillSub() {
   sel.disabled = !rows.length;
 }
 
-// ---------- reddit ----------
+// ---------- social chatter ----------
 function rLabel(k) {
   return (REDDIT.labels[k] || k).replace(/^\w/, (c) => c.toUpperCase());
 }
@@ -345,10 +345,10 @@ function postHtml(p) {
     ...p.g.map((g) => `<span class="chip">${escapeHtml(g)}</span>`),
     ...p.to.map((t) => `<span class="chip ${TONE_DIR[t] > 0 ? "up" : "down"}">${TONE_LABEL[t] || t}</span>`),
   ].join("");
-  const text = p.k === "c" ? p.b : p.ti;
-  const ctx = p.k === "c" ? `comment in “${escapeHtml(p.ti.slice(0, 80))}”` : `post · ${p.sc ?? 0} pts · ${p.nc ?? 0} comments`;
+  const text = p.k === "c" || !p.ti ? p.b : p.ti;
+  const ctx = p.k === "c" ? `comment on “${escapeHtml(p.ti.slice(0, 80))}”` : `post · ${p.sc ?? 0} likes · ${p.nc ?? 0} replies`;
   return `<div class="post"><a href="${escapeHtml(p.u)}" target="_blank" rel="noopener">${escapeHtml(text.slice(0, 220))}</a>
-    <div class="meta">r/${escapeHtml(p.s)} · ${ago(new Date(p.t * 1000).toISOString())} · ${ctx}${p.fv ? " · mentions Forever" : ""}</div>
+    <div class="meta">${escapeHtml(p.s)} · ${ago(new Date(p.t * 1000).toISOString())} · ${ctx}${p.fv ? " · mentions Forever" : ""}</div>
     <div>${chips}</div></div>`;
 }
 
@@ -362,7 +362,7 @@ function renderPosts() {
 
 async function bootReddit() {
   try {
-    const r = await fetch("data/reddit.json", { cache: "no-cache" });
+    const r = await fetch("data/social.json", { cache: "no-cache" });
     if (!r.ok) return;
     REDDIT = await r.json();
   } catch { return; }
