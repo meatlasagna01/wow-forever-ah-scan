@@ -69,3 +69,7 @@ table.book { max-width: 640px; margin-top: 6px; }
 .post.blue { border-left: 3px solid #3fa7ff; }
 .chip.blue { border-color: #3fa7ff; color: #3fa7ff; }
 .chip.econ { border-color: var(--accent); color: var(--accent); }
+.chart-box { position: relative; }
+.newspop { position: absolute; z-index: 5; width: min(460px, 100%); max-height: 300px; overflow: auto; background: var(--panel, #14171d);
+  border: 1px solid var(--line); border-radius: 10px; padding: 26px 8px 8px; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+.newspop .close { position: absolute; top: 2px; right: 4px; }

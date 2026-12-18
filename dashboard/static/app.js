@@ -170,6 +170,12 @@ function makeCharts() {
   chart.priceScale("vol").applyOptions({ scaleMargins: { top: 0.78, bottom: 0 } });
   qchart = LightweightCharts.createChart(document.getElementById("qchart"), base);
   qchart.line = qchart.addAreaSeries({ lineColor: "#6b8afd", topColor: "rgba(107,138,253,0.3)", bottomColor: "rgba(107,138,253,0)", lineWidth: 2 });
+  chart.subscribeClick(onChartClick);
+  chart.subscribeCrosshairMove((param) => {
+    const hit = param.hoveredObjectId != null && MARKER_POSTS.has(+param.hoveredObjectId);
+    document.getElementById("chart").style.cursor = hit ? "pointer" : "";
+  });
+  document.getElementById("newspop").addEventListener("click", (e) => { if (e.target.closest(".close")) hideNewsPop(); });
   rchart = LightweightCharts.createChart(document.getElementById("rchart"), base);
   rchart.bars = rchart.addHistogramSeries({ priceFormat: { type: "volume" } });
   chart.timeScale().subscribeVisibleLogicalRangeChange((r) => {
@@ -205,6 +211,7 @@ function drawChart() {
     }));
   }
   chart.candle.setMarkers(newsMarkers(out));
+  hideNewsPop();
   chart.timeScale().fitContent();
   qchart.timeScale().fitContent();
   // The mentions chart may have been hidden (zero width) on first draw; copy the candle range explicitly.
@@ -215,25 +222,51 @@ function drawChart() {
   document.querySelectorAll("#intervals button").forEach((b) => b.classList.toggle("on", +b.dataset.s === interval));
 }
 
+let MARKER_POSTS = new Map(); // candle time -> news posts flagged on that candle
+
 function newsMarkers(out) {
   // One flag per candle that had economy news; markers must sit on a candle time, in order.
+  MARKER_POSTS = new Map();
   if (!NEWS || !out.length) return [];
   const id = current.row.id, first = out[0].time, last = out[out.length - 1].time;
-  const byTime = new Map();
   for (const p of NEWS.posts) {
     if (p.e < NEWS.econ_min && !p.i.includes(id)) continue;
     const t = Math.floor(p.t / interval) * interval;
     if (t < first || t > last + interval) continue;
     const ct = out.reduce((best, c) => (c.time <= t ? c.time : best), first);
-    const m = byTime.get(ct) || { n: 0, blue: false, item: false, title: p.ti };
-    m.n += 1; m.blue ||= !!p.bl; m.item ||= p.i.includes(id);
-    byTime.set(ct, m);
+    if (!MARKER_POSTS.has(ct)) MARKER_POSTS.set(ct, []);
+    MARKER_POSTS.get(ct).push(p);
   }
-  return [...byTime.entries()].sort((a, b) => a[0] - b[0]).map(([time, m]) => ({
-    time, position: "aboveBar", shape: "arrowDown",
-    color: m.item ? "#e0a526" : m.blue ? "#3fa7ff" : "#8a92a3",
-    text: m.n > 1 ? `${m.n} news` : (m.blue ? "Blue" : "News"),
-  }));
+  return [...MARKER_POSTS.entries()].sort((a, b) => a[0] - b[0]).map(([time, posts]) => {
+    const blue = posts.some((p) => p.bl), item = posts.some((p) => p.i.includes(id));
+    return {
+      id: String(time), time, position: "aboveBar", shape: "arrowDown",
+      color: item ? "#e0a526" : blue ? "#3fa7ff" : "#8a92a3",
+      text: posts.length > 1 ? `${posts.length} news` : (blue ? "Blue" : "News"),
+    };
+  });
+}
+
+function hideNewsPop() {
+  document.getElementById("newspop").hidden = true;
+}
+
+function onChartClick(param) {
+  // Clicking a flag opens its article; a flag with several articles, or a click on the
+  // candle under a flag, shows a small list to pick from.
+  const onFlag = param.hoveredObjectId != null && MARKER_POSTS.has(+param.hoveredObjectId);
+  const posts = MARKER_POSTS.get(onFlag ? +param.hoveredObjectId : param.time);
+  if (!posts || !param.point) return hideNewsPop();
+  if (onFlag && posts.length === 1) {
+    window.open(posts[0].u, "_blank", "noopener");
+    return hideNewsPop();
+  }
+  const pop = document.getElementById("newspop");
+  pop.innerHTML = `<button class="ghost close" aria-label="Close">✕</button>` + posts.map(newsHtml).join("");
+  pop.hidden = false;
+  const box = document.getElementById("chart");
+  pop.style.left = `${Math.max(0, Math.min(param.point.x - 20, box.clientWidth - pop.offsetWidth))}px`;
+  pop.style.top = `${Math.min(param.point.y + 12, box.clientHeight - 40)}px`;
 }
 
 function bestTimes(hist) {
