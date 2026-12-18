@@ -7,11 +7,11 @@
       "require_forever": false
     }
   ],
-  "economy_min": 4,
+  "economy_min": 6,
   "alert_min": 7,
   "alert_max_age_hours": 12,
   "blue_title": [
-    "blizzard (confirms?|acknowledges?|responds?|clarifies|explains|says|states|announces|addresses|comments|plans|is (aware|investigating|looking))",
+    "(blizzard|devs?|developers?|[A-Z][a-z]+ [A-Z][a-z]+) (confirms?|acknowledges?|responds?|clarifies|explains|announces?|addresses|comments|is (aware|investigating|looking))",
     "blue ?posts?",
     "dev(eloper)? (notes|update|response|comments?)",
     "development notes",
@@ -19,7 +19,10 @@
     "patch notes",
     "community managers?",
     "known issues",
-    "maintenance"
+    "maintenance",
+    "now live",
+    "coming (next week|soon|in)",
+    "adjustments to"
   ],
   "economy": {
     "auction house": {
