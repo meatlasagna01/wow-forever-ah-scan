@@ -25,6 +25,7 @@ Env: AH_DB (default data/ah.sqlite), SOCIAL_RETENTION_DAYS (default 120), plus t
 from __future__ import annotations
 
 import base64
+import html
 import json
 import os
 import re
@@ -180,6 +181,9 @@ def collect_youtube(st: Store, cfg: dict) -> None:
                 "publishedAfter": after, "key": key}))
             for it in res.get("items", []):
                 sn = it["snippet"]
+                # search results come HTML-escaped (&#39; etc.); comments come as plain text
+                sn["title"] = html.unescape(sn["title"])
+                sn["description"] = html.unescape(sn.get("description") or "")
                 vid = it["id"]["videoId"]
                 published = iso_epoch(sn["publishedAt"])
                 if not st.m["forever"].search(f"{sn['title']}\n{sn.get('description') or ''}"):
