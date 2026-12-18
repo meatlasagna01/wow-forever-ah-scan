@@ -527,7 +527,7 @@ function impactHtml(f) {
       <td class="${pctCls(g.e24)}">${pctTxt(g.e24)}</td><td class="${pctCls(g.e72)}">${pctTxt(g.e72)}</td>
       <td>${act(24)} / ${act(72)}</td>
       <td><span class="chip ${g.level === "High" ? "up" : g.level === "Medium" ? "econ" : ""}">${g.level === "None" ? "no move" : g.level + " " + g.score}</span></td>
-      <td>${g.risk}</td><td>${g.n ? `${g.hits}/${g.n}` : "guess"}</td>
+      <td>${g.risk}</td><td>${g.n ? `${g.hits}/${g.n}` : "anchor"}</td>
       <td class="small-text">${escapeHtml(g.action)}${items ? `<br><span class="muted">${items}</span>` : ""}</td></tr>`;
   }).join("");
   const chips = [
@@ -557,14 +557,14 @@ async function bootImpact() {
   document.getElementById("i-track").textContent = trackText(IMPACT.track);
   document.getElementById("i-list").innerHTML = IMPACT.recent.map(impactHtml).join("");
   document.getElementById("i-types").innerHTML = `<table class="impact"><thead><tr><th>Kind of news</th><th>Times seen</th>` +
-    IMPACT.groups.map((g) => `<th>${GROUP_PL[g] || g} 24h (guess)</th>`).join("") + `</tr></thead><tbody>` +
+    IMPACT.groups.map((g) => `<th>${GROUP_PL[g] || g} 24h (anchor)</th>`).join("") + `</tr></thead><tbody>` +
     IMPACT.types.map((t) => `<tr><td title="${escapeHtml(t.why)}">${escapeHtml(t.label)}</td><td>${t.n}</td>` +
       IMPACT.groups.map((g) => {
         const o = t.g[g]["24"];
         const avg = o.obs.length ? o.obs.reduce((a, b) => a + b, 0) / o.obs.length : null;
         return `<td><span class="${pctCls(avg)}">${o.obs.length ? pctTxt(avg) : "–"}</span> <span class="muted">(${pctTxt(o.prior)})</span></td>`;
       }).join("") + `</tr>`).join("") + `</tbody></table>
-    <div class="muted">Measured: average move beyond the weekly pattern in the 24h after past news of that kind. In brackets: the starting guess used until there is history.</div>`;
+    <div class="muted">Measured: average move beyond the weekly pattern in the 24h after past news of that kind. In brackets: the anchor used until there is history, which is the size of a typical, large or very large 24h move for that group in our own price history.</div>`;
   document.getElementById("i-toggle").addEventListener("click", (e) => {
     const body = document.getElementById("i-body");
     body.hidden = !body.hidden;

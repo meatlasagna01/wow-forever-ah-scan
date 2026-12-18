@@ -7,9 +7,13 @@ How it works (an "event study" on our own price history):
   2. For every past burst we measure what each watchlist group (median of its items) and each item
      did 6h, 24h and 72h after the first article, from watch_hourly.
   3. A new article's forecast for each group blends the measured moves after the same kind of news
-     with a starting guess from game logic (the "prior"). The guess counts as prior_weight examples,
-     so measured history takes over as it builds up. Speculation and announced-but-not-live changes
-     are scaled down.
+     with an anchor taken from this game's own price history: news_impact.json says only which way a
+     group moves and how hard (weak / medium / strong), and the size is the 25th / 50th / 90th
+     percentile 24h move that group has really made. WoW prices swing far more than
+     traditional markets, so the anchor follows them. It counts as prior_weight examples, so measured
+     moves after real news take over quickly. A burst that is still under way counts as soon as half
+     the horizon has passed (provisional). Speculation and announced-but-not-live changes are scaled
+     down, and speculation is never learned from.
   4. Confidence (0-100, Low/Medium/High) grows with the number of past examples, how often they moved
      the same way, the size of the move compared with normal hourly noise, and whether Blizzard made
      it official. Risk (Low/Medium/High) comes from how jumpy the group normally is, how much past
@@ -42,7 +46,11 @@ CREATE TABLE IF NOT EXISTS impact_forecasts (
   article TEXT, grp TEXT, horizon INTEGER, made_at INTEGER, t0 INTEGER, pred REAL, conf TEXT, score INTEGER,
   actual REAL, backtest INTEGER, PRIMARY KEY (article, grp, horizon)
 );
+CREATE TABLE IF NOT EXISTS impact_meta (k TEXT PRIMARY KEY, v TEXT);
 """
+# Bump when the forecasting method changes: backtest forecasts are then redone with the new method.
+# Live forecasts are kept as they were made, so the live track record stays honest.
+MODEL = "2"
 GROUP_PLURAL = {"Herb": "Herbs", "Flask": "Flasks", "Elixir": "Elixirs", "Potion": "Potions"}
 
 
@@ -79,6 +87,11 @@ class Ctx:
     def __init__(self, db: sqlite3.Connection, now: float | None = None):
         self.db = db
         db.executescript(SCHEMA)
+        row = db.execute("SELECT v FROM impact_meta WHERE k = 'model'").fetchone()
+        if not row or row[0] != MODEL:
+            db.execute("DELETE FROM impact_forecasts WHERE backtest = 1")
+            db.execute("INSERT OR REPLACE INTO impact_meta VALUES ('model', ?)", (MODEL,))
+            db.commit()
         self.now = now or time.time()
         self.cfg = json.load(open(os.path.join(ROOT, "news_impact.json"), encoding="utf-8"))
         wl = json.load(open(os.path.join(ROOT, "watchlist.json"), encoding="utf-8"))["items"]
@@ -96,6 +109,7 @@ class Ctx:
         self._load_series()
         self._baseline()
         self._seasonal()
+        self._shocks()
         self._load_articles()
         self._cluster()
 
@@ -174,6 +188,28 @@ class Ctx:
                     by.setdefault(datetime.fromisoformat(b).weekday(), []).append(statistics.median(rs))
             self.dow[g] = [statistics.median(by[w]) if len(by.get(w, [])) >= 3 else 0.0 for w in range(7)]
 
+    def _shocks(self) -> None:
+        """How big a weak / medium / strong move is for each group, from its own history (beyond the weekly pattern)."""
+        self.shock: dict[str, dict[int, dict[str, float]]] = {}
+        start, end = int(self.first) // 3600 * 3600 + 3600, int(self.last)
+        for g in self.groups:
+            self.shock[g] = {}
+            for h in self.H:
+                # News shocks mostly play out in the first day and then partly revert, so the 72h anchor
+                # uses the 24h move size; measured 72h moves take over once there are examples.
+                hh = min(h, 24)
+                xs = sorted(abs(r - self.seas(g, t, hh)) for t in range(start, end - hh * 3600, 3600 * 2)
+                            if (r := self.group_ret(g, t, hh)) is not None)
+                q = (lambda f: xs[min(len(xs) - 1, int(len(xs) * f))]) if len(xs) >= 10 else (lambda f: 0.0)
+                self.shock[g][h] = {"weak": q(0.25), "medium": q(0.5), "strong": q(0.9)}
+
+    def prior(self, etype: str, g: str, h: int) -> float:
+        eff = self.cfg["events"][etype].get("effect", {}).get(g, "none")
+        if eff in ("none", "", None):
+            return 0.0
+        sign = -1.0 if eff.startswith("-") else 1.0
+        return round(sign * self.shock[g][h][eff.lstrip("+-")], 1)
+
     def seas(self, g: str, t0: float, h: int) -> float:
         """Expected move from the weekly pattern alone over [t0, t0 + h hours]."""
         days, total = h / 24, 0.0
@@ -229,24 +265,40 @@ class Ctx:
         """Group typed articles into bursts and measure each burst's price moves."""
         self.clusters: list[dict] = []
         gap = self.cfg["cluster_hours"] * 3600
+        cur = None
         for a in self.articles:
             if not a["types"]:
                 continue
-            c = self.clusters[-1] if self.clusters else None
-            if c and a["created"] - c["t0"] <= gap:
-                c["members"].append(a["id"])
+            if a["factor"] < self.cfg["upcoming_factor"]:
+                # Speculation is shown and forecast, but never starts or joins a burst that is learned from.
+                self.clusters.append({"t0": a["created"], "members": [a["id"]], "types": {}})
+                a["cluster"] = len(self.clusters) - 1
+                continue
+            if cur is not None and a["created"] - self.clusters[cur]["t0"] <= gap:
+                self.clusters[cur]["members"].append(a["id"])
             else:
-                c = {"t0": a["created"], "members": [a["id"]], "types": {}}
-                self.clusters.append(c)
-            a["cluster"] = len(self.clusters) - 1
-            if a["factor"] >= self.cfg["upcoming_factor"]:  # speculation is shown but never learned from
-                for k, w in a["types"].items():
-                    c["types"][k] = max(c["types"].get(k, 0), w)
+                self.clusters.append({"t0": a["created"], "members": [a["id"]], "types": {}})
+                cur = len(self.clusters) - 1
+            a["cluster"] = cur
+            c = self.clusters[cur]
+            for k, w in a["types"].items():
+                c["types"][k] = max(c["types"].get(k, 0), w)
+        share = self.cfg.get("provisional_share", 0.5)
         for c in self.clusters:
-            c["raw"] = {g: {h: self.group_ret(g, c["t0"], h) for h in self.H} for g in self.groups}
-            # Credit the news only with the move beyond the normal weekly pattern.
-            c["groups"] = {g: {h: (None if r is None else r - self.seas(g, c["t0"], h)) for h, r in v.items()}
-                           for g, v in c["raw"].items()}
+            c["raw"], c["groups"], c["prov"] = {}, {}, {}
+            elapsed = (self.last - c["t0"]) / 3600
+            for g in self.groups:
+                c["raw"][g], c["groups"][g], c["prov"][g] = {}, {}, {}
+                for h in self.H:
+                    r, used, prov = self.group_ret(g, c["t0"], h), h, False
+                    if r is None and elapsed >= max(6, share * h) and elapsed < h:
+                        # Burst still under way: count the move so far.
+                        used = int(elapsed)
+                        r, prov = self.group_ret(g, c["t0"], used), True
+                    c["raw"][g][h] = r
+                    c["prov"][g][h] = prov and r is not None
+                    # Credit the news only with the move beyond the normal weekly pattern.
+                    c["groups"][g][h] = None if r is None else r - self.seas(g, c["t0"], used)
             c["items"] = {i: {h: self.item_ret(i, c["t0"], h) for h in self.H} for i in self.names}
 
     def observed(self, etype: str, g: str, h: int, exclude: int | None = None) -> list[float]:
@@ -271,25 +323,31 @@ class Ctx:
         k = self.cfg["prior_weight"]
         out_groups = []
         for g in self.groups:
-            per_h, main = {}, None
-            for hi, h in enumerate((24, 72)):
+            per_h, main, est24 = {}, None, {}
+            for h in (24, 72):
                 ests = []
                 for t, w in types.items():
-                    prior = self.cfg["events"][t]["prior"].get(g, [0, 0])[hi]
+                    prior = self.prior(t, g, h)
                     obs = self.observed(t, g, h, exclude)
+                    if h == 72 and not obs and est24.get(t, (0, 0))[1]:
+                        prior = est24[t][0]  # no 72h history yet: assume the measured 24h move holds
                     est = (sum(obs) + k * prior) / (len(obs) + k)
+                    if h == 24:
+                        est24[t] = (est, len(obs))
                     ests.append({"type": t, "est": est * w, "n": len(obs), "obs": obs, "prior": prior})
                 ests.sort(key=lambda e: -abs(e["est"]))
                 total = (ests[0]["est"] + 0.3 * sum(e["est"] for e in ests[1:])) * factor
-                total = max(-40.0, min(40.0, total))
+                total = max(-70.0, min(70.0, total))  # WoW prices can halve or double after big news
                 per_h[h] = {"pred": round(total, 1), "main": ests[0]}
                 if h == 24:
                     main = ests[0]
             n24, n72 = per_h[24]["pred"], per_h[72]["pred"]  # news effect alone
             s24, s72 = self.seas(g, art["created"], 24), self.seas(g, art["created"], 72)
             e24, e72 = round(n24 + s24, 1), round(n72 + s72, 1)  # what the price should do, all in
-            lead = n24 if abs(n24) >= abs(n72) else n72
-            lead_h = 24 if lead == n24 else 72
+            # Judge confidence on the horizon with the most real examples (ties: the bigger move).
+            n_obs = {h: len(per_h[h]["main"]["obs"]) for h in (24, 72)}
+            lead_h = max((24, 72), key=lambda h: (n_obs[h], abs(per_h[h]["pred"])))
+            lead = n24 if lead_h == 24 else n72
             obs = per_h[lead_h]["main"]["obs"]
             n = len(obs)
             hits = sum((o > 0) == (lead > 0) for o in obs if abs(o) >= 1) if lead else 0
@@ -304,7 +362,7 @@ class Ctx:
                 score = int(round(score))
                 level = "High" if score >= 70 else "Medium" if score >= 45 else "Low"
             risk_pts = (2 if self.sigma[g][24] > 20 else 1 if self.sigma[g][24] > 10 else 0)
-            risk_pts += 1 if n == 0 else (1 if n >= 2 and hit_rate < 0.67 else 0)
+            risk_pts += 1 if n < 3 else (1 if hit_rate < 0.67 else 0)  # few examples, or examples that disagree
             qtys = [q for q in (self.current(i)[1] for i in self.members[g]) if q is not None]
             if qtys and statistics.median(qtys) < 30:
                 risk_pts += 1
@@ -328,8 +386,8 @@ class Ctx:
                 price, q = self.current(i)
                 if price is None:
                     continue
-                items.append({"id": i, "n": self.names[i], "e24": round(n24 * beta * boost + s24, 1),
-                              "e72": round(n72 * beta * boost + s72, 1), "named": named, "price": price, "qty": q,
+                items.append({"id": i, "n": self.names[i], "e24": round(max(-90.0, n24 * beta * boost + s24), 1),
+                              "e72": round(max(-90.0, n72 * beta * boost + s72), 1), "named": named, "price": price, "qty": q,
                               "med7": self.median_7d(i)})
             items.sort(key=lambda x: (-x["named"], -max(abs(x["e24"]), abs(x["e72"]))))
             out_groups.append({
@@ -364,7 +422,7 @@ class Ctx:
             lead = e24 if abs(e24) >= abs(e72) else e72
             return (f"Leaning {'up' if lead > 0 else 'down'} ({lead:+.0f}%), but the signal is weak: "
                     "trade small or wait for the price to confirm." + weekly)
-        if e24 <= -m and e72 >= e24 + m:
+        if e24 <= -m and e72 >= e24 + max(m, 0.25 * abs(e24)):
             return (f"Expect a dip in the first day ({e24:+.0f}%), then a partial recovery ({e72:+.0f}% at 72h). "
                     "Sell now if you hold stock; buy back about 24h after the news.")
         if min(e24, e72) <= -m:
@@ -453,7 +511,7 @@ def discord_lines(fc: dict, dash: str, track: dict) -> list[str]:
             continue
         lead = gr["n24"] if abs(gr["n24"]) >= abs(gr["n72"]) else gr["n72"]
         base = (f"{gr['hits']} of {gr['n']} similar past news moved this way" if gr["n"]
-                else "no past example yet, game-logic guess only")
+                else "no past example yet: sized from typical big moves in our price history")
         lines.append(f"{ARROW[lead > 0]} **{name}**: {pct(gr['e24'])} in 24h, {pct(gr['e72'])} by 72h · "
                      f"confidence **{gr['level']}** ({gr['score']}/100) · risk **{gr['risk']}** · {base}")
         if abs(gr["s24"]) >= 3 or abs(gr["s72"]) >= 3:
@@ -500,7 +558,7 @@ def dashboard_json(ctx: Ctx, days: int = 21) -> dict:
         row = {"k": k, "label": ev["label"], "why": ev["why"], "g": {}}
         for g in ctx.groups:
             row["g"][g] = {str(h): {"obs": [round(x, 1) for x in ctx.observed(k, g, h)],
-                                    "prior": ev["prior"].get(g, [0, 0])[0 if h == 24 else 1] if h in (24, 72) else None}
+                                    "prior": ctx.prior(k, g, h)}
                            for h in ctx.H}
         row["n"] = sum(1 for c in ctx.clusters if c["types"].get(k, 0) >= 1.0)
         types.append(row)
