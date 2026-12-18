@@ -196,11 +196,16 @@ def main() -> int:
             if feed.get("require_forever") and not m["forever"].search(f"{a['title']} {a['category']}"):
                 continue
             c = classify(a, cfg, m, rx)
-            cur = db.execute("INSERT OR IGNORE INTO news_posts VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,?)", (
+            is_new = not db.execute("SELECT 1 FROM news_posts WHERE id = ?", (a["id"],)).fetchone()
+            # Articles still in the feed are re-scored each run, so news.json tuning applies to them.
+            db.execute("INSERT INTO news_posts VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,?) ON CONFLICT(id) DO UPDATE SET "
+                       "title = excluded.title, summary = excluded.summary, blue = excluded.blue, econ = excluded.econ, "
+                       "words = excluded.words, items = excluded.items, tags = excluded.tags, tones = excluded.tones, "
+                       "dir = excluded.dir", (
                 a["id"], feed["name"], int(a["created"]), a["title"][:300], a["link"], c["summary"],
                 a["category"], c["blue"], c["econ"], json.dumps(c["words"]), json.dumps(c["items"]),
                 json.dumps(c["tags"]), json.dumps(c["tones"]), c["dir"], int(now)))
-            added += cur.rowcount
+            added += is_new
         new += added
         db.commit()
         print(f"{feed['name']}: {len(arts)} articles in feed, {added} new")
