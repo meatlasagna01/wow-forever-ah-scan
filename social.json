@@ -95,10 +95,12 @@
     ],
     "Elixir": [
       "elixirs?",
-      "pots",
-      "potions?",
       "consumables?",
       "consumes"
+    ],
+    "Potion": [
+      "pots",
+      "potions?"
     ]
   },
   "topics": {

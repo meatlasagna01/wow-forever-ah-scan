@@ -1,0 +1,21 @@
+{
+  "_comment": "Alchemy recipes used for the material-cost check (what the materials cost on the AH right now vs the crafted item's price). These are the Classic recipes, makes 1 each. WoW Forever may have changed some, and its new flasks and elixirs are not listed yet: fix or add entries here (item id -> {material id: count}). An item listed below its material cost means someone is dumping it, which is usually a good buy for a flip.",
+  "recipes": {
+    "13510": {"name": "Flask of the Titans", "mats": {"13468": 1, "8846": 30, "13423": 10, "8925": 1}},
+    "13511": {"name": "Flask of Distilled Wisdom", "mats": {"13468": 1, "13463": 30, "13467": 10, "8925": 1}},
+    "13512": {"name": "Flask of Supreme Power", "mats": {"13468": 1, "13463": 30, "13465": 10, "8925": 1}},
+    "13513": {"name": "Flask of Chromatic Resistance", "mats": {"13468": 1, "13467": 30, "13465": 10, "8925": 1}},
+    "13506": {"name": "Flask of Petrification", "mats": {"13468": 1, "13423": 30, "13465": 10, "8925": 1}},
+    "13454": {"name": "Greater Arcane Elixir", "mats": {"13463": 3, "13465": 1, "8925": 1}},
+    "13452": {"name": "Elixir of the Mongoose", "mats": {"13465": 2, "13466": 2, "8925": 1}},
+    "13453": {"name": "Elixir of Brute Force", "mats": {"8846": 2, "13466": 2, "8925": 1}},
+    "13446": {"name": "Major Healing Potion", "mats": {"13464": 2, "13465": 1, "8925": 1}},
+    "13444": {"name": "Major Mana Potion", "mats": {"13463": 3, "13467": 2, "8925": 1}},
+    "13442": {"name": "Mighty Rage Potion", "mats": {"8846": 3, "8925": 1}},
+    "13457": {"name": "Greater Fire Protection Potion", "mats": {"7068": 1, "13463": 1, "8925": 1}},
+    "13458": {"name": "Greater Nature Protection Potion", "mats": {"12803": 1, "13463": 1, "8925": 1}},
+    "13456": {"name": "Greater Frost Protection Potion", "mats": {"7080": 1, "13463": 1, "8925": 1}},
+    "3387": {"name": "Limited Invulnerability Potion", "mats": {"8839": 2, "8845": 1, "8925": 1}},
+    "5634": {"name": "Free Action Potion", "mats": {"6370": 2, "3820": 1, "3372": 1}}
+  }
+}

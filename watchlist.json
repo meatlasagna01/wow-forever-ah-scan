@@ -1,5 +1,5 @@
 {
-  "_comment": "Priority items (flasks, herbs, elixirs). Full hourly history is kept forever, gaps are refilled from the API, and they get their own alerts and dashboard view.",
+  "_comment": "Priority items (flasks, herbs, elixirs) plus their supply chain (potions, vials, reagents). Full hourly history is kept forever, gaps are refilled from the API, and they get their own alerts and dashboard view.",
   "items": [
     {
       "id": 274273,
@@ -195,6 +195,106 @@
       "id": 250332,
       "name": "Cleric's Elixir",
       "group": "Elixir"
+    },
+    {
+      "id": 13467,
+      "name": "Icecap",
+      "group": "Herb"
+    },
+    {
+      "id": 13465,
+      "name": "Mountain Silversage",
+      "group": "Herb"
+    },
+    {
+      "id": 13464,
+      "name": "Golden Sansam",
+      "group": "Herb"
+    },
+    {
+      "id": 8838,
+      "name": "Sungrass",
+      "group": "Herb"
+    },
+    {
+      "id": 13446,
+      "name": "Major Healing Potion",
+      "group": "Potion"
+    },
+    {
+      "id": 13444,
+      "name": "Major Mana Potion",
+      "group": "Potion"
+    },
+    {
+      "id": 13442,
+      "name": "Mighty Rage Potion",
+      "group": "Potion"
+    },
+    {
+      "id": 5634,
+      "name": "Free Action Potion",
+      "group": "Potion"
+    },
+    {
+      "id": 3387,
+      "name": "Limited Invulnerability Potion",
+      "group": "Potion"
+    },
+    {
+      "id": 13457,
+      "name": "Greater Fire Protection Potion",
+      "group": "Potion"
+    },
+    {
+      "id": 13459,
+      "name": "Greater Shadow Protection Potion",
+      "group": "Potion"
+    },
+    {
+      "id": 13458,
+      "name": "Greater Nature Protection Potion",
+      "group": "Potion"
+    },
+    {
+      "id": 13456,
+      "name": "Greater Frost Protection Potion",
+      "group": "Potion"
+    },
+    {
+      "id": 13461,
+      "name": "Greater Arcane Protection Potion",
+      "group": "Potion"
+    },
+    {
+      "id": 8925,
+      "name": "Crystal Vial",
+      "group": "Vial"
+    },
+    {
+      "id": 18256,
+      "name": "Imbued Vial",
+      "group": "Vial"
+    },
+    {
+      "id": 3372,
+      "name": "Leaded Vial",
+      "group": "Vial"
+    },
+    {
+      "id": 13423,
+      "name": "Stonescale Oil",
+      "group": "Reagent"
+    },
+    {
+      "id": 7068,
+      "name": "Elemental Fire",
+      "group": "Reagent"
+    },
+    {
+      "id": 12803,
+      "name": "Living Essence",
+      "group": "Reagent"
     }
   ]
 }

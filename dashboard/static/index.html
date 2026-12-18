@@ -47,6 +47,17 @@
     <div id="d-news"></div>
     <div id="d-times" class="times"></div>
     <div id="d-book"></div>
+    <div id="d-extras"></div>
+  </section>
+
+  <section id="upcoming" hidden>
+    <div class="detail-head">
+      <div>
+        <h2>Coming up</h2>
+        <div class="muted small-text">Dated events from events.json. Past events of the same kind show what prices did around them; forecasts appear 14 days ahead.</div>
+      </div>
+    </div>
+    <div id="u-list" class="posts"></div>
   </section>
 
   <section id="impact" hidden>
@@ -137,7 +148,8 @@
 </main>
 
 <footer class="muted small-text">
-  Data: Undermine Exchange API (personal use), YouTube Data API, Wowhead news RSS. Item names: wow-classic-items (MIT) and Wowhead tooltips.
+  <a href="upload.html">Upload Auctionator data</a> ·
+  Data: Undermine Exchange API (personal use), Blizzard Game Data API, YouTube Data API, Wowhead news RSS, your Auctionator uploads. Item names: wow-classic-items (MIT) and Wowhead tooltips.
   Prices shown in gold. Discount compares the current lowest price to its 7-day median.
 </footer>
 <script src="app.js"></script>

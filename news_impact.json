@@ -51,7 +51,10 @@
       "effect": {
         "Herb": "-strong",
         "Flask": "-medium",
-        "Elixir": "-medium"
+        "Elixir": "-medium",
+        "Potion": "-medium",
+        "Vial": "none",
+        "Reagent": "none"
       }
     },
     "herb_supply_down": {
@@ -70,7 +73,10 @@
       "effect": {
         "Herb": "+strong",
         "Flask": "+medium",
-        "Elixir": "+medium"
+        "Elixir": "+medium",
+        "Potion": "+medium",
+        "Vial": "none",
+        "Reagent": "none"
       }
     },
     "consumable_cost_down": {
@@ -86,7 +92,10 @@
       "effect": {
         "Herb": "-medium",
         "Flask": "-strong",
-        "Elixir": "-strong"
+        "Elixir": "-strong",
+        "Potion": "-medium",
+        "Vial": "none",
+        "Reagent": "none"
       }
     },
     "consumable_duration_up": {
@@ -101,7 +110,10 @@
       "effect": {
         "Herb": "-weak",
         "Flask": "-medium",
-        "Elixir": "-medium"
+        "Elixir": "-medium",
+        "Potion": "-weak",
+        "Vial": "none",
+        "Reagent": "none"
       }
     },
     "consumable_vendor": {
@@ -115,7 +127,10 @@
       "effect": {
         "Herb": "-medium",
         "Flask": "-strong",
-        "Elixir": "-strong"
+        "Elixir": "-strong",
+        "Potion": "-medium",
+        "Vial": "none",
+        "Reagent": "none"
       }
     },
     "raid_nerf": {
@@ -132,12 +147,15 @@
       "effect": {
         "Herb": "-weak",
         "Flask": "-weak",
-        "Elixir": "-weak"
+        "Elixir": "-weak",
+        "Potion": "-weak",
+        "Vial": "none",
+        "Reagent": "none"
       }
     },
     "consumable_demand_up": {
       "label": "More demand for consumables",
-      "why": "New raids, a new ruleset or tougher fights bring more players who flask up, so consumable and herb prices rise.",
+      "why": "New raids, a new ruleset or tougher fights bring more players who flask up, so consumable and herb prices rise. Dated events in events.json (raid unlocks, Hardcore launch) count as this kind too.",
       "patterns": [
         "new raids?",
         "raids? (opens?|launch(es)?|releases?|unlocks?)",
@@ -149,7 +167,10 @@
       "effect": {
         "Herb": "+medium",
         "Flask": "+medium",
-        "Elixir": "+medium"
+        "Elixir": "+medium",
+        "Potion": "+medium",
+        "Vial": "+weak",
+        "Reagent": "+weak"
       }
     },
     "gold_inflow": {
@@ -164,7 +185,10 @@
       "effect": {
         "Herb": "+weak",
         "Flask": "+weak",
-        "Elixir": "+weak"
+        "Elixir": "+weak",
+        "Potion": "+weak",
+        "Vial": "+weak",
+        "Reagent": "+weak"
       }
     },
     "potion_change": {
@@ -177,7 +201,10 @@
       "effect": {
         "Herb": "+weak",
         "Flask": "none",
-        "Elixir": "none"
+        "Elixir": "none",
+        "Potion": "+weak",
+        "Vial": "none",
+        "Reagent": "none"
       }
     },
     "gear_buff": {
@@ -191,7 +218,10 @@
       "effect": {
         "Herb": "none",
         "Flask": "none",
-        "Elixir": "none"
+        "Elixir": "none",
+        "Potion": "none",
+        "Vial": "none",
+        "Reagent": "none"
       }
     }
   }

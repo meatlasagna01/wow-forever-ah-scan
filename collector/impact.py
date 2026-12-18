@@ -36,7 +36,8 @@ import sqlite3
 import statistics
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
@@ -50,8 +51,12 @@ CREATE TABLE IF NOT EXISTS impact_meta (k TEXT PRIMARY KEY, v TEXT);
 """
 # Bump when the forecasting method changes: backtest forecasts are then redone with the new method.
 # Live forecasts are kept as they were made, so the live track record stays honest.
-MODEL = "2"
-GROUP_PLURAL = {"Herb": "Herbs", "Flask": "Flasks", "Elixir": "Elixirs", "Potion": "Potions"}
+MODEL = "3"
+GROUP_ORDER = ["Herb", "Flask", "Elixir", "Potion", "Vial", "Reagent"]
+GROUP_PLURAL = {"Herb": "Herbs", "Flask": "Flasks", "Elixir": "Elixirs", "Potion": "Potions", "Vial": "Vials",
+                "Reagent": "Reagents"}
+# Calendar events (events.json) are forecast once they are this close.
+CALENDAR_AHEAD_DAYS = 14
 
 
 def words_re(words: list[str]) -> re.Pattern:
@@ -97,8 +102,7 @@ class Ctx:
         wl = json.load(open(os.path.join(ROOT, "watchlist.json"), encoding="utf-8"))["items"]
         self.names = {x["id"]: x["name"] for x in wl}
         self.group_of = {x["id"]: x["group"] for x in wl}
-        self.groups = sorted({x["group"] for x in wl}, key=lambda g: ["Herb", "Flask", "Elixir"].index(g)
-                             if g in ("Herb", "Flask", "Elixir") else 9)
+        self.groups = sorted({x["group"] for x in wl}, key=lambda g: GROUP_ORDER.index(g) if g in GROUP_ORDER else 99)
         self.members = {g: [i for i in self.names if self.group_of[i] == g] for g in self.groups}
         self.H = self.cfg["horizons"]
         self.min_move = self.cfg["min_move_pct"]
@@ -243,7 +247,34 @@ class Ctx:
             m = self.match(title, summary or "")
             self.articles.append({"id": aid, "created": created, "title": title, "summary": summary or "",
                                   "blue": blue, "items": json.loads(items or "[]"), "link": link, **m})
+        self.articles += self._calendar()
+        self.articles.sort(key=lambda a: a["created"])
         self.by_id = {a["id"]: a for a in self.articles}
+
+    def _calendar(self) -> list[dict]:
+        """Dated events from events.json, treated like news articles of their kind.
+
+        Past events are learned from like any news burst; events in the next CALENDAR_AHEAD_DAYS get
+        a forecast ahead of time. Unconfirmed dates are scaled down like announced-but-not-live news."""
+        try:
+            cal = json.load(open(os.path.join(ROOT, "events.json"), encoding="utf-8"))
+        except FileNotFoundError:
+            return []
+        out = []
+        for e in cal.get("events", []):
+            kind = e.get("kind")
+            if kind not in self.cfg["events"]:
+                continue
+            t = iso_ts(e["when"] if "T" in e["when"] else e["when"] + "T00:00:00Z")
+            if t > self.now + CALENDAR_AHEAD_DAYS * 86400:
+                continue
+            confirmed = e.get("confirmed", True)
+            flags = ["calendar event"] + ([] if confirmed else ["date not confirmed"])
+            out.append({"id": f"cal:{e['when']}:{kind}", "created": t, "title": e["title"], "summary": "",
+                        "blue": 1 if confirmed else 0, "items": [], "link": e.get("source"), "cal": True,
+                        "types": {kind: 1.0}, "factor": 1.0 if confirmed else self.cfg["upcoming_factor"],
+                        "flags": flags})
+        return out
 
     def match(self, title: str, summary: str) -> dict:
         types = {}
@@ -471,7 +502,8 @@ class Ctx:
         for a in self.articles:
             if not a["types"] or a["id"] in done:
                 continue
-            backtest = a["id"] not in new_ids
+            # A calendar event forecast before it happens is a real (live) forecast.
+            backtest = a["id"] not in new_ids and not (a.get("cal") and a["created"] > self.now)
             fc = self.forecast(a, exclude=a["cluster"] if backtest else None)
             if fc:
                 self.record(a, fc, backtest)
@@ -502,7 +534,7 @@ def discord_lines(fc: dict, dash: str, track: dict) -> list[str]:
     t = fc["types"]
     lines = ["**Price forecast** · news type: " + t[0]["label"] +
              (" (also: " + ", ".join(x["label"] for x in t[1:3]) + ")" if len(t) > 1 else "")]
-    if fc["flags"]:
+    if fc["flags"] and fc["factor"] < 1:
         lines.append("_" + ", ".join(fc["flags"]).capitalize() + ": forecast scaled down._")
     for gr in fc["groups"]:
         name = GROUP_PLURAL.get(gr["g"], gr["g"])
@@ -535,6 +567,75 @@ def discord_lines(fc: dict, dash: str, track: dict) -> list[str]:
     return lines
 
 
+def upcoming(ctx: Ctx, days: int = 30) -> list[dict]:
+    """Events from events.json in the next `days` days (recurring ones: next time only), with forecasts
+    for those close enough to have one."""
+    try:
+        cal = json.load(open(os.path.join(ROOT, "events.json"), encoding="utf-8"))
+    except FileNotFoundError:
+        return []
+    out = []
+    past = [a for a in ctx.articles if a.get("cal") and a["created"] < ctx.now]
+    for e in cal.get("events", []):
+        t = iso_ts(e["when"] if "T" in e["when"] else e["when"] + "T00:00:00Z")
+        if ctx.now - 86400 <= t <= ctx.now + days * 86400:
+            # What prices did around past calendar events of the same kind: the run-up in the 3 days
+            # before (stocking up) and the move in the 3 days after.
+            before = []
+            for p in past:
+                if p["types"].get(e.get("kind")) and p["created"] != t:
+                    row = {"ti": p["title"], "t": int(p["created"]), "g": {}}
+                    for g in ctx.groups:
+                        pre, post = ctx.group_ret(g, p["created"] - 72 * 3600, 72), ctx.group_ret(g, p["created"], 72)
+                        if pre is not None or post is not None:
+                            row["g"][g] = [None if pre is None else round(pre, 1), None if post is None else round(post, 1)]
+                    if row["g"]:
+                        before.append(row)
+            a = ctx.by_id.get(f"cal:{e['when']}:{e.get('kind')}")
+            fc = ctx.forecast(a) if a else None
+            out.append({"t": int(t), "ti": e["title"], "k": e.get("kind"), "u": e.get("source"),
+                        "ok": e.get("confirmed", True), "note": e.get("note"),
+                        "label": ctx.cfg["events"].get(e.get("kind"), {}).get("label"), "past": before,
+                        "groups": [{k: g[k] for k in ("g", "e24", "e72", "level", "score", "risk", "n", "action")}
+                                   for g in fc["groups"]] if fc else None})
+    for r in cal.get("recurring", []):
+        try:
+            tz = ZoneInfo(r.get("tz", "UTC"))
+        except Exception:
+            tz = timezone.utc
+        local = datetime.fromtimestamp(ctx.now, tz)
+        hh, mm = (int(x) for x in r.get("time", "00:00").split(":"))
+        nxt = local.replace(hour=hh, minute=mm, second=0, microsecond=0) + timedelta(days=(r["weekday"] - local.weekday()) % 7)
+        if nxt.timestamp() <= ctx.now:
+            nxt += timedelta(days=7)
+        out.append({"t": int(nxt.timestamp()), "ti": r["title"], "k": r.get("kind"), "ok": r.get("confirmed", True),
+                    "note": r.get("note"), "every": "week", "groups": None})
+    out.sort(key=lambda x: x["t"])
+    return out
+
+
+def upcoming_lines(ctx: Ctx, days: int = 7) -> list[str]:
+    """Plain-text 'coming up' block for the Discord daily summary."""
+    lines = []
+    for ev in upcoming(ctx, days):
+        if ev["t"] < ctx.now or ev.get("every"):
+            continue
+        when = datetime.fromtimestamp(ev["t"], timezone.utc).astimezone(ZoneInfo("America/New_York"))
+        head = f"📅 **{ev['ti']}** · {when:%a %b %-d, %-I:%M %p} ET" + ("" if ev["ok"] else " (date not confirmed)")
+        lines.append(head)
+        for p in ev.get("past", [])[-1:]:
+            bits = [f"{GROUP_PLURAL.get(g, g)} {pct(v[0])} before / {pct(v[1])} after" for g, v in p["g"].items()
+                    if g in ("Herb", "Flask", "Elixir", "Potion")]
+            if bits:
+                lines.append(f"   Last time ({p['ti']}): " + ", ".join(bits) + " (3 days each side).")
+        for g in ev["groups"] or []:
+            if g["level"] in ("None", "Low"):
+                continue
+            lines.append(f"   {GROUP_PLURAL.get(g['g'], g['g'])}: {pct(g['e24'])} in the 24h after, {pct(g['e72'])} by 72h "
+                         f"(confidence {g['level']}, {g['n']} past examples) ➜ {g['action']}")
+    return lines
+
+
 def dashboard_json(ctx: Ctx, days: int = 21) -> dict:
     """Recent forecasts with what really happened, measured effect of each news type, track record."""
     stored = {}
@@ -563,7 +664,7 @@ def dashboard_json(ctx: Ctx, days: int = 21) -> dict:
         row["n"] = sum(1 for c in ctx.clusters if c["types"].get(k, 0) >= 1.0)
         types.append(row)
     return {"built": int(ctx.now), "groups": ctx.groups, "sigma": ctx.sigma, "track": ctx.track(),
-            "history_from": int(ctx.first), "recent": recent[:25], "types": types}
+            "history_from": int(ctx.first), "recent": recent[:25], "types": types, "upcoming": upcoming(ctx, 60)}
 
 
 def main() -> int:

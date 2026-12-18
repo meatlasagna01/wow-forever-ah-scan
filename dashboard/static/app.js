@@ -17,6 +17,7 @@ const WATCH = "__watch";
 let chart = null, qchart = null, rchart = null;
 let REDDIT = null;
 let NEWS = null;
+let EXTRAS = null;
 const TONE_DIR = { shortage: 1, demand: 1, supply_cut: 1, flood: -1, supply_up: -1 };
 const TONE_LABEL = { shortage: "shortage", demand: "demand", supply_cut: "supply cut", flood: "flood", supply_up: "more supply" };
 const bucketCache = new Map();
@@ -210,7 +211,7 @@ function drawChart() {
       return { time: c.time, value: n, color };
     }));
   }
-  chart.candle.setMarkers(newsMarkers(out));
+  chart.candle.setMarkers([...newsMarkers(out), ...postMarkers(out)].sort((a, b) => a.time - b.time));
   hideNewsPop();
   chart.timeScale().fitContent();
   qchart.timeScale().fitContent();
@@ -245,6 +246,58 @@ function newsMarkers(out) {
       text: posts.length > 1 ? `${posts.length} news` : (blue ? "Blue" : "News"),
     };
   });
+}
+
+function postMarkers(out) {
+  // Your own Auctionator postings, one marker per candle.
+  const po = current.hist.po;
+  if (!po || !out.length) return [];
+  const first = out[0].time, last = out[out.length - 1].time, by = new Map();
+  for (const [t0, p, q] of po) {
+    const t = Math.floor(t0 / interval) * interval;
+    if (t < first || t > last + interval) continue;
+    const ct = out.reduce((best, c) => (c.time <= t ? c.time : best), first);
+    const a = by.get(ct) || [0, p];
+    a[0] += q; by.set(ct, a);
+  }
+  return [...by.entries()].map(([time, [q, p]]) => ({
+    id: `po${time}`, time, position: "belowBar", shape: "arrowUp", color: "#b07cff", text: `You: ${q} @ ${gold(p)}`,
+  }));
+}
+
+function extrasHtml(row, hist) {
+  const parts = [];
+  if (row.mat) {
+    const m = row.mat, under = m.r != null && m.r < 1;
+    parts.push(`<div><b>Material cost:</b> ${gold(m.cost)} (Classic recipe). Listed at ` +
+      `<span class="${under ? "pos" : ""}">${m.r == null ? "–" : Math.round(m.r * 100) + "%"}</span> of it now, ` +
+      `usually ${m.r7 == null ? "–" : Math.round(m.r7 * 100) + "%"}.` +
+      (m.dump ? ` <span class="chip up">cheaper than usual vs its materials</span>` : "") + `</div>`);
+  }
+  if (hist.x && hist.x.length) {
+    const xa = row.xah;
+    const track = EXTRAS && EXTRAS.xah && EXTRAS.xah.n
+      ? ` When other houses moved ${EXTRAS.xah.lead_min}%+ in 6h and ours lagged, ours followed within 24h ${EXTRAS.xah.hits} of ${EXTRAS.xah.n} times (watchlist, last 30 days).` : "";
+    parts.push(`<h3>Other auction houses</h3>` +
+      (xa ? `<div class="small-text">Ours is ${xa.vs > 1 ? "+" : ""}${Math.round((xa.vs - 1) * 100)}% vs the other houses' median price. ` +
+        `6h move: others ${pctTxt(xa.o6)}, ours ${pctTxt(xa.m6)}.` +
+        (xa.lead != null ? ` <span class="chip ${xa.lead > 0 ? "up" : "down"}">others moved first</span>` : "") + track + `</div>` : "") +
+      `<table class="book"><thead><tr><th>House</th><th class="num">Lowest</th><th class="num">Median</th><th class="num">Listed</th><th>As of</th></tr></thead><tbody>` +
+      hist.x.map(([n, f, q, md, t]) => `<tr><td>${escapeHtml(n)}</td><td class="num">${gold(f)}</td><td class="num">${gold(md)}</td>` +
+        `<td class="num">${num(q)}</td><td class="muted">${new Date(t * 1000).toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" })}</td></tr>`).join("") +
+      `<tr><td><b>Ours</b></td><td class="num">${gold(row.price)}</td><td class="num">–</td><td class="num">${num(row.qty)}</td><td></td></tr></tbody></table>`);
+  }
+  if (row.ad || (hist.ad && hist.ad.length) || (hist.po && hist.po.length)) {
+    const days = (hist.ad || []).slice(-7).reverse();
+    parts.push(`<h3>Your Auctionator scans</h3>` +
+      (row.ad ? `<div class="small-text">Lowest price in your last scan: <b>${gold(row.ad.p)}</b> (${escapeHtml(row.ad.day || "")}).</div>` : "") +
+      (days.length ? `<table class="book"><thead><tr><th>Day</th><th class="num">Low</th><th class="num">High</th><th class="num">Most listed</th></tr></thead><tbody>` +
+        days.map(([t, lo, hi, av]) => `<tr><td>${new Date(t * 1000).toLocaleDateString()}</td><td class="num">${gold(lo)}</td><td class="num">${gold(hi)}</td><td class="num">${num(av)}</td></tr>`).join("") +
+        `</tbody></table>` : "") +
+      (hist.po && hist.po.length ? `<div class="small-text">Your last posts: ` + hist.po.slice(-5).reverse()
+        .map(([t, p, q]) => `${q} @ ${gold(p)} (${new Date(t * 1000).toLocaleDateString()})`).join(", ") + `. Purple arrows on the chart.</div>` : ""));
+  }
+  return parts.join("");
 }
 
 function hideNewsPop() {
@@ -333,6 +386,7 @@ async function openItem(id) {
        <div class="muted small-text">Based on ${bt.days} days of hourly prices, in your time zone (${TZ}).</div>`
     : `<div class="muted">Best buy and sell times appear after 3 days of data.</div>`;
   document.getElementById("d-book").innerHTML = bookTable(hist.b, row.med7);
+  document.getElementById("d-extras").innerHTML = extrasHtml(row, hist);
   if (REDDIT) {
     const posts = REDDIT.recent.filter((p) => p.i.includes(row.id)).slice(0, 8);
     document.getElementById("d-social").innerHTML = posts.length
@@ -506,7 +560,7 @@ async function bootNews() {
 
 // ---------- news price forecasts ----------
 let IMPACT = null;
-const GROUP_PL = { Herb: "Herbs", Flask: "Flasks", Elixir: "Elixirs" };
+const GROUP_PL = { Herb: "Herbs", Flask: "Flasks", Elixir: "Elixirs", Potion: "Potions", Vial: "Vials", Reagent: "Reagents" };
 const pctTxt = (x) => (x === null || x === undefined ? "–" : `${x > 0 ? "+" : ""}${Math.round(x)}%`);
 const pctCls = (x) => (x === null || x === undefined || Math.abs(x) < 3 ? "" : x > 0 ? "up" : "down");
 
@@ -542,12 +596,33 @@ function impactHtml(f) {
     <th>Confidence</th><th>Risk</th><th>Past</th><th>What to do</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
 }
 
+function upcomingHtml(ev) {
+  const when = new Date(ev.t * 1000);
+  const days = Math.round((ev.t * 1000 - Date.now()) / 864e5);
+  const soon = days <= 0 ? "today" : days === 1 ? "tomorrow" : `in ${days} days`;
+  const groups = (ev.groups || []).filter((g) => g.level !== "None");
+  const past = (ev.past || []).slice(-1).map((p) => `<div class="small-text">Last time (${escapeHtml(p.ti)}): ` +
+    Object.entries(p.g).map(([g, v]) => `${GROUP_PL[g] || g} <span class="${pctCls(v[0])}">${pctTxt(v[0])}</span> in the 3 days before, ` +
+      `<span class="${pctCls(v[1])}">${pctTxt(v[1])}</span> after`).join("; ") + `.</div>`).join("");
+  return `<div class="post"><div><b>${escapeHtml(ev.ti)}</b> · ${when.toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })} (${soon})` +
+    (ev.every ? ` <span class="chip">every ${ev.every}</span>` : "") + (ev.ok ? "" : ` <span class="chip">date not confirmed</span>`) +
+    (ev.u ? ` · <a href="${escapeHtml(ev.u)}" target="_blank" rel="noopener">source</a>` : "") + `</div>` +
+    (ev.note ? `<div class="muted small-text">${escapeHtml(ev.note)}</div>` : "") + past +
+    (groups.length ? `<div class="small-text">` + groups.map((g) => `${GROUP_PL[g.g] || g.g}: <span class="${pctCls(g.e24)}">${pctTxt(g.e24)}</span> / ` +
+      `<span class="${pctCls(g.e72)}">${pctTxt(g.e72)}</span> (24h / 72h after, ${g.level}) ➜ ${escapeHtml(g.action)}`).join("<br>") + `</div>` :
+      (ev.k && ev.k !== "info" && !ev.groups ? `<div class="muted small-text">Forecast appears 14 days before.</div>` : "")) + `</div>`;
+}
+
 async function bootImpact() {
   try {
     const r = await fetch("data/impact.json", { cache: "no-cache" });
     if (!r.ok) return;
     IMPACT = await r.json();
   } catch { return; }
+  if (IMPACT.upcoming && IMPACT.upcoming.length) {
+    document.getElementById("upcoming").hidden = false;
+    document.getElementById("u-list").innerHTML = IMPACT.upcoming.map(upcomingHtml).join("");
+  }
   if (!IMPACT.recent.length) return;
   document.getElementById("impact").hidden = false;
   document.getElementById("i-sub").textContent =
@@ -617,7 +692,8 @@ async function boot() {
     history.replaceState(null, "", location.pathname);
   });
   renderTable();
-  await Promise.all([bootReddit(), bootNews(), bootImpact()]);
+  await Promise.all([bootReddit(), bootNews(), bootImpact(),
+    fetch("data/extras.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((x) => { EXTRAS = x; }).catch(() => {})]);
   const m = location.hash.match(/item=(\d+)/);
   if (m) openItem(+m[1]);
   // Item links inside panels (news forecasts) use #item=<id>.

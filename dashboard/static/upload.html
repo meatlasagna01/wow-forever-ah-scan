@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upload Auctionator data</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="favicon.svg">
+<style>
+  .drop { border: 2px dashed var(--line); border-radius: 10px; padding: 36px; text-align: center; cursor: pointer; }
+  .drop.over { border-color: var(--accent); background: #1d1a12; }
+  input[type=password] { width: 100%; max-width: 520px; }
+  ol li { margin: 4px 0; }
+  code { background: var(--bg); padding: 1px 5px; border-radius: 4px; }
+  #log { white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Upload Auctionator data</h1><div class="muted small-text"><a href="./">Back to dashboard</a></div></div>
+</header>
+<main>
+  <section>
+    <h2>Automatic (recommended)</h2>
+    <p class="small-text">A small Windows script uploads your Auctionator file every time WoW saves it (when you log out or
+      type <code>/reload</code>). Set it up once and forget it.</p>
+    <ol class="small-text">
+      <li>Download <a href="tools/upload-auctionator.ps1" download>upload-auctionator.ps1</a> and
+        <a href="tools/install-uploader.bat" download>install-uploader.bat</a> into the same folder (for example <code>Documents\wow-ah</code>).</li>
+      <li>Double-click <b>install-uploader.bat</b>. Paste your GitHub token when asked (how to make one is below).
+        It finds your Auctionator file, uploads it once and sets up a background task that checks every 15 minutes.</li>
+      <li>That's it. The dashboard updates within about 30 minutes of each upload.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Or drop the file here</h2>
+    <p class="small-text">The file is <code>World of Warcraft\_&lt;version&gt;_\WTF\Account\&lt;ACCOUNT&gt;\SavedVariables\Auctionator.lua</code>.
+      Log out of WoW (or <code>/reload</code>) first so it's up to date.</p>
+    <label class="small-text">GitHub token (saved in this browser only)<br>
+      <input id="token" type="password" placeholder="github_pat_..." autocomplete="off"></label>
+    <div style="height:10px"></div>
+    <div id="drop" class="drop">Drop <b>Auctionator.lua</b> here, or click to choose it
+      <input id="file" type="file" accept=".lua" hidden></div>
+    <div id="log" class="small-text" style="margin-top:10px"></div>
+  </section>
+
+  <section class="small-text">
+    <h2>The GitHub token</h2>
+    <ol>
+      <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub: new fine-grained token</a>.</li>
+      <li>Name it "AH uploader". Expiration: your choice. Repository access: <b>Only select repositories</b> and pick <b>wow-forever-ah-scan</b>.</li>
+      <li>Permissions: <b>Contents: Read and write</b>, and <b>Actions: Read and write</b> (so the upload starts a dashboard refresh right away).</li>
+      <li>Generate, copy it, and paste it here or into the installer.</li>
+    </ol>
+    <p class="muted">The token can only touch this one repository. Uploads go to the repo's <code>uploads</code> branch as one
+      commit that is replaced each time, so the repo doesn't grow. Auctionator saves the prices and quantities from
+      your scans and your own posting history, not your sales.</p>
+  </section>
+</main>
+<script>
+"use strict";
+const REPO = "meatlasagna01/wow-forever-ah-scan";
+const API = `https://api.github.com/repos/${REPO}`;
+const tokenEl = document.getElementById("token"), log = document.getElementById("log");
+tokenEl.value = localStorage.getItem("ghUploadToken") || "";
+tokenEl.addEventListener("change", () => localStorage.setItem("ghUploadToken", tokenEl.value.trim()));
+const say = (t) => { log.textContent += t + "\n"; };
+
+async function gh(method, path, body, ok422 = false) {
+  const r = await fetch(API + path, {
+    method, headers: { Authorization: `Bearer ${tokenEl.value.trim()}`, Accept: "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28" }, body: body ? JSON.stringify(body) : undefined,
+  });
+  if (!r.ok && !(ok422 && r.status === 422)) throw new Error(`${method} ${path}: HTTP ${r.status} ${(await r.text()).slice(0, 200)}`);
+  return { status: r.status, data: r.status === 204 ? null : await r.json() };
+}
+
+async function b64(buf) {
+  const blob = new Blob([buf]);
+  const url = await new Promise((ok) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(blob); });
+  return url.slice(url.indexOf(",") + 1);
+}
+
+async function upload(file) {
+  log.textContent = "";
+  if (!tokenEl.value.trim()) { say("Paste your GitHub token first."); return; }
+  localStorage.setItem("ghUploadToken", tokenEl.value.trim());
+  const text = await file.text();
+  if (!text.includes("AUCTIONATOR_PRICE_DATABASE")) { say("That doesn't look like Auctionator.lua (no price database inside)."); return; }
+  say(`Read ${file.name}: ${(file.size / 1e6).toFixed(1)} MB. Compressing...`);
+  const gz = await new Response(new Blob([text]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();
+  say(`Compressed to ${(gz.byteLength / 1e6).toFixed(2)} MB. Uploading...`);
+  try {
+    const blob = await gh("POST", "/git/blobs", { content: await b64(gz), encoding: "base64" });
+    const tree = await gh("POST", "/git/trees", { tree: [{ path: "Auctionator.lua.gz", mode: "100644", type: "blob", sha: blob.data.sha }] });
+    const commit = await gh("POST", "/git/commits", { message: `Auctionator upload ${new Date().toISOString()} (browser)`, tree: tree.data.sha, parents: [] });
+    let ref = await gh("PATCH", "/git/refs/heads/uploads", { sha: commit.data.sha, force: true }, true);
+    if (ref.status === 422) ref = await gh("POST", "/git/refs", { ref: "refs/heads/uploads", sha: commit.data.sha }, true);
+    if (ref.status === 422) throw new Error("couldn't create the uploads branch");
+    say("Uploaded.");
+    try {
+      await gh("POST", "/actions/workflows/collect.yml/dispatches", { ref: "main" });
+      say("Started a dashboard refresh: the data shows up in a few minutes.");
+    } catch (e) {
+      say("Couldn't start a refresh (the token needs Actions: Read and write). It will be imported on the next scheduled run, within about 30 minutes.");
+    }
+  } catch (e) {
+    say("Upload failed: " + e.message);
+  }
+}
+
+const drop = document.getElementById("drop"), fileEl = document.getElementById("file");
+drop.addEventListener("click", () => fileEl.click());
+fileEl.addEventListener("change", () => fileEl.files[0] && upload(fileEl.files[0]));
+drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
+drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); if (e.dataTransfer.files[0]) upload(e.dataTransfer.files[0]); });
+</script>
+</body>
+</html>

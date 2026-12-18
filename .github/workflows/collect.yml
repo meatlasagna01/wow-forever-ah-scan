@@ -22,7 +22,7 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 10
     env:
       HAS_CF: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
     steps:
@@ -59,6 +59,34 @@ jobs:
         continue-on-error: true
         run: python3 collector/blizzard.py
 
+      - name: Compare with the other auction houses (Alliance, other rule sets)
+        # Only when our house had a new snapshot; houses publish about the same time.
+        if: hashFiles('data/changed') != ''
+        env:
+          BNET_CLIENT_ID: ${{ secrets.BNET_CLIENT_ID }}
+          BNET_CLIENT_SECRET: ${{ secrets.BNET_CLIENT_SECRET }}
+          AH_DB: data/ah.sqlite
+          XAH_BUDGET_S: "120"
+        continue-on-error: true
+        timeout-minutes: 4
+        run: python3 collector/houses.py
+
+      - name: Import Auctionator upload (uploads branch)
+        env:
+          AH_DB: data/ah.sqlite
+        # Your uploads must never block the price data from being saved.
+        continue-on-error: true
+        timeout-minutes: 2
+        run: |
+          if git ls-remote --exit-code --heads origin uploads >/dev/null; then
+            git fetch -q --depth 1 origin uploads
+            if git show FETCH_HEAD:Auctionator.lua.gz > data/auctionator.lua.gz 2>/dev/null; then
+              python3 collector/auctionator.py data/auctionator.lua.gz "$(git rev-parse FETCH_HEAD)"
+            fi
+          else
+            echo "No Auctionator upload yet."
+          fi
+
       - name: Look up names of new Forever items
         env:
           BNET_CLIENT_ID: ${{ secrets.BNET_CLIENT_ID }}
@@ -91,8 +119,8 @@ jobs:
       - name: Build dashboard
         if: success()
         run: |
-          # Rebuild when there is a new AH snapshot, new social chatter or new news.
-          if [ ! -f data/changed ] && [ ! -f data/social_changed ] && [ ! -f data/news_changed ] && [ "${{ inputs.send_test }}" != "true" ]; then
+          # Rebuild when there is a new AH snapshot, new social chatter, news, other-house data or an Auctionator upload.
+          if [ ! -f data/changed ] && [ ! -f data/social_changed ] && [ ! -f data/news_changed ] && [ ! -f data/addon_changed ] && [ ! -f data/xah_changed ] && [ "${{ inputs.send_test }}" != "true" ]; then
             echo "skip=1" >> "$GITHUB_ENV"; exit 0
           fi
           python3 dashboard/build.py data/ah.sqlite site

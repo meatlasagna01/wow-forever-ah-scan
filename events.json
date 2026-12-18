@@ -1,0 +1,15 @@
+{
+  "_comment": "Calendar of WoW Forever events that can move prices. Add a line for anything you hear about (holidays, phases, maintenance, patch days). 'kind' must be one of the event kinds in news_impact.json (or 'info' to just show it). Times are UTC (ISO 8601); a date alone means midnight UTC. The forecast model treats each event like a news story: it learns from past events of the same kind and forecasts the ones in the next 14 days. 'confirmed': false marks dates we haven't seen from Blizzard.",
+  "events": [
+    {"when": "2026-11-04T23:00:00Z", "kind": "consumable_demand_up", "title": "WoW Forever launch (level 60)", "confirmed": true,
+     "source": "https://www.icy-veins.com/wow-forever/roadmap"},
+    {"when": "2026-12-09T23:00:00Z", "kind": "consumable_demand_up", "title": "Raids unlock: Barrow Deeps, Hyjal Summit, Onyxia's Lair", "confirmed": true,
+     "source": "https://www.icy-veins.com/wow-forever/roadmap"},
+    {"when": "2027-02-04T23:00:00Z", "kind": "consumable_demand_up", "title": "WoW Forever Hardcore launches (3 PM PT)", "confirmed": true,
+     "source": "https://www.warcrafttavern.com/forever/news/wow-forever-hardcore-arrives-february-4-with-new-rules/"}
+  ],
+  "recurring": [
+    {"kind": "info", "title": "Weekly raid reset and maintenance (US)", "weekday": 1, "time": "08:00", "tz": "America/Los_Angeles",
+     "confirmed": false, "note": "Classic US schedule (Tuesday 8 AM Pacific). Already part of the model's normal weekly pattern, so it's shown but not forecast on its own."}
+  ]
+}
