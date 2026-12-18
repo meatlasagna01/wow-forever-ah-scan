@@ -132,8 +132,15 @@ if ($Uninstall) {
 
 if ($Install) {
   Write-Host "WoW AH scanner: Auctionator uploader setup`n"
-  $tok = Read-Host "Paste your GitHub token (github_pat_...)" -AsSecureString
-  $tok | ConvertFrom-SecureString | Set-Content $TokenFile
+  $keep = $false
+  if (Test-Path $TokenFile) {
+    $ans = Read-Host "A token is already saved. Press Enter to keep it, or type N to paste a new one"
+    $keep = ($ans -notmatch '^[Nn]')
+  }
+  if (-not $keep) {
+    $tok = Read-Host "Paste your GitHub token (github_pat_...)" -AsSecureString
+    $tok | ConvertFrom-SecureString | Set-Content $TokenFile
+  }
   $script:Token = Get-Token
   try { Invoke-GitHub GET "" $null | Out-Null } catch { Remove-Item $TokenFile; throw "That token can't read $Repo. Check it has access to this repository." }
   $file = Find-AuctionatorFile $WowPath
@@ -147,8 +154,15 @@ if ($Install) {
   $state.path = $file
   Save-State $state
   $self = $PSCommandPath
-  $action = New-ScheduledTaskAction -Execute "powershell.exe" `
-    -Argument "-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$self`""
+  # PowerShell always flashes a console window, even with -WindowStyle Hidden. Starting it from a
+  # tiny VBScript through wscript.exe (which has no window) keeps every run completely invisible.
+  $vbs = Join-Path $Dir "run-hidden.vbs"
+  $cmd = "powershell.exe -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File ""$self"""
+  Set-Content -Path $vbs -Encoding ASCII -Value @(
+    'Set sh = CreateObject("WScript.Shell")',
+    ('sh.Run "' + $cmd.Replace('"', '""') + '", 0, False')
+  )
+  $action = New-ScheduledTaskAction -Execute "wscript.exe" -Argument "`"$vbs`""
   $every = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes 15) `
     -RepetitionDuration (New-TimeSpan -Days 3650)
   $logon = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
