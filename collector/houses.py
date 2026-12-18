@@ -99,7 +99,8 @@ def parse_index(data: dict) -> dict[int, str]:
             name = h.get("name")
             if isinstance(name, dict):  # localized name objects
                 name = name.get("en_US") or next(iter(name.values()), None)
-            out[int(hid)] = name or f"House {hid}"
+            # Several houses share a name ("Alliance Auction House"), so keep the id in it.
+            out[int(hid)] = f"{name} {hid}" if name else f"House {hid}"
     return out
 
 
@@ -171,7 +172,15 @@ def main() -> int:
         if snap == last.get(h):
             unchanged += 1
             continue
-        auctions = data.get("auctions") or []
+        auctions = list(data.get("auctions") or [])
+        try:  # Stackables (herbs, flasks, potions) are in a separate commodities feed, as for our house.
+            com, _ = get(f"/data/wow/ruleset/{RULESET}/auctions/{h}/commodities", tok)
+            auctions += (com or {}).get("auctions") or []
+        except urllib.error.HTTPError as e:
+            if e.code != 404:
+                print(f"house {h} commodities: HTTP {e.code}", file=sys.stderr)
+        except (urllib.error.URLError, ValueError, TimeoutError) as e:
+            print(f"house {h} commodities: {e}", file=sys.stderr)
         rows = aggregate(auctions, watch)
         if auctions and not rows:
             ids = {str((x.get("item") or {}).get("id")) for x in auctions[:5000]}
