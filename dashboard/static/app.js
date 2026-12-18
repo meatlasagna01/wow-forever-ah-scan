@@ -175,6 +175,18 @@ function makeCharts() {
   chart.subscribeCrosshairMove((param) => {
     const hit = param.hoveredObjectId != null && MARKER_POSTS.has(+param.hoveredObjectId);
     document.getElementById("chart").style.cursor = hit ? "pointer" : "";
+    // Your Auctionator posts: price and quantity only on hover, to keep the chart clean.
+    const tip = document.getElementById("posttip");
+    const label = param.hoveredObjectId != null && POST_LABELS.get(String(param.hoveredObjectId));
+    if (label && param.point) {
+      tip.textContent = label;
+      tip.hidden = false;
+      const box = document.getElementById("chart");
+      tip.style.left = `${Math.max(0, Math.min(param.point.x + 12, box.clientWidth - tip.offsetWidth))}px`;
+      tip.style.top = `${Math.max(0, param.point.y - 34)}px`;
+    } else {
+      tip.hidden = true;
+    }
   });
   document.getElementById("newspop").addEventListener("click", (e) => { if (e.target.closest(".close")) hideNewsPop(); });
   rchart = LightweightCharts.createChart(document.getElementById("rchart"), base);
@@ -248,8 +260,11 @@ function newsMarkers(out) {
   });
 }
 
+let POST_LABELS = new Map(); // marker id -> "You posted ..." hover text
+
 function postMarkers(out) {
-  // Your own Auctionator postings, one marker per candle.
+  // Your own Auctionator postings, one marker per candle; details show on hover.
+  POST_LABELS = new Map();
   const po = current.hist.po;
   if (!po || !out.length) return [];
   const first = out[0].time, last = out[out.length - 1].time, by = new Map();
@@ -260,9 +275,10 @@ function postMarkers(out) {
     const a = by.get(ct) || [0, p];
     a[0] += q; by.set(ct, a);
   }
-  return [...by.entries()].map(([time, [q, p]]) => ({
-    id: `po${time}`, time, position: "belowBar", shape: "arrowUp", color: "#b07cff", text: `You: ${q} @ ${gold(p)}`,
-  }));
+  return [...by.entries()].map(([time, [q, p]]) => {
+    POST_LABELS.set(`po${time}`, `You posted ${q} @ ${gold(p)}`);
+    return { id: `po${time}`, time, position: "belowBar", shape: "arrowUp", color: "#b07cff", size: 0.8 };
+  });
 }
 
 function extrasHtml(row, hist) {
@@ -295,7 +311,7 @@ function extrasHtml(row, hist) {
         days.map(([t, lo, hi, av]) => `<tr><td>${new Date(t * 1000).toLocaleDateString()}</td><td class="num">${gold(lo)}</td><td class="num">${gold(hi)}</td><td class="num">${num(av)}</td></tr>`).join("") +
         `</tbody></table>` : "") +
       (hist.po && hist.po.length ? `<div class="small-text">Your last posts: ` + hist.po.slice(-5).reverse()
-        .map(([t, p, q]) => `${q} @ ${gold(p)} (${new Date(t * 1000).toLocaleDateString()})`).join(", ") + `. Purple arrows on the chart.</div>` : ""));
+        .map(([t, p, q]) => `${q} @ ${gold(p)} (${new Date(t * 1000).toLocaleDateString()})`).join(", ") + `. Purple arrows on the chart (hover for price and quantity).</div>` : ""));
   }
   return parts.join("");
 }
