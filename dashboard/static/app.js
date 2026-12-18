@@ -504,6 +504,74 @@ async function bootNews() {
   if (current) drawChart();
 }
 
+// ---------- news price forecasts ----------
+let IMPACT = null;
+const GROUP_PL = { Herb: "Herbs", Flask: "Flasks", Elixir: "Elixirs" };
+const pctTxt = (x) => (x === null || x === undefined ? "–" : `${x > 0 ? "+" : ""}${Math.round(x)}%`);
+const pctCls = (x) => (x === null || x === undefined || Math.abs(x) < 3 ? "" : x > 0 ? "up" : "down");
+
+function trackText(t) {
+  const part = (d) => ["High", "Medium", "Low"].filter((l) => d && d[l]).map((l) => `${l} ${d[l][0]}/${d[l][1]}`).join(", ");
+  const bits = [];
+  if (t.live) bits.push(`live forecasts: ${part(t.live)}`);
+  if (t.backtest) bits.push(`backtest on past news: ${part(t.backtest)}`);
+  return bits.length ? `Right direction so far, by confidence: ${bits.join("; ")}.` : "No forecast has been graded yet.";
+}
+
+function impactHtml(f) {
+  const rows = f.groups.map((g) => {
+    const act = (h) => `<span class="${pctCls(g.actual[h])}">${pctTxt(g.actual[h])}</span>`;
+    const items = g.items.filter((x) => x.named || Math.abs(x.e24) >= 3).slice(0, 3)
+      .map((x) => `<a href="#item=${x.id}">${escapeHtml(x.n)}</a> ${pctTxt(Math.abs(x.e24) >= Math.abs(x.e72) ? x.e24 : x.e72)}${x.named ? " (named)" : ""}`).join(", ");
+    return `<tr><td><b>${GROUP_PL[g.g] || g.g}</b></td>
+      <td class="${pctCls(g.e24)}">${pctTxt(g.e24)}</td><td class="${pctCls(g.e72)}">${pctTxt(g.e72)}</td>
+      <td>${act(24)} / ${act(72)}</td>
+      <td><span class="chip ${g.level === "High" ? "up" : g.level === "Medium" ? "econ" : ""}">${g.level === "None" ? "no move" : g.level + " " + g.score}</span></td>
+      <td>${g.risk}</td><td>${g.n ? `${g.hits}/${g.n}` : "guess"}</td>
+      <td class="small-text">${escapeHtml(g.action)}${items ? `<br><span class="muted">${items}</span>` : ""}</td></tr>`;
+  }).join("");
+  const chips = [
+    ...(f.bl ? [`<span class="chip blue">Blue post</span>`] : []),
+    ...(f.bt ? [`<span class="chip">backtest</span>`] : [`<span class="chip econ">live</span>`]),
+    ...f.types.map((t) => `<span class="chip" title="${escapeHtml(t.why)}">${escapeHtml(t.label)}</span>`),
+    ...f.flags.map((x) => `<span class="chip down">${escapeHtml(x)}</span>`),
+  ].join("");
+  return `<div class="post ${f.bl ? "blue" : ""}"><a href="${escapeHtml(f.u)}" target="_blank" rel="noopener"><b>${escapeHtml(f.ti)}</b></a>
+    <div class="meta">${new Date(f.t * 1000).toLocaleString()} · ${ago(new Date(f.t * 1000).toISOString())}</div><div>${chips}</div>
+    <div class="tablewrap"><table class="impact"><thead><tr><th></th><th>Forecast 24h</th><th>72h</th><th>Actual 24h / 72h</th>
+    <th>Confidence</th><th>Risk</th><th>Past</th><th>What to do</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+}
+
+async function bootImpact() {
+  try {
+    const r = await fetch("data/impact.json", { cache: "no-cache" });
+    if (!r.ok) return;
+    IMPACT = await r.json();
+  } catch { return; }
+  if (!IMPACT.recent.length) return;
+  document.getElementById("impact").hidden = false;
+  document.getElementById("i-sub").textContent =
+    `How each news article should move watchlist prices, from how similar news moved them since ` +
+    `${new Date(IMPACT.history_from * 1000).toLocaleDateString()}, plus the normal weekly pattern. ` +
+    `Backtest rows leave their own news out, so they show how the method would have done.`;
+  document.getElementById("i-track").textContent = trackText(IMPACT.track);
+  document.getElementById("i-list").innerHTML = IMPACT.recent.map(impactHtml).join("");
+  document.getElementById("i-types").innerHTML = `<table class="impact"><thead><tr><th>Kind of news</th><th>Times seen</th>` +
+    IMPACT.groups.map((g) => `<th>${GROUP_PL[g] || g} 24h (guess)</th>`).join("") + `</tr></thead><tbody>` +
+    IMPACT.types.map((t) => `<tr><td title="${escapeHtml(t.why)}">${escapeHtml(t.label)}</td><td>${t.n}</td>` +
+      IMPACT.groups.map((g) => {
+        const o = t.g[g]["24"];
+        const avg = o.obs.length ? o.obs.reduce((a, b) => a + b, 0) / o.obs.length : null;
+        return `<td><span class="${pctCls(avg)}">${o.obs.length ? pctTxt(avg) : "–"}</span> <span class="muted">(${pctTxt(o.prior)})</span></td>`;
+      }).join("") + `</tr>`).join("") + `</tbody></table>
+    <div class="muted">Measured: average move beyond the weekly pattern in the 24h after past news of that kind. In brackets: the starting guess used until there is history.</div>`;
+  document.getElementById("i-toggle").addEventListener("click", (e) => {
+    const body = document.getElementById("i-body");
+    body.hidden = !body.hidden;
+    e.target.textContent = body.hidden ? "Show" : "Hide";
+  });
+}
+
 // ---------- boot ----------
 async function boot() {
   INDEX = await fetch("data/index.json", { cache: "no-cache" }).then((r) => r.json());
@@ -549,9 +617,14 @@ async function boot() {
     history.replaceState(null, "", location.pathname);
   });
   renderTable();
-  await Promise.all([bootReddit(), bootNews()]);
+  await Promise.all([bootReddit(), bootNews(), bootImpact()]);
   const m = location.hash.match(/item=(\d+)/);
   if (m) openItem(+m[1]);
+  // Item links inside panels (news forecasts) use #item=<id>.
+  window.addEventListener("hashchange", () => {
+    const h = location.hash.match(/item=(\d+)/);
+    if (h) openItem(+h[1]);
+  });
 }
 
 boot().catch((e) => {

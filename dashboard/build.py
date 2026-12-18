@@ -113,6 +113,17 @@ def build_news(db: sqlite3.Connection, out: str) -> int:
     return len(posts)
 
 
+def build_impact(db: sqlite3.Connection, out: str) -> int:
+    """Write data/impact.json: news price forecasts, what really happened, and the track record."""
+    sys.path.insert(0, os.path.join(HERE, "..", "collector"))
+    import impact  # noqa: E402
+
+    data = impact.dashboard_json(impact.Ctx(db))
+    with open(os.path.join(out, "data", "impact.json"), "w", encoding="utf-8") as f:
+        json.dump(data, f, separators=(",", ":"), ensure_ascii=False)
+    return len(data["recent"])
+
+
 def main() -> int:
     db_path = sys.argv[1] if len(sys.argv) > 1 else "data/ah.sqlite"
     out = sys.argv[2] if len(sys.argv) > 2 else "site"
@@ -306,6 +317,11 @@ def main() -> int:
     n_news = build_news(db, out)
     if n_news:
         print(f"news: {n_news} articles in the last 60 days")
+    try:
+        n_impact = build_impact(db, out)
+        print(f"impact: {n_impact} news forecasts")
+    except Exception as e:  # the forecast panel must never block the rest of the dashboard
+        print(f"WARNING impact panel failed: {type(e).__name__}: {e}", file=sys.stderr)
     print(f"built {len(rows)} items from {len(snaps)} snapshots (latest {latest}) into {out}/")
     return 0
 
