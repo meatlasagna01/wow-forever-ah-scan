@@ -1,0 +1,287 @@
+{
+  "_comment": "News impact forecasts for collector/impact.py. Each event type is a kind of news that moves consumable prices. 'patterns' are matched case-insensitively on whole words in the article title (or twice in the summary). 'prior' is the starting guess, in % price change for each watchlist group at 24h and 72h after the news, from how WoW economies usually react. Once a kind of news has happened before, the measured moves from our own price history take over from the guess (prior_weight = how many past examples the guess counts as). A title ending in a question mark also counts as speculative.",
+  "horizons": [
+    6,
+    24,
+    72
+  ],
+  "cluster_hours": 6,
+  "prior_weight": 2,
+  "min_move_pct": 3,
+  "speculative": [
+    "should",
+    "could",
+    "might",
+    "may",
+    "rumou?rs?",
+    "datamined",
+    "spotted",
+    "opinion",
+    "poll",
+    "community (asks|wants|calls)"
+  ],
+  "speculative_factor": 0.3,
+  "upcoming": [
+    "coming",
+    "soon",
+    "next week",
+    "upcoming",
+    "ptr",
+    "planned",
+    "will be",
+    "in a future patch",
+    "development notes"
+  ],
+  "upcoming_factor": 0.6,
+  "events": {
+    "herb_supply_up": {
+      "label": "More herbs coming into the game",
+      "why": "More herb supply pushes herb prices down. Flasks and elixirs follow a day or two later as their materials get cheaper.",
+      "patterns": [
+        "buffs? to herbalism",
+        "herbalism (buffs?|changes|increased?)",
+        "(more|extra|increased?) herbs?",
+        "herbs? (spawns?|respawns?|nodes?|yields?) (increased|buffed|doubled)",
+        "black lotus from",
+        "(more|increased?) (herb )?nodes",
+        "(spawn|respawn) rates? (increased|buffed)",
+        "gathering (buffs?|increased)"
+      ],
+      "prior": {
+        "Herb": [
+          -8,
+          -12
+        ],
+        "Flask": [
+          -3,
+          -6
+        ],
+        "Elixir": [
+          -3,
+          -6
+        ]
+      }
+    },
+    "herb_supply_down": {
+      "label": "Fewer herbs (supply cut or bots banned)",
+      "why": "Less herb supply, or a ban wave that removes farming bots, pushes herb prices up and the flasks made from them follow.",
+      "patterns": [
+        "herbalism nerfs?",
+        "(fewer|reduced?) herbs?",
+        "herbs? (spawns?|respawns?|nodes?|yields?) (reduced|nerfed|lowered)",
+        "ban ?waves?",
+        "bots? (banned|removed)",
+        "botters? banned",
+        "banned \\d[\\d,]* accounts",
+        "mass bans?"
+      ],
+      "prior": {
+        "Herb": [
+          8,
+          10
+        ],
+        "Flask": [
+          3,
+          5
+        ],
+        "Elixir": [
+          3,
+          5
+        ]
+      }
+    },
+    "consumable_cost_down": {
+      "label": "Cheaper consumable recipes",
+      "why": "Recipes that need fewer herbs make flasks and elixirs cheaper to craft and lower herb demand per craft. Crafters undercut fast, so the drop usually comes in the first day.",
+      "patterns": [
+        "reduc\\w* (to |in )?(the )?(herb|reagent|consumable|material|mats?) costs?",
+        "consumable costs?",
+        "cheaper (consumables|flasks|elixirs|recipes)",
+        "fewer (herbs|reagents) (per|needed|required)",
+        "recipes? (changes?|changed|updated) .*(flask|elixir|consumable)"
+      ],
+      "prior": {
+        "Herb": [
+          -8,
+          -6
+        ],
+        "Flask": [
+          -10,
+          -8
+        ],
+        "Elixir": [
+          -10,
+          -8
+        ]
+      }
+    },
+    "consumable_duration_up": {
+      "label": "Consumables last longer",
+      "why": "Longer flask and elixir durations mean players use fewer of them, so demand and prices fall.",
+      "patterns": [
+        "duration increases?",
+        "(longer|increased|doubled) durations?",
+        "persists? through death",
+        "last (longer|twice as long)"
+      ],
+      "prior": {
+        "Herb": [
+          -4,
+          -6
+        ],
+        "Flask": [
+          -6,
+          -8
+        ],
+        "Elixir": [
+          -6,
+          -8
+        ]
+      }
+    },
+    "consumable_vendor": {
+      "label": "Consumables sold by NPC vendors",
+      "why": "A vendor puts a price cap on whatever it sells, so player-made versions drop toward the vendor price.",
+      "patterns": [
+        "consumable vendors?",
+        "vendor (flasks?|elixirs?|consumables|potions?)",
+        "(flasks?|elixirs?|consumables|potions?) (now )?sold by (a |an )?(npc|vendor)"
+      ],
+      "prior": {
+        "Herb": [
+          -8,
+          -10
+        ],
+        "Flask": [
+          -12,
+          -15
+        ],
+        "Elixir": [
+          -10,
+          -12
+        ]
+      }
+    },
+    "raid_nerf": {
+      "label": "Raids made easier",
+      "why": "Easier raids mean guilds need fewer flasks and elixirs to clear, so consumable demand eases. The effect is usually small and slow.",
+      "patterns": [
+        "raid nerfs?",
+        "nerfs? to [\\w' ]*(raids?|deeps|summit)",
+        "(health|damage) (and (damage|health) )?nerfs?",
+        "(encounters?|bosses?|raids?) (will be |are being |were )?nerfed",
+        "consumable (issue|problem)",
+        "nerfed by \\d+%"
+      ],
+      "prior": {
+        "Herb": [
+          -2,
+          -3
+        ],
+        "Flask": [
+          -4,
+          -6
+        ],
+        "Elixir": [
+          -3,
+          -5
+        ]
+      }
+    },
+    "consumable_demand_up": {
+      "label": "More demand for consumables",
+      "why": "New raids, a new ruleset or tougher fights bring more players who flask up, so consumable and herb prices rise.",
+      "patterns": [
+        "new raids?",
+        "raids? (opens?|launch(es)?|releases?|unlocks?)",
+        "hardcore [\\w: ]*(goes live|launch(es)?|now live|available)",
+        "phase \\d",
+        "raids? (buffed|harder)",
+        "world buffs? (added|return|buffed)"
+      ],
+      "prior": {
+        "Herb": [
+          4,
+          6
+        ],
+        "Flask": [
+          6,
+          8
+        ],
+        "Elixir": [
+          5,
+          6
+        ]
+      }
+    },
+    "gold_inflow": {
+      "label": "More gold entering the economy",
+      "why": "Extra gold from quests or crates gives players more to spend, which lifts prices across the board over a few days.",
+      "patterns": [
+        "gold (quests?|rewards?|drops?)",
+        "(more )?valuable rewards",
+        "supply crates?",
+        "gold (income|payouts?) (increased|buffed)"
+      ],
+      "prior": {
+        "Herb": [
+          2,
+          4
+        ],
+        "Flask": [
+          2,
+          4
+        ],
+        "Elixir": [
+          2,
+          4
+        ]
+      }
+    },
+    "potion_change": {
+      "label": "Potion changes",
+      "why": "Potions are made from the same herbs, so more potion use lifts herb demand a little.",
+      "patterns": [
+        "(mana|healing|rejuvenation) potions?",
+        "potions? (changes?|buffs?|nerfs?|cooldowns?)"
+      ],
+      "prior": {
+        "Herb": [
+          2,
+          3
+        ],
+        "Flask": [
+          0,
+          0
+        ],
+        "Elixir": [
+          0,
+          0
+        ]
+      }
+    },
+    "gear_buff": {
+      "label": "Gear buffed (faster progression)",
+      "why": "No clear direction from game logic. Measured from our own price history only.",
+      "patterns": [
+        "items? buffed",
+        "item levels?",
+        "(tier|pvp) gear (buffed|buffs?)"
+      ],
+      "prior": {
+        "Herb": [
+          0,
+          0
+        ],
+        "Flask": [
+          0,
+          0
+        ],
+        "Elixir": [
+          0,
+          0
+        ]
+      }
+    }
+  }
+}

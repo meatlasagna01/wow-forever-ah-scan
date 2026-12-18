@@ -73,3 +73,15 @@ table.book { max-width: 640px; margin-top: 6px; }
 .newspop { position: absolute; z-index: 5; width: min(460px, 100%); max-height: 300px; overflow: auto; background: var(--panel, #14171d);
   border: 1px solid var(--line); border-radius: 10px; padding: 26px 8px 8px; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
 .newspop .close { position: absolute; top: 2px; right: 4px; }
+
+/* news price forecasts */
+.tablewrap { overflow-x: auto; }
+table.impact { border-collapse: collapse; width: 100%; font-size: 12px; margin-top: 4px; }
+table.impact th, table.impact td { padding: 3px 6px; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
+table.impact td.up, table.impact .up { color: var(--up); }
+table.impact td.down, table.impact .down { color: var(--down); }
+#impact .posts { max-height: 640px; }
+#i-track { margin-bottom: 6px; }
+table.impact td, table.impact th { white-space: normal; }
+table.impact td:last-child { min-width: 320px; }
+table.impact td:not(:last-child), table.impact th:not(:last-child) { white-space: nowrap; }

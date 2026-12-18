@@ -39,6 +39,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
 sys.path.insert(0, HERE)
 from social import load_matchers, tag, words_re  # noqa: E402  (same item/tone tagging as chatter)
+import impact  # noqa: E402  (price forecasts from how similar news moved prices before)
 
 UA = "wow-forever-ah-scan/1.0 (personal RSS reader, non-commercial)"
 DASH = "https://wow-ah-dashboard.pages.dev"
@@ -144,26 +145,49 @@ def classify(a: dict, cfg: dict, m: dict, rx: dict) -> dict:
     }
 
 
-def discord(webhook: str, rows: list[tuple], names: dict) -> None:
-    embeds = []
-    for (pid, src, created, title, link, summary, blue, econ, words, items) in rows:
-        items = json.loads(items)
-        lines = [summary[:300]]
-        if items:
-            lines.append("Watchlist: " + ", ".join(f"[{names.get(i, i)}]({DASH}/#item={i})" for i in items))
-        lines.append("Why flagged: " + ", ".join(json.loads(words)[:8]))
-        embeds.append({
-            "title": (("🔵 Blue post: " if blue else "📰 ") + title)[:250], "url": link,
-            "description": "\n".join(lines)[:1500], "color": 0x00AEFF if blue else 0xE0A526,
-            "timestamp": datetime.fromtimestamp(created, timezone.utc).isoformat(),
-            "footer": {"text": f"{src} · economy score {econ}"},
-        })
+def news_embed(row: tuple, names: dict, fc: dict | None, track: dict) -> dict:
+    (pid, src, created, title, link, summary, blue, econ, words, items) = row
+    items = json.loads(items)
+    lines = [summary[:300]]
+    if items:
+        lines.append("Watchlist: " + ", ".join(f"[{names.get(i, i)}]({DASH}/#item={i})" for i in items[:8])
+                     + (f" +{len(items) - 8} more" if len(items) > 8 else ""))
+    lines.append("Why flagged: " + ", ".join(json.loads(words)[:8]))
+    desc = "\n".join(lines)[:900]
+    if fc:
+        fl = impact.discord_lines(fc, DASH, track)
+        desc += "\n\n" + "\n".join(fl)
+        if len(desc) > 3900:
+            desc = desc[:3900].rsplit("\n", 1)[0] + "\n…"
+    return {
+        "title": (("🔵 Blue post: " if blue else "📰 ") + title)[:250], "url": link,
+        "description": desc, "color": 0x00AEFF if blue else 0xE0A526,
+        "timestamp": datetime.fromtimestamp(created, timezone.utc).isoformat(),
+        "footer": {"text": f"{src} · economy score {econ}" + (" · forecast: not financial advice, game gold only"
+                                                               if fc else "")},
+    }
+
+
+def discord(webhook: str, embeds: list[dict]) -> None:
     payload = {"username": "AH News Watch", "allowed_mentions": {"parse": []},
-               "content": "Economy news for WoW Forever that may move prices:", "embeds": embeds[:10]}
+               "content": "Economy news for WoW Forever that may move prices:", "embeds": embeds}
     req = urllib.request.Request(webhook, data=json.dumps(payload).encode(), method="POST",
                                  headers={"Content-Type": "application/json",
                                           "User-Agent": "DiscordBot (personal-ah-scanner, 1.0)"})
     urllib.request.urlopen(req, timeout=30).read()
+
+
+def batches(embeds: list[dict], limit: int = 5500) -> list[list[dict]]:
+    """Discord allows 10 embeds and 6,000 characters per message."""
+    out, cur, size = [], [], 0
+    for e in embeds:
+        n = len(e["title"]) + len(e["description"]) + len(e["footer"]["text"])
+        if cur and (size + n > limit or len(cur) == 10):
+            out.append(cur)
+            cur, size = [], 0
+        cur.append(e)
+        size += n
+    return out + ([cur] if cur else [])
 
 
 def main() -> int:
@@ -180,6 +204,7 @@ def main() -> int:
     db.executescript(SCHEMA)
     now = time.time()
     new, failed = 0, False
+    new_ids: set[str] = set()
     for feed in cfg["feeds"]:
         try:
             xml = fetch(feed["url"], db)
@@ -206,23 +231,51 @@ def main() -> int:
                 a["category"], c["blue"], c["econ"], json.dumps(c["words"]), json.dumps(c["items"]),
                 json.dumps(c["tags"]), json.dumps(c["tones"]), c["dir"], int(now)))
             added += is_new
+            if is_new:
+                new_ids.add(a["id"])
         new += added
         db.commit()
         print(f"{feed['name']}: {len(arts)} articles in feed, {added} new")
 
-    # Discord: new economy articles only. Articles older than alert_max_age_hours are stored but
-    # not sent, so the first run (40 back-catalogue articles) doesn't flood the channel.
+    # Price forecasts: how similar news moved herbs, flasks and elixirs before (collector/impact.py).
+    ctx, track = None, {}
+    try:
+        ctx = impact.Ctx(db, now)
+        made = ctx.run(new_ids)
+        track = ctx.track()
+        print(f"Impact: {len(made)} new forecasts ({len(made.keys() & new_ids)} live), track record {track}")
+    except Exception as e:  # forecasting must never stop news from being saved or sent
+        failed = True
+        print(f"WARNING impact forecast failed: {type(e).__name__}: {e}", file=sys.stderr)
+
+    def forecast_for(pid: str) -> dict | None:
+        if not ctx or pid not in ctx.by_id:
+            return None
+        try:
+            return ctx.forecast(ctx.by_id[pid])
+        except Exception as e:
+            print(f"WARNING forecast for {pid} failed: {e}", file=sys.stderr)
+            return None
+
+    # Discord: new economy articles, plus any article whose forecast has Medium or High confidence.
+    # Articles older than alert_max_age_hours are stored but not sent, so the first run doesn't flood.
     webhook = os.environ.get("DISCORD_WEBHOOK_URL")
-    pending = db.execute(
+    rows = db.execute(
         "SELECT id, src, created, title, link, summary, blue, econ, words, items FROM news_posts "
-        "WHERE alerted = 0 AND econ >= ? AND created >= ? ORDER BY created",
-        (cfg["alert_min"], int(now - cfg["alert_max_age_hours"] * 3600))).fetchall()
+        "WHERE alerted = 0 AND created >= ? ORDER BY created",
+        (int(now - cfg["alert_max_age_hours"] * 3600),)).fetchall()
+    pending, fcs = [], {}
+    for r in rows:
+        fcs[r[0]] = fc = forecast_for(r[0])
+        strong = fc and any(g["level"] in ("Medium", "High") for g in fc["groups"])
+        if r[7] >= cfg["alert_min"] or strong:
+            pending.append(r)
     if webhook and pending:
         wl = json.load(open(os.path.join(ROOT, "watchlist.json"), encoding="utf-8"))["items"]
         names = {x["id"]: x["name"] for x in wl}
         try:
-            for i in range(0, len(pending), 10):
-                discord(webhook, pending[i:i + 10], names)
+            for batch in batches([news_embed(r, names, fcs.get(r[0]), track) for r in pending]):
+                discord(webhook, batch)
             db.executemany("UPDATE news_posts SET alerted = 1 WHERE id = ?", [(r[0],) for r in pending])
             print(f"Discord: sent {len(pending)} news alerts")
         except Exception as e:
