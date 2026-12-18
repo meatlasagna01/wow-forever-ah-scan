@@ -235,6 +235,35 @@ def summary(db: sqlite3.Connection, index: dict, preview: bool = False) -> None:
             ) or "No big moves.",
             "color": GOLD,
         })
+    under = sorted([r for r in index["items"] if r.get("mat") and r.get("price") and r["mat"].get("dump")],
+                   key=lambda r: r["mat"]["r"])
+    if under:
+        embeds.append({
+            "title": "🧪 Listed below material cost (likely dumped: cheap buys)",
+            "description": "\n".join(
+                f"{link(r)} {gold(r['price'])} vs materials {gold(r['mat']['cost'])} ({(1 - r['mat']['r']) * 100:.0f}% under; "
+                f"usually {abs(1 - r['mat']['r7']) * 100:.0f}% {'under' if r['mat']['r7'] < 1 else 'over'})"
+                for r in under[:10]),
+            "color": GREEN,
+        })
+    lead = sorted([r for r in index["items"] if r.get("xah") and r["xah"].get("lead")],
+                  key=lambda r: -abs(r["xah"]["lead"]))
+    if lead:
+        embeds.append({
+            "title": "🌐 Other auction houses moved first (last 6h)",
+            "description": "\n".join(
+                f"{link(r)} others {r['xah']['o6']:+.0f}%, ours {r['xah']['m6']:+.0f}% · ours is "
+                f"{(r['xah']['vs'] - 1) * 100:+.0f}% vs their median" for r in lead[:10]),
+            "color": GOLD,
+        })
+    try:
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "collector"))
+        import impact  # noqa: E402
+        cal = impact.upcoming_lines(impact.Ctx(db), days=7)
+        if cal:
+            embeds.append({"title": "📅 Coming up this week", "description": "\n".join(cal), "color": GOLD})
+    except Exception as e:  # the calendar must never block the summary
+        print(f"WARNING calendar lines failed: {type(e).__name__}: {e}", file=sys.stderr)
     local = datetime.now(TZ).strftime("%A %b %-d")
     header = (f"**{'[Preview] ' if preview else ''}Daily AH summary, {local}** · {scope} · "
               f"[open dashboard]({DASH})")

@@ -295,6 +295,13 @@ def main() -> int:
             "d": daily.get(item, []),
         }
 
+    # Material cost, other auction houses and your Auctionator uploads (dashboard/extras.py).
+    sys.path.insert(0, HERE)
+    import extras  # noqa: E402
+    extra = extras.enrich(db, rows, buckets, BUCKETS)
+    with open(os.path.join(out, "data", "extras.json"), "w", encoding="utf-8") as f:
+        json.dump(extra, f, separators=(",", ":"), ensure_ascii=False)
+
     index = {
         "label": REGION_LABEL,
         "latest": latest,
