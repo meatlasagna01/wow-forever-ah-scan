@@ -12,7 +12,9 @@ What Auctionator saves (WTF/Account/<account>/SavedVariables/Auctionator.lua):
       l = {[day] = lowest price seen that day},
       a = {[day] = most units seen listed that day} }
       day = days since 2020-01-01 (your PC's local date); itemKey "12345" for normal items
-      ("g:id:ilvl" gear and "p:" pets are skipped).
+      ("g:id:ilvl" / "gr:id:ilvl" gear and "p:" pets are skipped).
+      Newer Auctionator versions (database version 8) store each realm as
+      {"<CBOR bytes>", ..., serialized = true}: the item table is CBOR-encoded in one or more strings.
   AUCTIONATOR_POSTING_HISTORY[itemKey] = { {price=, quantity=, time=unix}, ... }  -- your own posts
 It does not record sales (TradeSkillMaster's accounting does).
 
@@ -41,6 +43,8 @@ DB_PATH = os.environ.get("AH_DB", "data/ah.sqlite")
 WATCHLIST = os.environ.get("WATCHLIST", "watchlist.json")
 KEEP_DAYS = int(os.environ.get("ADDON_KEEP_DAYS", "60"))  # watchlist items are kept forever
 DAY0 = date(2020, 1, 1)
+# Bump when the importer learns to read more of the file: the same upload is then imported again.
+IMPORT_VERSION = "2"
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS addon_daily (
@@ -169,9 +173,71 @@ def parse_saved_variables(text: str) -> dict:
     return result
 
 
+# ---------- CBOR (what newer Auctionator versions serialize the price database with) ----------
+def cbor_decode(buf: bytes):
+    pos = 0
+
+    def length(info: int) -> int:
+        nonlocal pos
+        if info < 24:
+            return info
+        n = {24: 1, 25: 2, 26: 4, 27: 8}[info]
+        v = int.from_bytes(buf[pos:pos + n], "big")
+        pos += n
+        return v
+
+    def item():
+        nonlocal pos
+        b = buf[pos]
+        pos += 1
+        major, info = b >> 5, b & 31
+        if major == 0:
+            return length(info)
+        if major == 1:
+            return -1 - length(info)
+        if major in (2, 3):
+            n = length(info)
+            v = buf[pos:pos + n]
+            pos += n
+            return v.decode("latin-1") if major == 2 else v.decode("utf-8", "replace")
+        if major == 4:
+            return [item() for _ in range(length(info))]
+        if major == 5:
+            out = {}
+            for _ in range(length(info)):
+                k = item()
+                out[k] = item()
+            return out
+        if major == 6:
+            length(info)
+            return item()
+        if info == 20:
+            return False
+        if info == 21:
+            return True
+        if info in (22, 23):
+            return None
+        if info in (25, 26, 27):
+            import struct
+            n = {25: 2, 26: 4, 27: 8}[info]
+            v = struct.unpack({2: ">e", 4: ">f", 8: ">d"}[n], buf[pos:pos + n])[0]
+            pos += n
+            return v
+        raise ValueError(f"unsupported CBOR byte {b:#x} at {pos - 1}")
+
+    return item()
+
+
 # ---------- import ----------
 def day_iso(d) -> str:
     return (DAY0 + timedelta(days=int(d))).isoformat()
+
+
+def _days(t) -> dict:
+    """Day tables come keyed by number (plain Lua) or by digit strings (CBOR)."""
+    if not isinstance(t, dict):
+        return {}
+    return {int(k): v for k, v in t.items() if str(k).lstrip("-").isdigit()}
 
 
 def item_id(key) -> int | None:
@@ -183,7 +249,8 @@ def import_file(db: sqlite3.Connection, path: str, commit: str = "") -> dict:
     raw = open(path, "rb").read()
     if raw[:2] == b"\x1f\x8b":
         raw = gzip.decompress(raw)
-    text = raw.decode("utf-8", errors="replace")
+    # latin-1 keeps every byte as one character, so CBOR strings inside survive the Lua parse.
+    text = raw.decode("latin-1")
     sv = parse_saved_variables(text)
     db.executescript(SCHEMA)
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -193,12 +260,19 @@ def import_file(db: sqlite3.Connection, path: str, commit: str = "") -> dict:
     for realm, items in prices.items():
         if not isinstance(items, dict) or realm == "__dbversion":
             continue
+        if items.get("serialized"):
+            merged: dict = {}
+            for k in sorted(x for x in items if isinstance(x, int)):
+                part = cbor_decode(items[k].encode("latin-1"))
+                if isinstance(part, dict):
+                    merged.update(part)
+            items = merged
         n = 0
         for key, d in items.items():
             item = item_id(key)
             if item is None or not isinstance(d, dict):
                 continue
-            hi, lo, av = d.get("h") or {}, d.get("l") or {}, d.get("a") or {}
+            hi, lo, av = (_days(d.get("h")), _days(d.get("l")), _days(d.get("a")))
             days = set(hi) | set(lo)
             for day in days:
                 daily.append((realm, item, day_iso(day), lo.get(day) or hi.get(day), hi.get(day), av.get(day)))
@@ -220,7 +294,7 @@ def import_file(db: sqlite3.Connection, path: str, commit: str = "") -> dict:
         db.executemany("INSERT OR REPLACE INTO addon_latest VALUES (?,?,?,?,?)", latest)
         db.executemany("INSERT OR REPLACE INTO addon_posts VALUES (?,?,?,?)", posts)
         if commit:
-            db.execute("INSERT OR REPLACE INTO meta VALUES ('addon_import', ?)", (commit,))
+            db.execute("INSERT OR REPLACE INTO meta VALUES ('addon_import', ?)", (f"{commit}:{IMPORT_VERSION}",))
         db.execute("INSERT OR REPLACE INTO meta VALUES ('addon_import_at', ?)", (now,))
         try:
             watch = [int(x["id"]) for x in json.load(open(WATCHLIST, encoding="utf-8"))["items"]]
@@ -241,7 +315,7 @@ def main() -> int:
     db = sqlite3.connect(DB_PATH)
     db.executescript(SCHEMA)
     done = db.execute("SELECT v FROM meta WHERE k = 'addon_import'").fetchone()
-    if commit and done and done[0] == commit:
+    if commit and done and done[0] == f"{commit}:{IMPORT_VERSION}":
         print(f"Auctionator upload {commit[:8]} already imported.")
         return 0
     stats = import_file(db, path, commit)
