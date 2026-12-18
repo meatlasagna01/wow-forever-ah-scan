@@ -85,3 +85,4 @@ table.impact td.down, table.impact .down { color: var(--down); }
 table.impact td, table.impact th { white-space: normal; }
 table.impact td:last-child { min-width: 320px; }
 table.impact td:not(:last-child), table.impact th:not(:last-child) { white-space: nowrap; }
+.posttip { position: absolute; z-index: 6; pointer-events: none; white-space: nowrap; font-size: 12px; padding: 3px 8px; border-radius: 6px; background: var(--panel); border: 1px solid #b07cff; color: #d8c4ff; }
