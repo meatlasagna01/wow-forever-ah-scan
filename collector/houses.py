@@ -173,6 +173,10 @@ def main() -> int:
             continue
         auctions = data.get("auctions") or []
         rows = aggregate(auctions, watch)
+        if auctions and not rows:
+            ids = {str((x.get("item") or {}).get("id")) for x in auctions[:5000]}
+            print(f"house {h}: no watchlist items matched; sample listing {json.dumps(auctions[0])[:300]}; "
+                  f"{len(ids)} distinct item ids in the first 5000, e.g. {sorted(ids)[:5]}", file=sys.stderr)
         with db:
             db.executemany("INSERT OR REPLACE INTO bz_xah VALUES (?,?,?,?,?,?,?)",
                            [(snap, h, i, *v) for i, v in rows.items()])
