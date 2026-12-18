@@ -36,7 +36,7 @@
       <div id="intervals" class="seg"></div>
     </div>
     <div id="chart" class="chart"></div>
-    <div class="chart-caption muted">Bars under the candles: estimated units sold per candle (drops in listed quantity).</div>
+    <div class="chart-caption muted">Bars under the candles: estimated units sold per candle (drops in listed quantity). Flags above the candles: economy news (blue = Blizzard post, gold = this item is named).</div>
     <div id="qchart" class="chart small"></div>
     <div class="chart-caption muted">Units listed.</div>
     <div id="rwrap" hidden>
@@ -44,8 +44,30 @@
       <div class="chart-caption muted">Social mentions per candle (YouTube). Green: posts hint at higher prices (shortage, demand, supply cut). Red: lower (flood, more supply). Grey: neutral.</div>
       <div id="d-social"></div>
     </div>
+    <div id="d-news"></div>
     <div id="d-times" class="times"></div>
     <div id="d-book"></div>
+  </section>
+
+  <section id="news" hidden>
+    <div class="detail-head">
+      <div>
+        <h2>News and blue posts</h2>
+        <div id="n-sub" class="muted small-text"></div>
+      </div>
+      <button id="n-toggle" class="ghost">Hide</button>
+    </div>
+    <div id="n-body">
+      <div class="toolbar">
+        <span class="muted">Show:</span>
+        <select id="n-filter">
+          <option value="econ">Economy news</option>
+          <option value="blue">Blue posts</option>
+          <option value="all">All WoW Forever news</option>
+        </select>
+      </div>
+      <div id="n-posts" class="posts"></div>
+    </div>
   </section>
 
   <section id="reddit" hidden>
@@ -100,7 +122,7 @@
 </main>
 
 <footer class="muted small-text">
-  Data: Undermine Exchange API (personal use), YouTube Data API. Item names: wow-classic-items (MIT) and Wowhead tooltips.
+  Data: Undermine Exchange API (personal use), YouTube Data API, Wowhead news RSS. Item names: wow-classic-items (MIT) and Wowhead tooltips.
   Prices shown in gold. Discount compares the current lowest price to its 7-day median.
 </footer>
 <script src="app.js"></script>
