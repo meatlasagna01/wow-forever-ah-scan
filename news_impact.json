@@ -1,12 +1,13 @@
 {
-  "_comment": "News impact forecasts for collector/impact.py. Each event type is a kind of news that moves consumable prices. 'patterns' are matched case-insensitively on whole words in the article title (or twice in the summary). 'prior' is the starting guess, in % price change for each watchlist group at 24h and 72h after the news, from how WoW economies usually react. Once a kind of news has happened before, the measured moves from our own price history take over from the guess (prior_weight = how many past examples the guess counts as). A title ending in a question mark also counts as speculative.",
+  "_comment": "News impact forecasts for collector/impact.py. Each event type is a kind of news that moves consumable prices. 'patterns' are matched case-insensitively on whole words in the article title (half weight when only the summary matches). 'effect' says which way each watchlist group moves and how hard: weak, medium or strong. The size is not a fixed guess: it is anchored to this game's own price history, as a small (weak, 25th percentile), typical (medium, median) or very large (strong, 90th percentile) 24h move for that group, beyond the normal weekly pattern. As soon as a kind of news has happened before, the measured moves after it take over (prior_weight = how many past examples the anchor counts as). A title ending in a question mark also counts as speculative.",
   "horizons": [
     6,
     24,
     72
   ],
   "cluster_hours": 6,
-  "prior_weight": 2,
+  "prior_weight": 1,
+  "provisional_share": 0.5,
   "min_move_pct": 3,
   "speculative": [
     "should",
@@ -47,19 +48,10 @@
         "(spawn|respawn) rates? (increased|buffed)",
         "gathering (buffs?|increased)"
       ],
-      "prior": {
-        "Herb": [
-          -8,
-          -12
-        ],
-        "Flask": [
-          -3,
-          -6
-        ],
-        "Elixir": [
-          -3,
-          -6
-        ]
+      "effect": {
+        "Herb": "-strong",
+        "Flask": "-medium",
+        "Elixir": "-medium"
       }
     },
     "herb_supply_down": {
@@ -75,19 +67,10 @@
         "banned \\d[\\d,]* accounts",
         "mass bans?"
       ],
-      "prior": {
-        "Herb": [
-          8,
-          10
-        ],
-        "Flask": [
-          3,
-          5
-        ],
-        "Elixir": [
-          3,
-          5
-        ]
+      "effect": {
+        "Herb": "+strong",
+        "Flask": "+medium",
+        "Elixir": "+medium"
       }
     },
     "consumable_cost_down": {
@@ -100,19 +83,10 @@
         "fewer (herbs|reagents) (per|needed|required)",
         "recipes? (changes?|changed|updated) .*(flask|elixir|consumable)"
       ],
-      "prior": {
-        "Herb": [
-          -8,
-          -6
-        ],
-        "Flask": [
-          -10,
-          -8
-        ],
-        "Elixir": [
-          -10,
-          -8
-        ]
+      "effect": {
+        "Herb": "-medium",
+        "Flask": "-strong",
+        "Elixir": "-strong"
       }
     },
     "consumable_duration_up": {
@@ -124,19 +98,10 @@
         "persists? through death",
         "last (longer|twice as long)"
       ],
-      "prior": {
-        "Herb": [
-          -4,
-          -6
-        ],
-        "Flask": [
-          -6,
-          -8
-        ],
-        "Elixir": [
-          -6,
-          -8
-        ]
+      "effect": {
+        "Herb": "-weak",
+        "Flask": "-medium",
+        "Elixir": "-medium"
       }
     },
     "consumable_vendor": {
@@ -147,19 +112,10 @@
         "vendor (flasks?|elixirs?|consumables|potions?)",
         "(flasks?|elixirs?|consumables|potions?) (now )?sold by (a |an )?(npc|vendor)"
       ],
-      "prior": {
-        "Herb": [
-          -8,
-          -10
-        ],
-        "Flask": [
-          -12,
-          -15
-        ],
-        "Elixir": [
-          -10,
-          -12
-        ]
+      "effect": {
+        "Herb": "-medium",
+        "Flask": "-strong",
+        "Elixir": "-strong"
       }
     },
     "raid_nerf": {
@@ -173,19 +129,10 @@
         "consumable (issue|problem)",
         "nerfed by \\d+%"
       ],
-      "prior": {
-        "Herb": [
-          -2,
-          -3
-        ],
-        "Flask": [
-          -4,
-          -6
-        ],
-        "Elixir": [
-          -3,
-          -5
-        ]
+      "effect": {
+        "Herb": "-weak",
+        "Flask": "-weak",
+        "Elixir": "-weak"
       }
     },
     "consumable_demand_up": {
@@ -199,19 +146,10 @@
         "raids? (buffed|harder)",
         "world buffs? (added|return|buffed)"
       ],
-      "prior": {
-        "Herb": [
-          4,
-          6
-        ],
-        "Flask": [
-          6,
-          8
-        ],
-        "Elixir": [
-          5,
-          6
-        ]
+      "effect": {
+        "Herb": "+medium",
+        "Flask": "+medium",
+        "Elixir": "+medium"
       }
     },
     "gold_inflow": {
@@ -223,19 +161,10 @@
         "supply crates?",
         "gold (income|payouts?) (increased|buffed)"
       ],
-      "prior": {
-        "Herb": [
-          2,
-          4
-        ],
-        "Flask": [
-          2,
-          4
-        ],
-        "Elixir": [
-          2,
-          4
-        ]
+      "effect": {
+        "Herb": "+weak",
+        "Flask": "+weak",
+        "Elixir": "+weak"
       }
     },
     "potion_change": {
@@ -245,19 +174,10 @@
         "(mana|healing|rejuvenation) potions?",
         "potions? (changes?|buffs?|nerfs?|cooldowns?)"
       ],
-      "prior": {
-        "Herb": [
-          2,
-          3
-        ],
-        "Flask": [
-          0,
-          0
-        ],
-        "Elixir": [
-          0,
-          0
-        ]
+      "effect": {
+        "Herb": "+weak",
+        "Flask": "none",
+        "Elixir": "none"
       }
     },
     "gear_buff": {
@@ -268,19 +188,10 @@
         "item levels?",
         "(tier|pvp) gear (buffed|buffs?)"
       ],
-      "prior": {
-        "Herb": [
-          0,
-          0
-        ],
-        "Flask": [
-          0,
-          0
-        ],
-        "Elixir": [
-          0,
-          0
-        ]
+      "effect": {
+        "Herb": "none",
+        "Flask": "none",
+        "Elixir": "none"
       }
     }
   }
