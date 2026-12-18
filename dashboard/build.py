@@ -94,6 +94,25 @@ def build_social(db: sqlite3.Connection, out: str, watch_names: dict, watch: dic
     return len(rows)
 
 
+def build_news(db: sqlite3.Connection, out: str) -> int:
+    """Write data/news.json: Wowhead WoW Forever articles and blue posts from the last 60 days."""
+    if not db.execute("SELECT name FROM sqlite_master WHERE name = 'news_posts'").fetchone():
+        return 0
+    cfg = json.load(open(os.path.join(HERE, "..", "news.json"), encoding="utf-8"))
+    now = int(datetime.now(timezone.utc).timestamp())
+    rows = db.execute(
+        "SELECT src, created, title, link, summary, blue, econ, words, items, tones, dir FROM news_posts "
+        "WHERE created >= ? ORDER BY created DESC LIMIT 400", (now - 60 * 86400,)
+    ).fetchall()
+    posts = [{"s": src, "t": t, "ti": ti, "u": u, "b": b[:300], "bl": bl, "e": e, "w": json.loads(w),
+              "i": json.loads(i), "to": json.loads(to), "d": d}
+             for (src, t, ti, u, b, bl, e, w, i, to, d) in rows]
+    with open(os.path.join(out, "data", "news.json"), "w", encoding="utf-8") as f:
+        json.dump({"built": now, "econ_min": cfg["economy_min"], "alert_min": cfg["alert_min"], "posts": posts},
+                  f, separators=(",", ":"), ensure_ascii=False)
+    return len(posts)
+
+
 def main() -> int:
     db_path = sys.argv[1] if len(sys.argv) > 1 else "data/ah.sqlite"
     out = sys.argv[2] if len(sys.argv) > 2 else "site"
@@ -284,6 +303,9 @@ def main() -> int:
     n_social = build_social(db, out, watch_names, watch)
     if n_social:
         print(f"social: {n_social} tagged posts/comments in the last 30 days")
+    n_news = build_news(db, out)
+    if n_news:
+        print(f"news: {n_news} articles in the last 60 days")
     print(f"built {len(rows)} items from {len(snaps)} snapshots (latest {latest}) into {out}/")
     return 0
 

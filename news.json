@@ -1,0 +1,170 @@
+{
+  "_comment": "News and blue post tracking for collector/news.py. Words are matched case-insensitively on whole words; regex is allowed. Watchlist items, groups, topics and tones from social.json also add to the score (item +3 each).",
+  "feeds": [
+    {
+      "name": "Wowhead",
+      "url": "https://www.wowhead.com/news/rss/forever",
+      "require_forever": false
+    }
+  ],
+  "economy_min": 4,
+  "alert_min": 7,
+  "alert_max_age_hours": 12,
+  "blue_title": [
+    "blizzard (confirms?|acknowledges?|responds?|clarifies|explains|says|states|announces|addresses|comments|plans|is (aware|investigating|looking))",
+    "blue ?posts?",
+    "dev(eloper)? (notes|update|response|comments?)",
+    "development notes",
+    "hotfix(es)?",
+    "patch notes",
+    "community managers?",
+    "known issues",
+    "maintenance"
+  ],
+  "economy": {
+    "auction house": {
+      "weight": 3,
+      "words": [
+        "auction house",
+        "auctions?",
+        "auctioneer",
+        "ah",
+        "black market",
+        "deposits?",
+        "undercut(ting)?"
+      ]
+    },
+    "gold": {
+      "weight": 2,
+      "words": [
+        "gold",
+        "gold ?sinks?",
+        "gold cap",
+        "wow token",
+        "rmt",
+        "gold (buying|selling|farming)",
+        "economy",
+        "inflation"
+      ]
+    },
+    "consumables": {
+      "weight": 3,
+      "words": [
+        "consumables?",
+        "consumes",
+        "flasks?",
+        "elixirs?",
+        "potions?",
+        "world buffs?",
+        "raid buffs?"
+      ]
+    },
+    "herbs and gathering": {
+      "weight": 3,
+      "words": [
+        "herbs?",
+        "herbalism",
+        "mining",
+        "ores?",
+        "skinning",
+        "leather",
+        "nodes?",
+        "respawn( rates?)?",
+        "gathering",
+        "spawn rates?"
+      ]
+    },
+    "professions": {
+      "weight": 2,
+      "words": [
+        "professions?",
+        "crafting",
+        "crafted",
+        "crafters?",
+        "recipes?",
+        "patterns?",
+        "alchemy",
+        "alchemists?",
+        "transmutes?",
+        "cooldowns?",
+        "reagents?",
+        "mats",
+        "materials?",
+        "enchant(ing|s)?",
+        "blacksmithing",
+        "tailoring",
+        "engineering",
+        "jewelcrafting",
+        "inscription",
+        "cooking",
+        "fishing",
+        "campfires?"
+      ]
+    },
+    "loot and drops": {
+      "weight": 2,
+      "words": [
+        "drop rates?",
+        "drop chance",
+        "loot tables?",
+        "bind on equip",
+        "boe",
+        "tradeable",
+        "trading",
+        "vendors?",
+        "sold by",
+        "prices?",
+        "costs?"
+      ]
+    },
+    "bots and bans": {
+      "weight": 3,
+      "words": [
+        "bots?",
+        "botting",
+        "botters?",
+        "ban ?waves?",
+        "banned",
+        "suspensions?",
+        "gold sellers?",
+        "exploits?",
+        "duping",
+        "dupe"
+      ]
+    },
+    "new content": {
+      "weight": 1,
+      "words": [
+        "raids?",
+        "phase",
+        "new zone",
+        "patch",
+        "season",
+        "release date",
+        "goes live",
+        "now live",
+        "launch(es)?",
+        "ruleset",
+        "hardcore"
+      ]
+    },
+    "nerfs and buffs": {
+      "weight": 1,
+      "words": [
+        "nerf(ed|s)?",
+        "buff(ed|s)?",
+        "reduced",
+        "increased",
+        "removed",
+        "added"
+      ]
+    },
+    "bags": {
+      "weight": 2,
+      "words": [
+        "bags?",
+        "\\d+[- ]slot"
+      ]
+    }
+  }
+}

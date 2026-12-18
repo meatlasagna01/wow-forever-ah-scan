@@ -66,3 +66,6 @@ table.book { max-width: 640px; margin-top: 6px; }
 .chip { display: inline-block; font-size: 11px; padding: 0 6px; border-radius: 999px; border: 1px solid var(--line); margin-right: 4px; color: var(--muted); }
 .chip.up { border-color: var(--up); color: var(--up); }
 .chip.down { border-color: var(--down); color: var(--down); }
+.post.blue { border-left: 3px solid #3fa7ff; }
+.chip.blue { border-color: #3fa7ff; color: #3fa7ff; }
+.chip.econ { border-color: var(--accent); color: var(--accent); }

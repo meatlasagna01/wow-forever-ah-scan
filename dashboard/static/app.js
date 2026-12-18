@@ -16,6 +16,7 @@ const UNKNOWN = "__unknown";
 const WATCH = "__watch";
 let chart = null, qchart = null, rchart = null;
 let REDDIT = null;
+let NEWS = null;
 const TONE_DIR = { shortage: 1, demand: 1, supply_cut: 1, flood: -1, supply_up: -1 };
 const TONE_LABEL = { shortage: "shortage", demand: "demand", supply_cut: "supply cut", flood: "flood", supply_up: "more supply" };
 const bucketCache = new Map();
@@ -203,6 +204,7 @@ function drawChart() {
       return { time: c.time, value: n, color };
     }));
   }
+  chart.candle.setMarkers(newsMarkers(out));
   chart.timeScale().fitContent();
   qchart.timeScale().fitContent();
   // The mentions chart may have been hidden (zero width) on first draw; copy the candle range explicitly.
@@ -211,6 +213,27 @@ function drawChart() {
     if (r) rchart.timeScale().setVisibleLogicalRange(r);
   });
   document.querySelectorAll("#intervals button").forEach((b) => b.classList.toggle("on", +b.dataset.s === interval));
+}
+
+function newsMarkers(out) {
+  // One flag per candle that had economy news; markers must sit on a candle time, in order.
+  if (!NEWS || !out.length) return [];
+  const id = current.row.id, first = out[0].time, last = out[out.length - 1].time;
+  const byTime = new Map();
+  for (const p of NEWS.posts) {
+    if (p.e < NEWS.econ_min && !p.i.includes(id)) continue;
+    const t = Math.floor(p.t / interval) * interval;
+    if (t < first || t > last + interval) continue;
+    const ct = out.reduce((best, c) => (c.time <= t ? c.time : best), first);
+    const m = byTime.get(ct) || { n: 0, blue: false, item: false, title: p.ti };
+    m.n += 1; m.blue ||= !!p.bl; m.item ||= p.i.includes(id);
+    byTime.set(ct, m);
+  }
+  return [...byTime.entries()].sort((a, b) => a[0] - b[0]).map(([time, m]) => ({
+    time, position: "aboveBar", shape: "arrowDown",
+    color: m.item ? "#e0a526" : m.blue ? "#3fa7ff" : "#8a92a3",
+    text: m.n > 1 ? `${m.n} news` : (m.blue ? "Blue" : "News"),
+  }));
 }
 
 function bestTimes(hist) {
@@ -282,6 +305,11 @@ async function openItem(id) {
     document.getElementById("d-social").innerHTML = posts.length
       ? `<h3>Recent social mentions (72h)</h3><div class="posts">${posts.map(postHtml).join("")}</div>`
       : `<div class="muted small-text">No social mentions of this item in the last 72 hours.</div>`;
+  }
+  if (NEWS) {
+    const posts = NEWS.posts.filter((p) => p.i.includes(row.id)).slice(0, 6);
+    document.getElementById("d-news").innerHTML = posts.length
+      ? `<h3>News naming this item (60 days)</h3><div class="posts">${posts.map(newsHtml).join("")}</div>` : "";
   }
   drawChart();
   document.getElementById("detail").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -401,6 +429,48 @@ async function bootReddit() {
   if (current) drawChart();
 }
 
+// ---------- news and blue posts ----------
+function newsHtml(p) {
+  const chips = [
+    ...(p.bl ? [`<span class="chip blue">Blue post</span>`] : []),
+    ...(p.e >= NEWS.econ_min ? [`<span class="chip econ">Economy · ${p.e}</span>`] : []),
+    ...p.i.map((i) => `<span class="chip">${escapeHtml((REDDIT && REDDIT.labels[i]) || (INDEX.items.find((r) => r.id === i) || {}).n || i)}</span>`),
+    ...p.w.slice(0, 6).map((w) => `<span class="chip">${escapeHtml(w)}</span>`),
+    ...p.to.map((t) => `<span class="chip ${TONE_DIR[t] > 0 ? "up" : "down"}">${TONE_LABEL[t] || t}</span>`),
+  ].join("");
+  return `<div class="post ${p.bl ? "blue" : ""}"><a href="${escapeHtml(p.u)}" target="_blank" rel="noopener"><b>${escapeHtml(p.ti)}</b></a>
+    <div class="meta">${escapeHtml(p.s)} · ${ago(new Date(p.t * 1000).toISOString())} · ${new Date(p.t * 1000).toLocaleString()}</div>
+    <div class="small-text">${escapeHtml(p.b.slice(0, 260))}</div><div>${chips}</div></div>`;
+}
+
+function renderNews() {
+  const f = document.getElementById("n-filter").value;
+  const list = NEWS.posts.filter((p) => f === "all" || (f === "blue" ? p.bl : p.e >= NEWS.econ_min)).slice(0, 60);
+  document.getElementById("n-posts").innerHTML = list.length
+    ? list.map(newsHtml).join("") : `<div class="muted">Nothing here in the last 60 days.</div>`;
+}
+
+async function bootNews() {
+  try {
+    const r = await fetch("data/news.json", { cache: "no-cache" });
+    if (!r.ok) return;
+    NEWS = await r.json();
+  } catch { return; }
+  document.getElementById("news").hidden = false;
+  const week = NEWS.posts.filter((p) => p.t >= NEWS.built - 7 * 86400);
+  document.getElementById("n-sub").textContent =
+    `Wowhead WoW Forever news, last 7 days: ${week.length} articles, ${week.filter((p) => p.bl).length} blue posts or hotfixes, ` +
+    `${week.filter((p) => p.e >= NEWS.econ_min).length} about the economy. Economy score ${NEWS.alert_min}+ is sent to Discord.`;
+  document.getElementById("n-filter").addEventListener("input", renderNews);
+  document.getElementById("n-toggle").addEventListener("click", (e) => {
+    const body = document.getElementById("n-body");
+    body.hidden = !body.hidden;
+    e.target.textContent = body.hidden ? "Show" : "Hide";
+  });
+  renderNews();
+  if (current) drawChart();
+}
+
 // ---------- boot ----------
 async function boot() {
   INDEX = await fetch("data/index.json", { cache: "no-cache" }).then((r) => r.json());
@@ -446,7 +516,7 @@ async function boot() {
     history.replaceState(null, "", location.pathname);
   });
   renderTable();
-  await bootReddit();
+  await Promise.all([bootReddit(), bootNews()]);
   const m = location.hash.match(/item=(\d+)/);
   if (m) openItem(+m[1]);
 }
