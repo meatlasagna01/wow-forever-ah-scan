@@ -94,6 +94,59 @@ def build_social(db: sqlite3.Connection, out: str, watch_names: dict, watch: dic
     return len(rows)
 
 
+def build_twitch(db: sqlite3.Connection, out: str, watch_names: dict) -> int:
+    """Write data/twitch.json: Forever stream viewers per signal over time, live and recent signal streams,
+    and what watchlist prices did in the 24h after a big stream started farming or naming an item."""
+    if not db.execute("SELECT name FROM sqlite_master WHERE name = 'twitch_polls'").fetchone():
+        return 0
+    now = int(datetime.now(timezone.utc).timestamp())
+    polls = db.execute("SELECT t, streams, viewers, keys FROM twitch_polls WHERE t >= ? ORDER BY t",
+                       (now - 14 * 86400,)).fetchall()
+    if not polls:
+        return 0
+    sig = ("farming", "gold", "crafting", "raid")
+    series = [[t, n, v] + [json.loads(k).get(x, [0, 0])[0] for x in sig] for t, n, v, k in polls]
+    last_t, last_keys = polls[-1][0], json.loads(polls[-1][3])
+    items_now = sorted(([k, *v] for k, v in last_keys.items() if k.isdigit()), key=lambda r: -r[1])
+    # Usual farming viewers for this time of day (median of polls within 1.5 h of the clock time, last 7 days).
+    same = [r[3] for r in series[:-1] if r[0] >= now - 7 * 86400
+            and abs(((r[0] - last_t) / 3600 + 12) % 24 - 12) <= 1.5]
+    usual = statistics.median(same) if len(same) >= 6 else None
+
+    def price_at(item: int, t: int, after: bool) -> int | None:
+        iso = datetime.fromtimestamp(t, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        q = ("SELECT price FROM watch_hourly WHERE item = ? AND snapshot >= ? ORDER BY snapshot LIMIT 1" if after
+             else "SELECT price FROM watch_hourly WHERE item = ? AND snapshot <= ? ORDER BY snapshot DESC LIMIT 1")
+        row = db.execute(q, (item, iso)).fetchone()
+        return row[0] if row else None
+
+    has_watch = bool(db.execute("SELECT name FROM sqlite_master WHERE name = 'watch_hourly'").fetchone())
+    sessions = []
+    for (sid, login, name, lang, started, first_seen, last_seen, viewers, peak, title, sigs, items, first_sig,
+         alerted) in db.execute(
+            "SELECT id, login, name, lang, started, first_seen, last_seen, viewers, peak, title, signals, items, "
+            "first_signal, alerted FROM twitch_sessions WHERE last_seen >= ? ORDER BY peak DESC LIMIT 300",
+            (now - 14 * 86400,)):
+        items = json.loads(items)
+        moves = []
+        if has_watch:
+            for i in items[:6]:
+                p0 = price_at(i, first_sig, False)
+                p1 = price_at(i, first_sig + 24 * 3600, True) if first_sig + 24 * 3600 <= now else None
+                pn = price_at(i, now, False)
+                moves.append([i, p0, p1, pn])
+        sessions.append({"id": sid, "l": login, "n": name, "lang": lang, "st": started, "f": first_sig,
+                         "ls": last_seen, "live": last_seen == last_t, "v": viewers, "pk": peak, "ti": title,
+                         "s": json.loads(sigs), "i": items, "m": moves, "a": alerted})
+    sessions.sort(key=lambda x: (not x["live"], -x["ls"] // 3600, -x["pk"]))
+    with open(os.path.join(out, "data", "twitch.json"), "w", encoding="utf-8") as f:
+        json.dump({"built": now, "last": last_t, "first": polls[0][0], "signals": sig, "series": series,
+                   "usual_farm": usual, "items_now": items_now,
+                   "labels": {str(i): n for i, n in watch_names.items()}, "sessions": sessions},
+                  f, separators=(",", ":"), ensure_ascii=False)
+    return len(polls)
+
+
 def build_news(db: sqlite3.Connection, out: str) -> int:
     """Write data/news.json: Wowhead WoW Forever articles and blue posts from the last 60 days."""
     if not db.execute("SELECT name FROM sqlite_master WHERE name = 'news_posts'").fetchone():
@@ -334,6 +387,12 @@ def main() -> int:
     n_social = build_social(db, out, watch_names, watch)
     if n_social:
         print(f"social: {n_social} tagged posts/comments in the last 30 days")
+    try:
+        n_tw = build_twitch(db, out, watch_names)
+        if n_tw:
+            print(f"twitch: {n_tw} polls in the last 14 days")
+    except Exception as e:  # the Twitch panel must never block the rest of the dashboard
+        print(f"WARNING twitch panel failed: {type(e).__name__}: {e}", file=sys.stderr)
     n_news = build_news(db, out)
     if n_news:
         print(f"news: {n_news} articles in the last 60 days")

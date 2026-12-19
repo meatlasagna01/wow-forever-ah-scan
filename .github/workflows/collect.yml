@@ -107,6 +107,17 @@ jobs:
         timeout-minutes: 3
         run: python3 collector/social.py
 
+      - name: Watch WoW Forever Twitch streams (farming and gold signals)
+        env:
+          TWITCH_CLIENT_ID: ${{ secrets.TWITCH_CLIENT_ID }}
+          TWITCH_CLIENT_SECRET: ${{ secrets.TWITCH_CLIENT_SECRET }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          AH_DB: data/ah.sqlite
+        # Twitch must never block the price data from being saved.
+        continue-on-error: true
+        timeout-minutes: 2
+        run: python3 collector/twitch.py
+
       - name: Collect WoW Forever news and blue posts (Wowhead RSS)
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
@@ -130,8 +141,8 @@ jobs:
       - name: Build dashboard
         if: success()
         run: |
-          # Rebuild when there is a new AH snapshot, new social chatter, news, other-house data, raid logs or an Auctionator upload.
-          if [ ! -f data/changed ] && [ ! -f data/social_changed ] && [ ! -f data/news_changed ] && [ ! -f data/addon_changed ] && [ ! -f data/xah_changed ] && [ ! -f data/raids_changed ] && [ "${{ inputs.send_test }}" != "true" ]; then
+          # Rebuild when there is a new AH snapshot, new social chatter, a Twitch poll, news, other-house data, raid logs or an Auctionator upload.
+          if [ ! -f data/changed ] && [ ! -f data/social_changed ] && [ ! -f data/news_changed ] && [ ! -f data/addon_changed ] && [ ! -f data/xah_changed ] && [ ! -f data/twitch_changed ] && [ ! -f data/raids_changed ] && [ "${{ inputs.send_test }}" != "true" ]; then
             echo "skip=1" >> "$GITHUB_ENV"; exit 0
           fi
           python3 dashboard/build.py data/ah.sqlite site
