@@ -1,5 +1,5 @@
 {
-  "_comment": "Warcraft Logs raid activity for WoW Forever (collector/raids.py). Zones are Forever raid zone ids; zones the API lists under a Forever expansion are added automatically. endpoints are [API address, token address] pairs tried in order: the first whose zone list has a Forever expansion, or a zone below with the same id and name, is used (retail answers too, with other zones under the same ids).",
+  "_comment": "Warcraft Logs raid activity for WoW Forever (collector/raids.py). Zones are Forever raid zone ids; zones the API lists under a Forever expansion are added automatically. endpoints are [API address, token address] pairs tried in order: the first whose zone list has a Forever expansion, or a zone below with the same id and name, is used. Retail, classic, fresh, vanilla and sod were checked on 2026-12-19 and have no Forever zones. The Forever API needs the API client's owner to opt in to the new rate limits at https://forever.warcraftlogs.com/profile.",
   "endpoints": [
     [
       "https://forever.warcraftlogs.com/api/v2/client",
@@ -8,26 +8,6 @@
     [
       "https://forever.warcraftlogs.com/api/v2/client",
       "https://forever.warcraftlogs.com/oauth/token"
-    ],
-    [
-      "https://classic.warcraftlogs.com/api/v2/client",
-      "https://www.warcraftlogs.com/oauth/token"
-    ],
-    [
-      "https://fresh.warcraftlogs.com/api/v2/client",
-      "https://www.warcraftlogs.com/oauth/token"
-    ],
-    [
-      "https://vanilla.warcraftlogs.com/api/v2/client",
-      "https://www.warcraftlogs.com/oauth/token"
-    ],
-    [
-      "https://sod.warcraftlogs.com/api/v2/client",
-      "https://www.warcraftlogs.com/oauth/token"
-    ],
-    [
-      "https://www.warcraftlogs.com/api/v2/client",
-      "https://www.warcraftlogs.com/oauth/token"
     ]
   ],
   "zones": {

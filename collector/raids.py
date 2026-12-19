@@ -167,6 +167,9 @@ class Api:
             except urllib.error.HTTPError as e:
                 body = e.read()[:200].decode("utf-8", "replace") if e.fp else ""
                 print(f"raids: {url} (token from {token_url}) answered {e.code} {body!r}")
+                if "opted into" in body:
+                    print("raids: ACTION NEEDED: sign in at https://forever.warcraftlogs.com/profile and opt the API "
+                          "client into the new API rate limits. Until then nothing is collected.")
                 continue
             except urllib.error.URLError as e:
                 print(f"raids: {url} unreachable ({e.reason})")
