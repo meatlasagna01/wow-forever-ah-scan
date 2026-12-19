@@ -9,7 +9,7 @@ and to each item's history bucket:
   x    [[house name, floor, quantity, median, snapshot epoch], ...]   latest per other house
   ad   [[day epoch, low, high, available], ...]                          your Auctionator scans
   po   [[time, price, quantity], ...]                                    your posted auctions
-Returns a summary dict written to data/extras.json.
+Returns a summary dict written to data/extras.json (addon.recent: newest posts, [[item, time, price, quantity], ...]).
 """
 
 from __future__ import annotations
@@ -179,8 +179,12 @@ def auctionator(db: sqlite3.Connection, rows: list[dict], buckets: dict, buckets
             if item in posts:
                 bk["po"] = posts[item][-50:]
     at = db.execute("SELECT v FROM meta WHERE k = 'addon_import_at'").fetchone()
+    # Newest posts across all items, for the dashboard's "My trades" tab.
+    recent = sorted(([item, t, p, q] for item, lst in posts.items() for t, p, q in lst),
+                    key=lambda x: x[1], reverse=True)[:100]
     return {"realm": realm, "realms": [r[0] for r in realms], "imported": at[0] if at else None,
-            "items": sum(1 for r in rows if r.get("ad")), "posts": sum(len(v) for v in posts.values())}
+            "items": sum(1 for r in rows if r.get("ad")), "posts": sum(len(v) for v in posts.values()),
+            "recent": recent}
 
 
 def enrich(db: sqlite3.Connection, rows: list[dict], buckets: dict, buckets_n: int) -> dict:

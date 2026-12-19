@@ -95,3 +95,15 @@ table.heat { border-collapse: collapse; font-size: 10px; margin: 8px 0; width: 1
 table.heat td, table.heat th { padding: 0; height: 14px; border: 1px solid var(--bg); text-align: center; white-space: nowrap; position: static; cursor: default; }
 table.heat th { font-weight: 400; color: var(--muted); }
 table.heat th.d { width: 34px; text-align: left; }
+
+/* Tabs */
+.tabs { display: flex; gap: 4px; padding: 0 20px; border-bottom: 1px solid var(--line); overflow-x: auto; position: sticky; top: 0; z-index: 20; background: var(--bg); }
+.tabs a { padding: 10px 14px; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; white-space: nowrap; font-weight: 600; }
+.tabs a:hover { color: var(--text); }
+.tabs a.on { color: var(--text); border-bottom-color: var(--accent); }
+.badge { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 999px; background: var(--accent); color: #111; font-size: 11px; text-align: center; }
+.tab:not([hidden]) { display: grid; gap: 16px; min-width: 0; }
+a.button { text-decoration: none; display: inline-block; white-space: nowrap; }
+#h-tbl tbody tr, #a-tbl tbody tr { cursor: pointer; }
+a.button.ghost { border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; color: var(--text); }
+#detail { scroll-margin-top: 52px; }
