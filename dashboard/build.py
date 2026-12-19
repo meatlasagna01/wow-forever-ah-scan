@@ -177,6 +177,19 @@ def build_impact(db: sqlite3.Connection, out: str) -> int:
     return len(data["recent"])
 
 
+def build_raids(db: sqlite3.Connection, out: str) -> int:
+    """Write data/raids.json: Warcraft Logs raid activity and how consumable prices move around it."""
+    sys.path.insert(0, os.path.join(HERE, "..", "collector"))
+    import raids  # noqa: E402
+
+    data = raids.analyze(db)
+    if not data:
+        return 0
+    with open(os.path.join(out, "data", "raids.json"), "w", encoding="utf-8") as f:
+        json.dump(data, f, separators=(",", ":"), ensure_ascii=False)
+    return len(data["daily"])
+
+
 def main() -> int:
     db_path = sys.argv[1] if len(sys.argv) > 1 else "data/ah.sqlite"
     out = sys.argv[2] if len(sys.argv) > 2 else "site"
@@ -388,6 +401,12 @@ def main() -> int:
         print(f"impact: {n_impact} news forecasts")
     except Exception as e:  # the forecast panel must never block the rest of the dashboard
         print(f"WARNING impact panel failed: {type(e).__name__}: {e}", file=sys.stderr)
+    try:
+        n_raids = build_raids(db, out)
+        if n_raids:
+            print(f"raids: {n_raids} days of Warcraft Logs raid counts")
+    except Exception as e:  # the raid panel must never block the rest of the dashboard
+        print(f"WARNING raids panel failed: {type(e).__name__}: {e}", file=sys.stderr)
     print(f"built {len(rows)} items from {len(snaps)} snapshots (latest {latest}) into {out}/")
     return 0
 

@@ -127,11 +127,22 @@ jobs:
         timeout-minutes: 2
         run: python3 collector/news.py
 
+      - name: Collect raid activity (Warcraft Logs)
+        env:
+          WCL_CLIENT_ID: ${{ secrets.WCL_CLIENT_ID }}
+          WCL_CLIENT_SECRET: ${{ secrets.WCL_CLIENT_SECRET }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          AH_DB: data/ah.sqlite
+        # Raid data must never block the price data from being saved. Runs at most once an hour.
+        continue-on-error: true
+        timeout-minutes: 3
+        run: python3 collector/raids.py
+
       - name: Build dashboard
         if: success()
         run: |
-          # Rebuild when there is a new AH snapshot, new social chatter, a Twitch poll, news, other-house data or an Auctionator upload.
-          if [ ! -f data/changed ] && [ ! -f data/social_changed ] && [ ! -f data/news_changed ] && [ ! -f data/addon_changed ] && [ ! -f data/xah_changed ] && [ ! -f data/twitch_changed ] && [ "${{ inputs.send_test }}" != "true" ]; then
+          # Rebuild when there is a new AH snapshot, new social chatter, a Twitch poll, news, other-house data, raid logs or an Auctionator upload.
+          if [ ! -f data/changed ] && [ ! -f data/social_changed ] && [ ! -f data/news_changed ] && [ ! -f data/addon_changed ] && [ ! -f data/xah_changed ] && [ ! -f data/twitch_changed ] && [ ! -f data/raids_changed ] && [ "${{ inputs.send_test }}" != "true" ]; then
             echo "skip=1" >> "$GITHUB_ENV"; exit 0
           fi
           python3 dashboard/build.py data/ah.sqlite site
