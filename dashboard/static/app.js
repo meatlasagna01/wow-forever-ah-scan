@@ -791,7 +791,7 @@ async function bootRaids() {
     h += `</tr>`;
   }
   document.getElementById("wl-heat").innerHTML = h + `</table><div class="muted small-text">When raids start, last 28 days (darker = more). Hover for flask prices at that hour.</div>`;
-  document.getElementById("wl-groups").innerHTML = `<table class="impact"><thead><tr><th>Group</th><th>Cheapest 3h (buy)</th><th>Dearest 3h (sell)</th>` +
+  document.getElementById("wl-groups").innerHTML = `<table class="impact"><thead><tr><th>Group</th><th>Cheapest 3h (buy)</th><th>Priciest 3h (sell)</th>` +
     `<th>6h before vs after raids</th><th>Best lag</th><th>Daily model</th></tr></thead><tbody>` +
     Object.entries(R.groups).map(([g, x]) => {
       const dm = x.daily || {};

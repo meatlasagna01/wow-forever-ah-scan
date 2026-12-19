@@ -1,8 +1,20 @@
 {
-  "_comment": "Warcraft Logs raid activity for WoW Forever (collector/raids.py). Zones are Forever raid zone ids on forever.warcraftlogs.com; zones the API lists under a Forever expansion are added automatically and logged. api_urls are tried in order (the first that answers is used).",
-  "api_urls": ["https://forever.warcraftlogs.com/api/v2/client", "https://www.warcraftlogs.com/api/v2/client"],
-  "token_url": "https://www.warcraftlogs.com/oauth/token",
-  "zones": {"3001": "Onyxia's Lair", "3002": "Hyjal Summit", "3003": "The Barrow Deeps"},
+  "_comment": "Warcraft Logs raid activity for WoW Forever (collector/raids.py). Zones are Forever raid zone ids; zones the API lists under a Forever expansion are added automatically. endpoints are [API address, token address] pairs tried in order: the first whose zone list has a Forever expansion, or a zone below with the same id and name, is used. Retail, classic, fresh, vanilla and sod were checked on 2026-12-19 and have no Forever zones. The Forever API needs the API client's owner to opt in to the new rate limits at https://forever.warcraftlogs.com/profile.",
+  "endpoints": [
+    [
+      "https://forever.warcraftlogs.com/api/v2/client",
+      "https://www.warcraftlogs.com/oauth/token"
+    ],
+    [
+      "https://forever.warcraftlogs.com/api/v2/client",
+      "https://forever.warcraftlogs.com/oauth/token"
+    ]
+  ],
+  "zones": {
+    "3001": "Onyxia's Lair",
+    "3002": "Hyjal Summit",
+    "3003": "The Barrow Deeps"
+  },
   "auto_zones": true,
   "backfill_from": "2026-12-09T23:00:00Z",
   "rescan_hours": 48,
@@ -14,5 +26,10 @@
   "surge_ratio": 1.4,
   "surge_min_reports": 30,
   "surge_cooldown_hours": 24,
-  "groups": ["Flask", "Elixir", "Potion", "Herb"]
+  "groups": [
+    "Flask",
+    "Elixir",
+    "Potion",
+    "Herb"
+  ]
 }
