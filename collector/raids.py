@@ -268,10 +268,6 @@ def collect(db: sqlite3.Connection) -> int:
     if not (cid and secret):
         print("raids: WCL_CLIENT_ID / WCL_CLIENT_SECRET not set, skipping Warcraft Logs.")
         return 0
-    now = time.time()
-    if os.environ.get("RAIDS_FORCE") != "1" and now - float(state(db, "last_run", "0")) < c["min_interval_minutes"] * 60:
-        print("raids: ran less than an hour ago, skipping.")
-        return 0
     # Schema 2: the first live run stored retail reports from www.warcraftlogs.com, so start clean once.
     if state(db, "schema") != "2":
         for t in ("wcl_reports", "wcl_hourly", "wcl_daily", "wcl_zones"):
@@ -279,6 +275,11 @@ def collect(db: sqlite3.Connection) -> int:
         db.execute("DELETE FROM wcl_state")
         set_state(db, "schema", "2")
         db.commit()
+        open(os.path.join(os.path.dirname(os.environ.get("AH_DB", "data/ah.sqlite")) or ".", "raids_changed"), "w").close()
+    now = time.time()
+    if os.environ.get("RAIDS_FORCE") != "1" and now - float(state(db, "last_run", "0")) < c["min_interval_minutes"] * 60:
+        print("raids: ran less than an hour ago, skipping.")
+        return 0
     api = Api(c, cid, secret)
     exps = api.select(c["zones"])
     if exps is None:
