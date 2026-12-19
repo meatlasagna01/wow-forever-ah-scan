@@ -8,12 +8,12 @@
     "farming": {
       "label": "Farming",
       "supply": 1,
-      "words": ["farm(s|ing|ed)?", "gold ?farm(ing)?", "herb(ing|alism)?", "herb runs?", "gather(ing)?", "mining", "mats", "routes?", "nodes?", "grind(ing)?", "lotus (hunt|camp|farm)(ing)?", "black lotus"]
+      "words": ["farm(s|ing|ed)?", "gold ?farm(ing)?", "herb(ing|alism)?", "herb runs?", "gather(ing)?", "mining", "mats", "(farm|farming|herb|herbing|gold|mining) routes?", "nodes?", "(gold|mats|herb) grind(ing)?", "lotus (hunt|camp|farm)(ing)?", "black lotus"]
     },
     "gold": {
       "label": "Gold making",
       "supply": 0,
-      "words": ["gold ?making", "gold ?maker", "goldmaking", "flipping", "flips?", "auction house", "the ah", "ah (sniping|flipping|tycoon)", "market(s|ing)?", "economy", "trade chat", "gold cap", "making gold", "how to make gold", "\\d+k gold"]
+      "words": ["gold ?making", "gold ?maker", "goldmaking", "flipping", "flips?", "auction house", "the ah", "ah (sniping|flipping|tycoon)", "market(s|ing)?", "economy", "trade chat", "gold cap", "making gold", "how to make gold", "\\d+k gold", "gold (guide|made|per hour)", "\\d+ ?g ?/ ?h(ou)?r"]
     },
     "crafting": {
       "label": "Alchemy / crafting",
