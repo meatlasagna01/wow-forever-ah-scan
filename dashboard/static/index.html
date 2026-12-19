@@ -19,171 +19,240 @@
   <div id="fresh" class="pill"></div>
 </header>
 
+<nav class="tabs" role="tablist">
+  <a href="#market" data-tab="market" role="tab">Market</a>
+  <a href="#signals" data-tab="signals" role="tab">Signals</a>
+  <a href="#houses" data-tab="houses" role="tab">Other houses</a>
+  <a href="#trades" data-tab="trades" role="tab">My trades</a>
+</nav>
+
 <div id="banner" class="banner" hidden></div>
 
 <main>
-  <section id="detail" hidden>
-    <div class="detail-head">
-      <div>
-        <h2 id="d-name"></h2>
-        <div id="d-meta" class="muted"></div>
+  <div class="tab" id="tab-market" role="tabpanel" hidden>
+    <section id="detail" hidden>
+      <div class="detail-head">
+        <div>
+          <h2 id="d-name"></h2>
+          <div id="d-meta" class="muted"></div>
+        </div>
+        <button id="d-close" class="ghost" aria-label="Close">✕</button>
       </div>
-      <button id="d-close" class="ghost" aria-label="Close">✕</button>
-    </div>
-    <div id="d-stats" class="stats"></div>
-    <div class="toolbar">
-      <span class="muted">Candle:</span>
-      <div id="intervals" class="seg"></div>
-    </div>
-    <div class="chart-box"><div id="chart" class="chart"></div><div id="newspop" class="newspop posts" hidden></div><div id="posttip" class="posttip" hidden></div></div>
-    <div class="chart-caption muted">Bars under the candles: estimated units sold per candle (drops in listed quantity). Flags above the candles: economy news (blue = Blizzard post, gold = this item is named). Click a flag to open the article.</div>
-    <div id="qchart" class="chart small"></div>
-    <div class="chart-caption muted">Units listed.</div>
-    <div id="rwrap" hidden>
-      <div id="rchart" class="chart small"></div>
-      <div class="chart-caption muted">Social mentions per candle (YouTube). Green: posts hint at higher prices (shortage, demand, supply cut). Red: lower (flood, more supply). Grey: neutral.</div>
-      <div id="d-social"></div>
-    </div>
-    <div id="d-news"></div>
-    <div id="d-times" class="times"></div>
-    <div id="d-book"></div>
-    <div id="d-extras"></div>
-  </section>
-
-  <section id="upcoming" hidden>
-    <div class="detail-head">
-      <div>
-        <h2>Coming up</h2>
-        <div class="muted small-text">Dated events from events.json. Past events of the same kind show what prices did around them; forecasts appear 14 days ahead.</div>
-      </div>
-    </div>
-    <div id="u-list" class="posts"></div>
-  </section>
-
-  <section id="raids" hidden>
-    <div class="detail-head">
-      <div>
-        <h2>Raid activity (Warcraft Logs)</h2>
-        <div id="wl-sub" class="muted small-text"></div>
-      </div>
-      <button id="wl-toggle" class="ghost">Hide</button>
-    </div>
-    <div id="wl-body">
-      <div id="wl-stats" class="small-text"></div>
-      <div id="wl-daily" class="rbars"></div>
-      <div class="muted small-text">Raid logs started per day (US Eastern), newest on the right. Hover a bar for the zones.</div>
-      <div id="wl-heat"></div>
-      <div id="wl-groups" class="small-text"></div>
-      <div id="wl-fc" class="small-text"></div>
-    </div>
-  </section>
-
-  <section id="impact" hidden>
-    <div class="detail-head">
-      <div>
-        <h2>News price forecasts</h2>
-        <div id="i-sub" class="muted small-text"></div>
-      </div>
-      <button id="i-toggle" class="ghost">Hide</button>
-    </div>
-    <div id="i-body">
-      <div id="i-track" class="small-text"></div>
-      <div id="i-list" class="posts"></div>
-      <details class="small-text"><summary>What each kind of news did before</summary><div id="i-types"></div></details>
-    </div>
-  </section>
-
-  <section id="news" hidden>
-    <div class="detail-head">
-      <div>
-        <h2>News and blue posts</h2>
-        <div id="n-sub" class="muted small-text"></div>
-      </div>
-      <button id="n-toggle" class="ghost">Hide</button>
-    </div>
-    <div id="n-body">
+      <div id="d-stats" class="stats"></div>
       <div class="toolbar">
-        <span class="muted">Show:</span>
-        <select id="n-filter">
-          <option value="econ">Economy news</option>
-          <option value="blue">Blue posts</option>
-          <option value="all">All WoW Forever news</option>
-        </select>
+        <span class="muted">Candle:</span>
+        <div id="intervals" class="seg"></div>
       </div>
-      <div id="n-posts" class="posts"></div>
-    </div>
-  </section>
+      <div class="chart-box"><div id="chart" class="chart"></div><div id="newspop" class="newspop posts" hidden></div><div id="posttip" class="posttip" hidden></div></div>
+      <div class="chart-caption muted">Bars under the candles: estimated units sold per candle (drops in listed quantity). Flags above the candles: economy news (blue = Blizzard post, gold = this item is named). Click a flag to open the article.</div>
+      <div id="qchart" class="chart small"></div>
+      <div class="chart-caption muted">Units listed.</div>
+      <div id="rwrap" hidden>
+        <div id="rchart" class="chart small"></div>
+        <div class="chart-caption muted">Social mentions per candle (YouTube). Green: posts hint at higher prices (shortage, demand, supply cut). Red: lower (flood, more supply). Grey: neutral.</div>
+        <div id="d-social"></div>
+      </div>
+      <div id="d-news"></div>
+      <div id="d-times" class="times"></div>
+      <div id="d-book"></div>
+      <div id="d-extras"></div>
+    </section>
+    <section>
+      <div class="filters">
+        <input id="q" type="search" placeholder="Search all items by name or ID">
+        <label>Category <select id="cat"></select></label>
+        <label>Type <select id="subcat"><option value="">All</option></select></label>
+        <label>Min sold/day <input id="minSold" type="number" min="0" step="1" value="1"></label>
+        <label>Min discount % <input id="minDisc" type="number" step="1" value=""></label>
+        <label><input id="onlyListed" type="checkbox" checked> Listed now</label>
+        <label><input id="hideGrey" type="checkbox" checked> Hide grey items</label>
+      </div>
+      <div class="table-wrap">
+        <table id="tbl">
+          <thead>
+            <tr>
+              <th data-k="n">Item</th>
+              <th data-k="price" class="num">Price</th>
+              <th data-k="med7" class="num">7d median</th>
+              <th data-k="disc" class="num">Discount</th>
+              <th data-k="sold" class="num">Est. sold/day</th>
+              <th data-k="qty" class="num">Listed</th>
+              <th data-k="score" class="num">Flip score</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="table-foot">
+        <span id="count" class="muted small-text"></span>
+        <button id="more" class="ghost" hidden>Show more</button>
+      </div>
+    </section>
+  </div>
 
-  <section id="twitch" hidden>
-    <div class="detail-head">
-      <div>
-        <h2>Twitch streams</h2>
-        <div id="t-sub" class="muted small-text"></div>
+  <div class="tab" id="tab-signals" role="tabpanel" hidden>
+    <section id="upcoming" hidden>
+      <div class="detail-head">
+        <div>
+          <h2>Coming up</h2>
+          <div class="muted small-text">Dated events from events.json. Past events of the same kind show what prices did around them; forecasts appear 14 days ahead.</div>
+        </div>
       </div>
-      <button id="t-toggle" class="ghost">Hide</button>
-    </div>
-    <div id="t-body">
-      <div id="t-stats" class="stats"></div>
-      <div id="t-chart"></div>
-      <div class="chart-caption muted">Viewers on WoW Forever streams by what the title says, last 7 days. Orange: farming. Gold: gold making. Green: crafting. Grey: raid.</div>
-      <div id="t-items" class="spikes"></div>
-      <div id="t-list" class="posts"></div>
-    </div>
-  </section>
+      <div id="u-list" class="posts"></div>
+    </section>
+    <section id="impact" hidden>
+      <div class="detail-head">
+        <div>
+          <h2>News price forecasts</h2>
+          <div id="i-sub" class="muted small-text"></div>
+        </div>
+        <button id="i-toggle" class="ghost">Hide</button>
+      </div>
+      <div id="i-body">
+        <div id="i-track" class="small-text"></div>
+        <div id="i-list" class="posts"></div>
+        <details class="small-text"><summary>What each kind of news did before</summary><div id="i-types"></div></details>
+      </div>
+    </section>
+    <section id="raids" hidden>
+      <div class="detail-head">
+        <div>
+          <h2>Raid activity (Warcraft Logs)</h2>
+          <div id="wl-sub" class="muted small-text"></div>
+        </div>
+        <button id="wl-toggle" class="ghost">Hide</button>
+      </div>
+      <div id="wl-body">
+        <div id="wl-stats" class="small-text"></div>
+        <div id="wl-daily" class="rbars"></div>
+        <div class="muted small-text">Raid logs started per day (US Eastern), newest on the right. Hover a bar for the zones.</div>
+        <div id="wl-heat"></div>
+        <div id="wl-groups" class="small-text"></div>
+        <div id="wl-fc" class="small-text"></div>
+      </div>
+    </section>
+    <section id="news" hidden>
+      <div class="detail-head">
+        <div>
+          <h2>News and blue posts</h2>
+          <div id="n-sub" class="muted small-text"></div>
+        </div>
+        <button id="n-toggle" class="ghost">Hide</button>
+      </div>
+      <div id="n-body">
+        <div class="toolbar">
+          <span class="muted">Show:</span>
+          <select id="n-filter">
+            <option value="econ">Economy news</option>
+            <option value="blue">Blue posts</option>
+            <option value="all">All WoW Forever news</option>
+          </select>
+        </div>
+        <div id="n-posts" class="posts"></div>
+      </div>
+    </section>
+    <section id="twitch" hidden>
+      <div class="detail-head">
+        <div>
+          <h2>Twitch streams</h2>
+          <div id="t-sub" class="muted small-text"></div>
+        </div>
+        <button id="t-toggle" class="ghost">Hide</button>
+      </div>
+      <div id="t-body">
+        <div id="t-stats" class="stats"></div>
+        <div id="t-chart"></div>
+        <div class="chart-caption muted">Viewers on WoW Forever streams by what the title says, last 7 days. Orange: farming. Gold: gold making. Green: crafting. Grey: raid.</div>
+        <div id="t-items" class="spikes"></div>
+        <div id="t-list" class="posts"></div>
+      </div>
+    </section>
+    <section id="reddit" hidden>
+      <div class="detail-head">
+        <div>
+          <h2>Social chatter</h2>
+          <div id="r-sub" class="muted small-text"></div>
+        </div>
+        <button id="r-toggle" class="ghost">Hide</button>
+      </div>
+      <div id="r-body">
+        <div id="r-spikes" class="spikes"></div>
+        <div class="toolbar">
+          <span class="muted">Posts:</span>
+          <select id="r-filter"><option value="">All tagged</option></select>
+        </div>
+        <div id="r-posts" class="posts"></div>
+      </div>
+    </section>
+  </div>
 
-  <section id="reddit" hidden>
-    <div class="detail-head">
-      <div>
-        <h2>Social chatter</h2>
-        <div id="r-sub" class="muted small-text"></div>
+  <div class="tab" id="tab-houses" role="tabpanel" hidden>
+    <section id="houses-panel">
+      <div class="detail-head">
+        <div>
+          <h2>Other auction houses</h2>
+          <div id="h-sub" class="muted small-text"></div>
+        </div>
       </div>
-      <button id="r-toggle" class="ghost">Hide</button>
-    </div>
-    <div id="r-body">
-      <div id="r-spikes" class="spikes"></div>
+      <div id="h-track" class="small-text"></div>
       <div class="toolbar">
-        <span class="muted">Posts:</span>
-        <select id="r-filter"><option value="">All tagged</option></select>
+        <label><input id="h-lead" type="checkbox"> Only "others moved first"</label>
       </div>
-      <div id="r-posts" class="posts"></div>
-    </div>
-  </section>
+      <div class="table-wrap">
+        <table id="h-tbl">
+          <thead>
+            <tr>
+              <th data-k="n">Item</th>
+              <th data-k="price" class="num">Ours now</th>
+              <th data-k="vs" class="num">Ours vs others</th>
+              <th data-k="cheap_floor" class="num">Cheapest elsewhere</th>
+              <th data-k="cheap">House</th>
+              <th data-k="o6" class="num">6h others</th>
+              <th data-k="m6" class="num">6h ours</th>
+              <th data-k="lead">Signal</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="chart-caption muted">Watchlist items. "Ours vs others" compares our median price with the other houses' median. Click a row for the item chart and every house's price.</div>
+    </section>
+  </div>
 
-  <section>
-    <div class="filters">
-      <input id="q" type="search" placeholder="Search all items by name or ID">
-      <label>Category <select id="cat"></select></label>
-      <label>Type <select id="subcat"><option value="">All</option></select></label>
-      <label>Min sold/day <input id="minSold" type="number" min="0" step="1" value="1"></label>
-      <label>Min discount % <input id="minDisc" type="number" step="1" value=""></label>
-      <label><input id="onlyListed" type="checkbox" checked> Listed now</label>
-      <label><input id="hideGrey" type="checkbox" checked> Hide grey items</label>
-    </div>
-    <div class="table-wrap">
-      <table id="tbl">
-        <thead>
-          <tr>
-            <th data-k="n">Item</th>
-            <th data-k="price" class="num">Price</th>
-            <th data-k="med7" class="num">7d median</th>
-            <th data-k="disc" class="num">Discount</th>
-            <th data-k="sold" class="num">Est. sold/day</th>
-            <th data-k="qty" class="num">Listed</th>
-            <th data-k="score" class="num">Flip score</th>
-          </tr>
-        </thead>
-        <tbody></tbody>
-      </table>
-    </div>
-    <div class="table-foot">
-      <span id="count" class="muted small-text"></span>
-      <button id="more" class="ghost" hidden>Show more</button>
-    </div>
-  </section>
+  <div class="tab" id="tab-trades" role="tabpanel" hidden>
+    <section id="trades-panel">
+      <div class="detail-head">
+        <div>
+          <h2>My trades (Auctionator)</h2>
+          <div id="a-sub" class="muted small-text"></div>
+        </div>
+        <a class="ghost button" href="upload.html">Upload Auctionator data</a>
+      </div>
+      <div id="a-stats" class="stats"></div>
+      <h3>Your recent posts</h3>
+      <div class="table-wrap">
+        <table id="a-tbl">
+          <thead>
+            <tr>
+              <th>Posted</th>
+              <th>Item</th>
+              <th class="num">Qty</th>
+              <th class="num">Your price</th>
+              <th class="num">Lowest now</th>
+              <th class="num">Yours vs now</th>
+              <th class="num">7d median</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="chart-caption muted">Auctionator records what you posted, not what sold. "Yours vs now" compares your price with the lowest listing now (negative: you are cheaper). Click a row for the item chart, where your posts show as purple arrows.</div>
+    </section>
+  </div>
+
 </main>
 
 <footer class="muted small-text">
-  <a href="upload.html">Upload Auctionator data</a> ·
   Data: Undermine Exchange API (personal use), Blizzard Game Data API, YouTube Data API, Wowhead news RSS, your Auctionator uploads. Item names: wow-classic-items (MIT) and Wowhead tooltips.
   Prices shown in gold. Discount compares the current lowest price to its 7-day median.
 </footer>
