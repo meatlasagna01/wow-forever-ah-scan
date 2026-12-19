@@ -9,7 +9,7 @@ Collect (every run, at most once per min_interval_minutes):
     made at https://www.warcraftlogs.com/api/clients/). This is Warcraft Logs' official API, not scraping.
   - For each Forever raid zone (raids.json "zones", plus zones the API lists under a Forever expansion),
     list the public reports that started in the last rescan_hours (rescanned because many logs are
-    uploaded after the raid), then walk back to backfill_from a few pages per run until history is full.
+    uploaded after the raid), then walk back to backfill_from six hours at a time until history is full.
   - Only code, start, end and guild id are read: the cheapest query. It stops at max_pages_per_run or
     when this hour's API points pass max_points_share of the limit.
   - wcl_reports keeps raw reports raw_days; wcl_hourly (reports started per hour and zone) and
@@ -287,12 +287,12 @@ def collect(db: sqlite3.Connection) -> int:
     if not (cid and secret):
         print("raids: WCL_CLIENT_ID / WCL_CLIENT_SECRET not set, skipping Warcraft Logs.")
         return 0
-    # Schema 2: the first live run stored retail reports from www.warcraftlogs.com, so start clean once.
-    if state(db, "schema") != "2":
+    # Schema 3: early live runs stored retail reports (www) and an incomplete scan, so start clean once.
+    if state(db, "schema") != "3":
         for t in ("wcl_reports", "wcl_hourly", "wcl_daily", "wcl_zones"):
             db.execute(f"DELETE FROM {t}")
         db.execute("DELETE FROM wcl_state")
-        set_state(db, "schema", "2")
+        set_state(db, "schema", "3")
         db.commit()
         open(os.path.join(os.path.dirname(os.environ.get("AH_DB", "data/ah.sqlite")) or ".", "raids_changed"), "w").close()
     now = time.time()
@@ -311,15 +311,21 @@ def collect(db: sqlite3.Connection) -> int:
     zones = [r[0] for r in db.execute("SELECT zone FROM wcl_zones ORDER BY zone")]
     before = db.execute("SELECT COUNT(*) FROM wcl_reports").fetchone()[0]
     pages = [c["max_pages_per_run"]]
+    # Recent: the last rescan_hours (late uploads), reaching back to the last complete scan after an outage.
     t_recent = now - c["rescan_hours"] * 3600
-    done = all([fetch_window(db, api, z, t_recent, now + 3600, pages) for z in zones])
-    if state(db, "back") is None and done:
-        set_state(db, "back", int(t_recent))
-    # Backfill two days at a time, newest first, while there is budget.
+    front = float(state(db, "front", str(t_recent)))
+    t_from = max(min(t_recent, front - 3600), now - 3 * 86400)
+    done = all([fetch_window(db, api, z, t_from, now + 3600, pages) for z in zones])
+    if done:
+        set_state(db, "front", int(now))
+        if state(db, "back") is None:
+            set_state(db, "back", int(t_from))
+        db.commit()
+    # Backfill six hours at a time, newest first, saving progress after each block, while there is budget.
     start = iso_ts(c["backfill_from"])
     while done and float(state(db, "back", str(now))) > start:
         b = float(state(db, "back"))
-        a = max(start, b - 2 * 86400)
+        a = max(start, b - 6 * 3600)
         if not all([fetch_window(db, api, z, a, b, pages) for z in zones]):
             break
         set_state(db, "back", int(a))
@@ -440,7 +446,8 @@ def analyze(db: sqlite3.Connection, now: float | None = None) -> dict | None:
         d["n"] += n
         d["g"] += guilds
         d["rh"] += rh
-        d["z"][zones.get(zone, str(zone))] = n
+        zn = zones.get(zone, str(zone))
+        d["z"][zn] = d["z"].get(zn, 0) + n
     today = et_day(now)
     complete = [d for d in sorted(daily) if d < today]
     tot = {d: daily[d]["n"] for d in complete}

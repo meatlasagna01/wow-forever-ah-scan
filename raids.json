@@ -17,7 +17,7 @@
   },
   "auto_zones": true,
   "backfill_from": "2026-12-09T23:00:00Z",
-  "rescan_hours": 48,
+  "rescan_hours": 12,
   "min_interval_minutes": 55,
   "max_pages_per_run": 250,
   "max_points_share": 0.5,
