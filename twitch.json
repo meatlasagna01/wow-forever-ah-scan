@@ -1,0 +1,41 @@
+{
+  "_comment": "Twitch live-stream watch for collector/twitch.py. Free Twitch Helix API (app token from TWITCH_CLIENT_ID/TWITCH_CLIENT_SECRET). Words match case-insensitively on whole words; regex allowed. Item names and aliases come from watchlist.json and social.json.",
+  "categories": ["World of Warcraft", "World of Warcraft: Forever", "WoW Forever"],
+  "_categories_note": "Names that don't exist on Twitch are skipped. In a category whose name contains 'Forever', every stream counts; elsewhere the title or a tag must mention Forever (forever_words in social.json).",
+  "max_pages": 20,
+  "_max_pages_note": "100 streams per page, most-watched first, 1 API point each (free limit is 800 points a minute).",
+  "signals": {
+    "farming": {
+      "label": "Farming",
+      "supply": 1,
+      "words": ["farm(s|ing|ed)?", "gold ?farm(ing)?", "herb(ing|alism)?", "herb runs?", "gather(ing)?", "mining", "mats", "routes?", "nodes?", "grind(ing)?", "lotus (hunt|camp|farm)(ing)?", "black lotus"]
+    },
+    "gold": {
+      "label": "Gold making",
+      "supply": 0,
+      "words": ["gold ?making", "gold ?maker", "goldmaking", "flipping", "flips?", "auction house", "the ah", "ah (sniping|flipping|tycoon)", "market(s|ing)?", "economy", "trade chat", "gold cap", "making gold", "how to make gold", "\\d+k gold"]
+    },
+    "crafting": {
+      "label": "Alchemy / crafting",
+      "supply": 1,
+      "words": ["alchemy", "transmut(e|es|ing)", "crafting", "flask(s|ing)?", "potions?", "elixirs?", "consumes"]
+    },
+    "raid": {
+      "label": "Raid prep",
+      "supply": -1,
+      "words": ["raid(ing|s)?", "progression", "prog", "world first", "naxx(ramas)?", "aq ?40", "bwl", "molten core", "world buffs?", "speedrun"]
+    }
+  },
+  "_signals_note": "supply: +1 means it tends to come before more supply (lower prices), -1 means more demand (higher prices), 0 just means attention.",
+  "alerts": {
+    "min_viewers": 400,
+    "_min_viewers_note": "A single stream alert needs this many viewers and a farming, gold or crafting title (or a watchlist item in the title).",
+    "streamer_cooldown_hours": 8,
+    "surge_min_viewers": 1500,
+    "surge_ratio": 2.5,
+    "_surge_note": "Surge alert when farming viewers across all Forever streams are at least surge_min_viewers and surge_ratio times their 7-day median for this hour of day (or overall median until 7 days of data exist).",
+    "surge_cooldown_hours": 6,
+    "max_stream_alerts_per_run": 5
+  },
+  "retention_days": 120
+}

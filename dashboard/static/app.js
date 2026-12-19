@@ -532,6 +532,87 @@ async function bootReddit() {
   if (current) drawChart();
 }
 
+// ---------- Twitch streams ----------
+let TWITCH = null;
+const TW_SIG = { farming: ["Farming", "#e67e22"], gold: ["Gold making", "#d9a441"], crafting: ["Crafting", "#2fbf71"], raid: ["Raid", "#8a92a3"] };
+
+function twChart(series) {
+  const cut = TWITCH.built - 7 * 86400;
+  const rows = series.filter((r) => r[0] >= cut);
+  if (rows.length < 2) return `<div class="muted small-text">The chart fills in after a few runs.</div>`;
+  const W = 900, H = 140, t0 = rows[0][0], t1 = rows[rows.length - 1][0];
+  const max = Math.max(1, ...rows.flatMap((r) => r.slice(3)));
+  const x = (t) => ((t - t0) / Math.max(1, t1 - t0)) * W, y = (v) => H - (v / max) * (H - 10);
+  const lines = TWITCH.signals.map((k, j) => {
+    const pts = rows.map((r) => `${x(r[0]).toFixed(1)},${y(r[3 + j]).toFixed(1)}`).join(" ");
+    return `<polyline fill="none" stroke="${TW_SIG[k][1]}" stroke-width="${k === "farming" ? 2 : 1.2}" points="${pts}"><title>${TW_SIG[k][0]}</title></polyline>`;
+  }).join("");
+  const days = [];
+  for (let d = Math.ceil(t0 / 86400) * 86400; d < t1; d += 86400)
+    days.push(`<line x1="${x(d)}" x2="${x(d)}" y1="0" y2="${H}" stroke="#262a33"/><text x="${x(d) + 3}" y="12" fill="#8a92a3" font-size="11">${new Date(d * 1000).toLocaleDateString(undefined, { weekday: "short" })}</text>`);
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:140px">${days.join("")}${lines}
+    <text x="${W - 4}" y="24" text-anchor="end" fill="#8a92a3" font-size="11">peak ${num(max)} viewers</text></svg>`;
+}
+
+function twMove(m) {
+  const [i, p0, p1, pn] = m;
+  const name = escapeHtml(TWITCH.labels[i] || i);
+  if (!p0) return `<span class="chip">${name}</span>`;
+  const ch = (a) => (a ? ((a - p0) / p0) * 100 : null);
+  const c24 = ch(p1), cn = ch(pn);
+  const txt = c24 !== null ? `24h after: <span class="${pctCls(c24)}">${pctTxt(c24)}</span>` : `since: <span class="${pctCls(cn)}">${pctTxt(cn)}</span>`;
+  return `<span class="chip">${name} · ${txt}</span>`;
+}
+
+function twSession(s) {
+  const chips = [
+    ...(s.live ? [`<span class="chip up">LIVE</span>`] : []),
+    ...s.s.map((k) => `<span class="chip" style="border-color:${TW_SIG[k] ? TW_SIG[k][1] : ""}">${escapeHtml(TW_SIG[k] ? TW_SIG[k][0] : k)}</span>`),
+    ...s.m.map(twMove),
+    ...s.i.filter((i) => !s.m.some((m) => m[0] === i)).map((i) => `<span class="chip">${escapeHtml(TWITCH.labels[i] || i)}</span>`),
+  ].join("");
+  const when = s.live ? `live now · ${num(s.v)} viewers` : `seen ${ago(new Date(s.ls * 1000).toISOString())}`;
+  return `<div class="post"><a href="https://www.twitch.tv/${escapeHtml(s.l)}" target="_blank" rel="noopener"><b>${escapeHtml(s.n)}</b>: ${escapeHtml(s.ti)}</a>
+    <div class="meta">${when} · peak ${num(s.pk)} · signal since ${new Date(s.f * 1000).toLocaleString()}${s.a ? " · alerted" : ""}</div><div>${chips}</div></div>`;
+}
+
+async function bootTwitch() {
+  try {
+    const r = await fetch("data/twitch.json", { cache: "no-cache" });
+    if (!r.ok) return;
+    TWITCH = await r.json();
+  } catch { return; }
+  document.getElementById("twitch").hidden = false;
+  const last = TWITCH.series[TWITCH.series.length - 1];
+  const hours = Math.round((TWITCH.built - TWITCH.first) / 3600);
+  document.getElementById("t-sub").textContent =
+    `Last checked ${ago(new Date(TWITCH.last * 1000).toISOString())}. ` +
+    (hours < 7 * 24 ? `"Usual" levels firm up after 7 days of collection (${hours}h so far).` : "Usual = median at this time of day over the last 7 days.");
+  const farm = last[3], usual = TWITCH.usual_farm;
+  const stat = (l, v, cls = "") => `<div class="stat"><div class="l">${l}</div><div class="v ${cls}">${v}</div></div>`;
+  document.getElementById("t-stats").innerHTML =
+    stat("Forever streams live", num(last[1])) + stat("Viewers", num(last[2])) +
+    stat("Farming viewers", num(farm) + (usual ? ` <span class="muted small-text">(usual ${num(usual)})</span>` : ""),
+         usual && farm >= 2 * Math.max(usual, 50) ? "neg" : "") +
+    stat("Gold making viewers", num(last[4])) + stat("Raid viewers", num(last[6]));
+  document.getElementById("t-chart").innerHTML = twChart(TWITCH.series);
+  document.getElementById("t-items").innerHTML = TWITCH.items_now.slice(0, 12).map(([k, v, n]) =>
+    `<div class="spike" data-k="${escapeHtml(k)}"><div class="v">${escapeHtml(TWITCH.labels[k] || k)}</div>
+      <div class="muted small-text">${num(v)} viewers on ${n} stream${n > 1 ? "s" : ""} now</div></div>`).join("");
+  document.getElementById("t-items").addEventListener("click", (e) => {
+    const el = e.target.closest(".spike");
+    if (el && INDEX.items.some((r) => r.id === +el.dataset.k)) openItem(+el.dataset.k);
+  });
+  const list = TWITCH.sessions.filter((s) => s.live || s.ls >= TWITCH.built - 72 * 3600).slice(0, 40);
+  document.getElementById("t-list").innerHTML = list.length ? list.map(twSession).join("")
+    : `<div class="muted">No WoW Forever streams with farming, gold or item titles in the last 72 hours.</div>`;
+  document.getElementById("t-toggle").addEventListener("click", (e) => {
+    const body = document.getElementById("t-body");
+    body.hidden = !body.hidden;
+    e.target.textContent = body.hidden ? "Show" : "Hide";
+  });
+}
+
 // ---------- news and blue posts ----------
 function newsHtml(p) {
   const chips = [
@@ -708,7 +789,7 @@ async function boot() {
     history.replaceState(null, "", location.pathname);
   });
   renderTable();
-  await Promise.all([bootReddit(), bootNews(), bootImpact(),
+  await Promise.all([bootReddit(), bootNews(), bootImpact(), bootTwitch(),
     fetch("data/extras.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((x) => { EXTRAS = x; }).catch(() => {})]);
   const m = location.hash.match(/item=(\d+)/);
   if (m) openItem(+m[1]);
