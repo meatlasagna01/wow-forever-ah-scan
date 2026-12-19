@@ -377,6 +377,7 @@ async function openItem(id) {
   if (!row) return;
   const hist = await loadHistory(id);
   current = { row, hist };
+  showTab("market");
   document.getElementById("detail").hidden = false;
   document.getElementById("d-name").innerHTML = itemLink(row);
   document.getElementById("d-meta").textContent = [row.c, `ID ${row.id}`].filter(Boolean).join(" · ");
@@ -816,6 +817,124 @@ async function bootRaids() {
   });
 }
 
+// ---------- tabs ----------
+const TABS = ["market", "signals", "houses", "trades"];
+let activeTab = null;
+
+function showTab(name) {
+  if (!TABS.includes(name)) name = "market";
+  if (name === activeTab) return;
+  activeTab = name;
+  for (const t of TABS) document.getElementById(`tab-${t}`).hidden = t !== name;
+  document.querySelectorAll(".tabs a").forEach((a) => {
+    const on = a.dataset.tab === name;
+    a.classList.toggle("on", on);
+    a.setAttribute("aria-selected", on ? "true" : "false");
+  });
+  // Keep the tab bar where it was instead of leaving the new tab scrolled to the old one's depth.
+  const nav = document.querySelector(".tabs");
+  if (window.scrollY > nav.offsetTop) window.scrollTo(0, nav.offsetTop);
+  if (window.$WowheadPower) window.$WowheadPower.refreshLinks();
+}
+
+// #item=<id> opens an item on Market; #market, #signals, #houses, #trades pick a tab.
+function route() {
+  const m = location.hash.match(/item=(\d+)/);
+  if (m) { openItem(+m[1]); return; }
+  showTab(location.hash.slice(1));
+}
+
+// ---------- other houses tab ----------
+let hSort = "vs", hAsc = true;
+
+function renderHouses() {
+  const onlyLead = document.getElementById("h-lead").checked;
+  const key = (r) => (hSort === "n" ? (r.n || "") : hSort === "price" ? r.price : r.xah[hSort]);
+  const rows = INDEX.items.filter((r) => r.xah && (!onlyLead || r.xah.lead != null)).sort((a, b) => {
+    const x = key(a), y = key(b);
+    if (x == null) return 1;
+    if (y == null) return -1;
+    const c = typeof x === "string" ? x.localeCompare(y) : x - y;
+    return hAsc ? c : -c;
+  });
+  const vsTxt = (v) => (v == null ? "–" : `${v > 1 ? "+" : ""}${Math.round((v - 1) * 100)}%`);
+  document.querySelector("#h-tbl tbody").innerHTML = rows.length ? rows.map((r) => {
+    const x = r.xah;
+    return `<tr data-id="${r.id}"><td>${itemLink(r)}</td><td class="num">${gold(r.price)}</td>` +
+      `<td class="num ${x.vs > 1.05 ? "neg" : x.vs < 0.95 ? "pos" : ""}">${vsTxt(x.vs)}</td>` +
+      `<td class="num">${gold(x.cheap_floor)}</td><td class="muted">${escapeHtml(x.cheap || "")}</td>` +
+      `<td class="num">${pctTxt(x.o6)}</td><td class="num">${pctTxt(x.m6)}</td>` +
+      `<td>${x.lead != null ? `<span class="chip ${x.lead > 0 ? "up" : "down"}">others moved first</span>` : ""}</td></tr>`;
+  }).join("") : `<tr><td colspan="8" class="muted">${onlyLead ? "No item has the \"others moved first\" signal right now." : "No other-house prices yet."}</td></tr>`;
+  document.querySelectorAll("#h-tbl th").forEach((th) => {
+    th.classList.toggle("sorted", th.dataset.k === hSort);
+    th.classList.toggle("asc", th.dataset.k === hSort && hAsc);
+  });
+  if (window.$WowheadPower) window.$WowheadPower.refreshLinks();
+}
+
+function bootHouses() {
+  const xs = INDEX.items.filter((r) => r.xah);
+  const leads = xs.filter((r) => r.xah.lead != null).length;
+  const x = EXTRAS && EXTRAS.xah;
+  const nh = x && x.houses ? Object.keys(x.houses).length : 0;
+  document.getElementById("h-sub").textContent = xs.length
+    ? `${xs.length} watchlist items compared with ${nh || "the other"} Forever auction houses. Green: ours is cheaper, red: dearer.`
+    : "Other-house prices appear after the next collector run.";
+  document.getElementById("h-track").textContent = x && x.n
+    ? `When other houses moved ${x.lead_min}%+ in 6h and ours lagged, ours followed within 24h ${x.hits} of ${x.n} times (last 30 days).`
+    : "";
+  const badge = document.querySelector('.tabs a[data-tab="houses"]');
+  if (leads) badge.insertAdjacentHTML("beforeend", ` <span class="badge" title="Items where other houses moved first">${leads}</span>`);
+  document.getElementById("h-lead").addEventListener("input", renderHouses);
+  document.querySelectorAll("#h-tbl th").forEach((th) => th.addEventListener("click", () => {
+    if (hSort === th.dataset.k) hAsc = !hAsc;
+    else { hSort = th.dataset.k; hAsc = th.dataset.k === "n" || th.dataset.k === "cheap" || th.dataset.k === "vs"; }
+    renderHouses();
+  }));
+  rowClicks("h-tbl");
+  renderHouses();
+}
+
+// ---------- my trades tab ----------
+function bootTrades() {
+  const a = EXTRAS && EXTRAS.addon;
+  const sub = document.getElementById("a-sub");
+  if (!a || !a.realm) {
+    sub.textContent = "No Auctionator upload yet. Use the upload button to send your Auctionator file.";
+    document.querySelector("#a-tbl tbody").innerHTML = `<tr><td colspan="7" class="muted">Your posts show here after your first upload.</td></tr>`;
+    return;
+  }
+  sub.textContent = `Realm ${a.realm}` + (a.imported ? ` · last upload imported ${localTime(a.imported)} (${ago(a.imported)})` : "");
+  const byId = new Map(INDEX.items.map((r) => [r.id, r]));
+  const recent = a.recent || [];
+  const dayAgo = Date.now() / 1000 - 86400;
+  const last24 = recent.filter((p) => p[1] >= dayAgo);
+  const stat = (l, v) => `<div class="stat"><div class="v">${v}</div><div class="l">${l}</div></div>`;
+  document.getElementById("a-stats").innerHTML = [
+    stat("Items in your scans", num(a.items)),
+    stat("Posts recorded", num(a.posts)),
+    stat("Posts in the last 24h", recent.length >= 100 && last24.length === recent.length ? "100+" : num(last24.length)),
+    stat("Value posted, last 24h", gold(last24.reduce((s, p) => s + p[2] * p[3], 0))),
+  ].join("");
+  document.querySelector("#a-tbl tbody").innerHTML = recent.length ? recent.map(([id, t, p, q]) => {
+    const r = byId.get(id) || { id, n: null };
+    const vs = r.price ? (p / r.price - 1) * 100 : null;
+    return `<tr data-id="${id}"><td class="muted">${new Date(t * 1000).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</td>` +
+      `<td>${itemLink(r)}</td><td class="num">${num(q)}</td><td class="num">${gold(p)}</td><td class="num">${gold(r.price)}</td>` +
+      `<td class="num ${vs == null ? "" : vs > 0.5 ? "neg" : vs < -0.5 ? "pos" : ""}">${vs == null ? "–" : pctTxt(Math.round(vs))}</td><td class="num">${gold(r.med7)}</td></tr>`;
+  }).join("") : `<tr><td colspan="7" class="muted">No posts in your uploads yet.</td></tr>`;
+  rowClicks("a-tbl");
+}
+
+function rowClicks(tableId) {
+  document.querySelector(`#${tableId} tbody`).addEventListener("click", (e) => {
+    if (e.target.closest("a")) return;
+    const tr = e.target.closest("tr[data-id]");
+    if (tr) location.hash = `item=${tr.dataset.id}`;
+  });
+}
+
 // ---------- boot ----------
 async function boot() {
   INDEX = await fetch("data/index.json", { cache: "no-cache" }).then((r) => r.json());
@@ -858,18 +977,17 @@ async function boot() {
   document.getElementById("d-close").addEventListener("click", () => {
     document.getElementById("detail").hidden = true;
     current = null;
-    history.replaceState(null, "", location.pathname);
+    history.replaceState(null, "", "#market");
   });
   renderTable();
+  showTab(/item=/.test(location.hash) ? "market" : location.hash.slice(1));
   await Promise.all([bootReddit(), bootNews(), bootImpact(), bootTwitch(), bootRaids(),
     fetch("data/extras.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((x) => { EXTRAS = x; }).catch(() => {})]);
-  const m = location.hash.match(/item=(\d+)/);
-  if (m) openItem(+m[1]);
-  // Item links inside panels (news forecasts) use #item=<id>.
-  window.addEventListener("hashchange", () => {
-    const h = location.hash.match(/item=(\d+)/);
-    if (h) openItem(+h[1]);
-  });
+  bootHouses();
+  bootTrades();
+  if (/item=/.test(location.hash)) route();
+  // Tab links set #market, #signals, ...; item links inside panels use #item=<id>.
+  window.addEventListener("hashchange", route);
 }
 
 boot().catch((e) => {
