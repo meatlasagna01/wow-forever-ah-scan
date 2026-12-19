@@ -19,7 +19,7 @@ Collect (every run, at most once per min_interval_minutes):
 Analyse (used by the dashboard and the Discord summary):
   - When people raid: average reports started for each hour of the week (US Eastern), last 28 days.
   - What prices do around it: each group's price against its own 7-day median for each hour of the
-    week, the cheapest and dearest 3-hour windows, how much dearer the 6 hours before raids are than
+    week, the cheapest and priciest 3-hour windows, how much pricier the 6 hours before raids are than
     the 6 hours after, and the lag at which raid counts and prices line up best.
   - Daily model: does the price run-up from noon to noon go with how many raids start that evening?
     Least squares on our own days, used for the 7-day forecast only once it is clearly there.
@@ -450,7 +450,7 @@ def analyze(db: sqlite3.Connection, now: float | None = None) -> dict | None:
         if sum(1 for v in prof if v is not None) < 140:  # about 6 days of prices since raids began
             gout[g] = {"n_hours": len(idx), "prof": prof}
             continue
-        # How much dearer the 6h before a raid hour are than the 6h after, weighted by raids in that hour.
+        # How much pricier the 6h before a raid hour are than the 6h after, weighted by raids in that hour.
         pre = 0.0
         if wsum:
             for k in range(168):
@@ -544,10 +544,10 @@ def group_line(g: str, x: dict) -> str | None:
     if x.get("buy") is None:
         return None
     s = (f"{GROUP_PLURAL.get(g, g)}: cheapest {how_label(x['buy'])}-{how_label((x['buy'] + 3) % 168).split(' ', 1)[1]} "
-         f"({pct(x['buy_v'])} vs 7-day median), dearest {how_label(x['sell'])}-"
+         f"({pct(x['buy_v'])} vs 7-day median), priciest {how_label(x['sell'])}-"
          f"{how_label((x['sell'] + 3) % 168).split(' ', 1)[1]} ({pct(x['sell_v'])}), from {x['days']:.0f} days.")
     if x.get("pre"):
-        s += f" The 6h before raids run {abs(x['pre']):.1f}% {'dearer' if x['pre'] > 0 else 'cheaper'} than the 6h after."
+        s += f" The 6h before raids run {abs(x['pre']):.1f}% {'pricier' if x['pre'] > 0 else 'cheaper'} than the 6h after."
     return s
 
 
