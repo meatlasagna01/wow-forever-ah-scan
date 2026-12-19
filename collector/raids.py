@@ -151,51 +151,59 @@ class Api:
                 raise
         raise RuntimeError("unreachable")
 
-    def q(self, query: str, variables: dict | None = None) -> dict:
-        eps = [self.ep] if self.ep else [tuple(e) for e in self.c["endpoints"]]
-        last = None
-        for url, token_url in eps:
+    def select(self, zones: dict[str, str]) -> list[dict] | None:
+        """Find the endpoint that serves WoW Forever: its zone list must have a Forever expansion, or one of the
+        raids.json zones with the same id and name. Retail (www) also answers, with other zones under the same ids,
+        so answering is not enough. Returns that endpoint's expansions, or None (with what each one said)."""
+        want = {int(k): v.lower() for k, v in zones.items()}
+        for url, token_url in [tuple(e) for e in self.c["endpoints"]]:
             try:
-                out = self._post(url, self.token(token_url), query, variables)
+                tok = self.token(token_url)
+            except (urllib.error.HTTPError, urllib.error.URLError) as e:
+                print(f"raids: token from {token_url} refused ({getattr(e, 'code', '')} {getattr(e, 'reason', '')})")
+                continue
+            try:
+                out = self._post(url, tok, ZONES_Q, None)
             except urllib.error.HTTPError as e:
-                last = e
-                if e.code in (400, 401, 403, 404, 405) and not self.ep:
-                    print(f"raids: {url} with a token from {token_url} answered {e.code}, trying the next pair")
-                    continue
-                raise
+                body = e.read()[:200].decode("utf-8", "replace") if e.fp else ""
+                print(f"raids: {url} (token from {token_url}) answered {e.code} {body!r}")
+                continue
             except urllib.error.URLError as e:
-                last = e
-                if not self.ep:
-                    print(f"raids: {url} unreachable ({e.reason}), trying the next pair")
-                    continue
-                raise
-            self.ep, self.url = (url, token_url), url
+                print(f"raids: {url} unreachable ({e.reason})")
+                continue
             self.calls += 1
-            if out.get("errors"):
-                raise RuntimeError(f"GraphQL error: {json.dumps(out['errors'])[:400]}")
-            rl = (out.get("data") or {}).get("rateLimitData")
-            if rl:
-                self.limit, self.spent = rl["limitPerHour"], rl["pointsSpentThisHour"]
-            return out["data"]
-        raise last or RuntimeError("no API address answered")
+            exps = ((out.get("data") or {}).get("worldData") or {}).get("expansions") or []
+            names = "; ".join(f"{x['id']} {x['name']} ({len(x.get('zones') or [])} zones)" for x in exps)
+            forever = any("forever" in (x.get("name") or "").lower() for x in exps)
+            match = [z for x in exps for z in x.get("zones") or [] if want.get(z["id"]) == (z.get("name") or "").lower()]
+            if forever or match:
+                print(f"raids: using {url} (token from {token_url}); expansions: {names}")
+                self.ep, self.url = (url, token_url), url
+                return exps
+            print(f"raids: {url} has no WoW Forever zones, skipping it; expansions: {names or out.get('errors')}")
+        return None
+
+    def q(self, query: str, variables: dict | None = None) -> dict:
+        url, token_url = self.ep
+        out = self._post(url, self.token(token_url), query, variables)
+        self.calls += 1
+        if out.get("errors"):
+            raise RuntimeError(f"GraphQL error: {json.dumps(out['errors'])[:400]}")
+        rl = (out.get("data") or {}).get("rateLimitData")
+        if rl:
+            self.limit, self.spent = rl["limitPerHour"], rl["pointsSpentThisHour"]
+        return out["data"]
 
     def over_budget(self) -> bool:
         return bool(self.limit and self.spent is not None and self.spent >= self.limit * self.c["max_points_share"])
 
 
-def discover_zones(db: sqlite3.Connection, api: Api, c: dict) -> None:
-    """Once a day: list the API's expansions and add zones of any Forever expansion (new raids open in phases)."""
+def discover_zones(db: sqlite3.Connection, exps: list[dict], c: dict) -> None:
+    """Add zones of any Forever expansion (new raids open in phases) to the raids.json zones."""
     for z, name in c["zones"].items():
         db.execute("INSERT OR IGNORE INTO wcl_zones VALUES (?, ?)", (int(z), name))
-    if not c.get("auto_zones") or time.time() - float(state(db, "zones_checked", "0")) < 86400:
+    if not c.get("auto_zones"):
         return
-    try:
-        exps = api.q(ZONES_Q)["worldData"]["expansions"] or []
-    except Exception as e:
-        print(f"raids: zone list failed ({type(e).__name__}: {e}); using raids.json zones")
-        return
-    print("raids: expansions on this site: " + "; ".join(f"{x['id']} {x['name']} ({len(x.get('zones') or [])} zones)"
-                                                     for x in exps))
     known = {r[0] for r in db.execute("SELECT zone FROM wcl_zones")}
     for x in exps:
         if "forever" not in (x.get("name") or "").lower():
@@ -204,7 +212,6 @@ def discover_zones(db: sqlite3.Connection, api: Api, c: dict) -> None:
             if z["id"] not in known:
                 print(f"raids: new Forever zone {z['id']} {z['name']}")
             db.execute("INSERT OR REPLACE INTO wcl_zones VALUES (?, ?)", (z["id"], z["name"]))
-    set_state(db, "zones_checked", int(time.time()))
 
 
 def fetch_window(db: sqlite3.Connection, api: Api, zone: int, t0: float, t1: float, pages: list[int]) -> bool | None:
@@ -265,8 +272,22 @@ def collect(db: sqlite3.Connection) -> int:
     if os.environ.get("RAIDS_FORCE") != "1" and now - float(state(db, "last_run", "0")) < c["min_interval_minutes"] * 60:
         print("raids: ran less than an hour ago, skipping.")
         return 0
+    # Schema 2: the first live run stored retail reports from www.warcraftlogs.com, so start clean once.
+    if state(db, "schema") != "2":
+        for t in ("wcl_reports", "wcl_hourly", "wcl_daily", "wcl_zones"):
+            db.execute(f"DELETE FROM {t}")
+        db.execute("DELETE FROM wcl_state")
+        set_state(db, "schema", "2")
+        db.commit()
     api = Api(c, cid, secret)
-    discover_zones(db, api, c)
+    exps = api.select(c["zones"])
+    if exps is None:
+        print("raids: WARNING no Warcraft Logs address serves WoW Forever zones; nothing collected. "
+              "See the lines above for what each address answered.")
+        set_state(db, "last_run", int(now))
+        db.commit()
+        return 0
+    discover_zones(db, exps, c)
     zones = [r[0] for r in db.execute("SELECT zone FROM wcl_zones ORDER BY zone")]
     before = db.execute("SELECT COUNT(*) FROM wcl_reports").fetchone()[0]
     pages = [c["max_pages_per_run"]]
