@@ -663,6 +663,78 @@ async function bootImpact() {
   });
 }
 
+// ---------- raid activity (Warcraft Logs) ----------
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const howLabel = (k) => { const h = k % 24; return `${DAYS[Math.floor(k / 24)]} ${(h % 12) || 12} ${h < 12 ? "AM" : "PM"}`; };
+const hourLabel = (k) => howLabel(k).split(" ").slice(1).join(" ");
+
+async function bootRaids() {
+  let R;
+  try {
+    const r = await fetch("data/raids.json", { cache: "no-cache" });
+    if (!r.ok) return;
+    R = await r.json();
+  } catch { return; }
+  if (!R.daily || !R.daily.length) return;
+  document.getElementById("raids").hidden = false;
+  const age = (Date.now() / 1000 - R.last_run) / 3600;
+  document.getElementById("wl-sub").textContent =
+    `Public WoW Forever raid logs on Warcraft Logs (${Object.values(R.zones).join(", ")}). Every log is a raid group that just used flasks and potions, ` +
+    `so this shows when consumable demand peaks. Times are US Eastern.` + (R.backfilling ? " Still loading history." : "") +
+    (age > 6 ? ` Last update ${Math.round(age)}h ago.` : "");
+  const yest = R.daily.filter((d) => d[0] < new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" }));
+  const y = yest[yest.length - 1];
+  document.getElementById("wl-stats").innerHTML = (y ? `Yesterday <b>${y[1].toLocaleString()}</b> raid logs from ${y[2].toLocaleString()} guilds` : "") +
+    (R.base ? ` · 14-day average ${R.base.toLocaleString()}` : "") +
+    (R.trend !== null ? ` · last 7 days <span class="${pctCls(R.trend)}">${pctTxt(R.trend)}</span> vs the week before` : "") +
+    (R.surge ? ` · last 24h ${R.surge.n.toLocaleString()} (<span class="${pctCls((R.surge.ratio - 1) * 100)}">${R.surge.ratio.toFixed(2)}x</span> the same time ${R.surge.weeks > 1 ? "the last 2 weeks" : "last week"})` : "") +
+    (R.peaks.length ? `<br>Raid peaks: ${R.peaks.slice(0, 3).map((k) => `${howLabel(k)} (${Math.round(R.how[k])}/h)`).join(", ")}` : "");
+  const max = Math.max(...R.daily.map((d) => d[1]), 1);
+  const lastDay = R.daily[R.daily.length - 1][0];
+  document.getElementById("wl-daily").innerHTML = R.daily.map((d) =>
+    `<div class="${d === R.daily[R.daily.length - 1] && !yest.includes(d) ? "today" : ""}" style="height:${(100 * d[1] / max).toFixed(1)}%" ` +
+    `title="${escapeHtml(d[0])}: ${d[1]} logs, ${d[2]} guilds, ${d[3]} raid hours&#10;${escapeHtml(Object.entries(d[4]).map(([z, n]) => `${z} ${n}`).join(", "))}${d[0] === lastDay && !yest.includes(d) ? " (today so far)" : ""}"></div>`).join("");
+  // Hour-of-week heatmap: raid logs per hour, with the flask price (vs 7-day median) on hover.
+  const hm = Math.max(...R.how.filter((v) => v !== null), 1);
+  const fl = (R.groups.Flask || {}).prof || [];
+  let h = `<table class="heat"><tr><th class="d"></th>` + Array.from({ length: 24 }, (_, i) => `<th>${i % 3 === 0 ? hourLabel(i).replace(" ", "") : ""}</th>`).join("") + `</tr>`;
+  for (let d = 0; d < 7; d++) {
+    h += `<tr><th class="d">${DAYS[d]}</th>`;
+    for (let i = 0; i < 24; i++) {
+      const k = d * 24 + i, v = R.how[k];
+      const a = v === null ? 0 : 0.08 + 0.92 * v / hm;
+      h += `<td style="background:rgba(217,164,65,${a.toFixed(2)})" title="${howLabel(k)}: ${v === null ? "no data" : v.toFixed(1) + " raid logs/h"}` +
+        `${fl[k] !== null && fl[k] !== undefined ? `, flasks ${pctTxt(fl[k])} vs 7-day median` : ""}"></td>`;
+    }
+    h += `</tr>`;
+  }
+  document.getElementById("wl-heat").innerHTML = h + `</table><div class="muted small-text">When raids start, last 28 days (darker = more). Hover for flask prices at that hour.</div>`;
+  document.getElementById("wl-groups").innerHTML = `<table class="impact"><thead><tr><th>Group</th><th>Cheapest 3h (buy)</th><th>Dearest 3h (sell)</th>` +
+    `<th>6h before vs after raids</th><th>Best lag</th><th>Daily model</th></tr></thead><tbody>` +
+    Object.entries(R.groups).map(([g, x]) => {
+      const dm = x.daily || {};
+      if (x.buy === undefined || x.buy === null) return `<tr><td>${GROUP_PL[g] || g}</td><td colspan="5" class="muted">Not enough price history since raids began yet.</td></tr>`;
+      return `<tr><td>${GROUP_PL[g] || g}</td>` +
+        `<td>${howLabel(x.buy)}-${hourLabel((x.buy + 3) % 168)} <span class="${pctCls(x.buy_v)}">${pctTxt(x.buy_v)}</span></td>` +
+        `<td>${howLabel(x.sell)}-${hourLabel((x.sell + 3) % 168)} <span class="${pctCls(x.sell_v)}">${pctTxt(x.sell_v)}</span></td>` +
+        `<td><span class="${pctCls(x.pre)}">${x.pre > 0 ? "+" : ""}${x.pre.toFixed(1)}%</span></td>` +
+        `<td title="Hours by which prices trail (+) or lead (-) raid counts, where they line up best">${x.lag === null ? "–" : `${x.lag > 0 ? "+" : ""}${x.lag}h (r ${x.r})`}</td>` +
+        `<td title="Noon-to-noon price change against that evening's raid count, ${dm.n} days">${dm.n ? `r ${dm.r ?? "–"}, ${dm.n} days${dm.level ? ` (${dm.level})` : ""}` : "–"}</td></tr>`;
+    }).join("") + `</tbody></table><div class="muted">Prices are each group's median against its own 7-day median, by hour of the week, over ${Math.round((Object.values(R.groups)[0] || {}).days || 0)} days. ` +
+    `The daily model feeds the forecast below only once it is clear (r 0.3+ over 10+ days).</div>`;
+  document.getElementById("wl-fc").innerHTML = R.forecast.length ? `<b>Next days</b><br>` + R.forecast.map((f) => {
+    const day = new Date(f.day + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+    const gs = Object.entries(f.g).map(([g, v]) => `${GROUP_PL[g] || g} <span class="${pctCls(v)}">${pctTxt(v)}</span>`).join(", ");
+    return `${day}: about ${f.exp.toLocaleString()} raids (<span class="${pctCls(f.vs)}">${pctTxt(f.vs)}</span> vs average)` +
+      (f.so_far !== undefined ? `, ${f.so_far.toLocaleString()} so far` : "") + (gs ? ` ➜ noon-to-noon ${gs}` : "");
+  }).join("<br>") : "";
+  document.getElementById("wl-toggle").addEventListener("click", (e) => {
+    const body = document.getElementById("wl-body");
+    body.hidden = !body.hidden;
+    e.target.textContent = body.hidden ? "Show" : "Hide";
+  });
+}
+
 // ---------- boot ----------
 async function boot() {
   INDEX = await fetch("data/index.json", { cache: "no-cache" }).then((r) => r.json());
@@ -708,7 +780,7 @@ async function boot() {
     history.replaceState(null, "", location.pathname);
   });
   renderTable();
-  await Promise.all([bootReddit(), bootNews(), bootImpact(),
+  await Promise.all([bootReddit(), bootNews(), bootImpact(), bootRaids(),
     fetch("data/extras.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((x) => { EXTRAS = x; }).catch(() => {})]);
   const m = location.hash.match(/item=(\d+)/);
   if (m) openItem(+m[1]);

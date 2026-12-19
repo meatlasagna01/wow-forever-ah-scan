@@ -86,3 +86,12 @@ table.impact td, table.impact th { white-space: normal; }
 table.impact td:last-child { min-width: 320px; }
 table.impact td:not(:last-child), table.impact th:not(:last-child) { white-space: nowrap; }
 .posttip { position: absolute; z-index: 6; pointer-events: none; white-space: nowrap; font-size: 12px; padding: 3px 8px; border-radius: 6px; background: var(--panel); border: 1px solid #b07cff; color: #d8c4ff; }
+
+/* Raid activity panel */
+.rbars { display: flex; align-items: flex-end; gap: 2px; height: 90px; margin: 8px 0 2px; }
+.rbars div { flex: 1; background: var(--accent); opacity: .8; border-radius: 2px 2px 0 0; min-height: 1px; }
+.rbars div.today { opacity: .35; }
+table.heat { border-collapse: collapse; font-size: 10px; margin: 8px 0; width: 100%; table-layout: fixed; }
+table.heat td, table.heat th { padding: 0; height: 14px; border: 1px solid var(--bg); text-align: center; white-space: nowrap; position: static; cursor: default; }
+table.heat th { font-weight: 400; color: var(--muted); }
+table.heat th.d { width: 34px; text-align: left; }

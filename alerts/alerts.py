@@ -264,6 +264,14 @@ def summary(db: sqlite3.Connection, index: dict, preview: bool = False) -> None:
             embeds.append({"title": "📅 Coming up this week", "description": "\n".join(cal), "color": GOLD})
     except Exception as e:  # the calendar must never block the summary
         print(f"WARNING calendar lines failed: {type(e).__name__}: {e}", file=sys.stderr)
+    try:
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "collector"))
+        import raids  # noqa: E402
+        rl = raids.summary_lines(db)
+        if rl:
+            embeds.append({"title": "⚔️ Raid demand (Warcraft Logs)", "description": "\n".join(rl), "color": GOLD})
+    except Exception as e:  # raid lines must never block the summary
+        print(f"WARNING raid lines failed: {type(e).__name__}: {e}", file=sys.stderr)
     local = datetime.now(TZ).strftime("%A %b %-d")
     header = (f"**{'[Preview] ' if preview else ''}Daily AH summary, {local}** · {scope} · "
               f"[open dashboard]({DASH})")
