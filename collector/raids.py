@@ -113,20 +113,28 @@ def set_state(db: sqlite3.Connection, k: str, v) -> None:
 
 # ---------------- collect ----------------
 class Api:
+    """Tries each (API address, token address) pair in raids.json "endpoints" until one answers, then sticks to it."""
+
     def __init__(self, c: dict, cid: str, secret: str):
         self.c = c
-        body = urllib.parse.urlencode({"grant_type": "client_credentials"}).encode()
-        auth = base64.b64encode(f"{cid}:{secret}".encode()).decode()
-        req = urllib.request.Request(c["token_url"], data=body, method="POST",
-                                     headers={"Authorization": f"Basic {auth}", "User-Agent": UA})
-        self.token = json.load(urllib.request.urlopen(req, timeout=30))["access_token"]
+        self.auth = base64.b64encode(f"{cid}:{secret}".encode()).decode()
+        self.tokens: dict[str, str] = {}
+        self.ep: tuple[str, str] | None = None
         self.url = None
         self.limit = self.spent = None
         self.calls = 0
 
-    def _post(self, url: str, query: str, variables: dict | None) -> dict:
+    def token(self, token_url: str) -> str:
+        if token_url not in self.tokens:
+            body = urllib.parse.urlencode({"grant_type": "client_credentials"}).encode()
+            req = urllib.request.Request(token_url, data=body, method="POST",
+                                         headers={"Authorization": f"Basic {self.auth}", "User-Agent": UA})
+            self.tokens[token_url] = json.load(urllib.request.urlopen(req, timeout=30))["access_token"]
+        return self.tokens[token_url]
+
+    def _post(self, url: str, token: str, query: str, variables: dict | None) -> dict:
         req = urllib.request.Request(url, data=json.dumps({"query": query, "variables": variables or {}}).encode(),
-                                     method="POST", headers={"Authorization": f"Bearer {self.token}",
+                                     method="POST", headers={"Authorization": f"Bearer {token}",
                                                              "Content-Type": "application/json", "User-Agent": UA})
         for attempt in range(3):
             try:
@@ -144,18 +152,24 @@ class Api:
         raise RuntimeError("unreachable")
 
     def q(self, query: str, variables: dict | None = None) -> dict:
-        urls = [self.url] if self.url else self.c["api_urls"]
+        eps = [self.ep] if self.ep else [tuple(e) for e in self.c["endpoints"]]
         last = None
-        for url in urls:
+        for url, token_url in eps:
             try:
-                out = self._post(url, query, variables)
+                out = self._post(url, self.token(token_url), query, variables)
             except urllib.error.HTTPError as e:
                 last = e
-                if e.code in (404, 405) and not self.url:
-                    print(f"raids: {url} answered {e.code}, trying the next API address")
+                if e.code in (400, 401, 403, 404, 405) and not self.ep:
+                    print(f"raids: {url} with a token from {token_url} answered {e.code}, trying the next pair")
                     continue
                 raise
-            self.url = url
+            except urllib.error.URLError as e:
+                last = e
+                if not self.ep:
+                    print(f"raids: {url} unreachable ({e.reason}), trying the next pair")
+                    continue
+                raise
+            self.ep, self.url = (url, token_url), url
             self.calls += 1
             if out.get("errors"):
                 raise RuntimeError(f"GraphQL error: {json.dumps(out['errors'])[:400]}")
@@ -280,6 +294,8 @@ def collect(db: sqlite3.Connection) -> int:
           f"points {api.spent}/{api.limit} this hour; history from "
           f"{datetime.fromtimestamp(back, timezone.utc):%Y-%m-%d %H:%M} UTC"
           + ("" if back <= start else " (still backfilling)"))
+    if not db.execute("SELECT 1 FROM wcl_reports LIMIT 1").fetchone():
+        print("raids: WARNING no reports found for any zone. Check the zone ids in raids.json and the API address.")
     if not done:
         print("raids: stopped at the page/points budget; the next run continues.")
     return new
