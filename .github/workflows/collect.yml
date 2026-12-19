@@ -135,7 +135,7 @@ jobs:
           AH_DB: data/ah.sqlite
         # Raid data must never block the price data from being saved. Runs at most once an hour.
         continue-on-error: true
-        timeout-minutes: 3
+        timeout-minutes: 5
         run: python3 collector/raids.py
 
       - name: Build dashboard
