@@ -1,5 +1,5 @@
 {
-  "_comment": "Warcraft Logs raid activity for WoW Forever (collector/raids.py). Zones are Forever raid zone ids; zones the API lists under a Forever expansion are added automatically. endpoints are [API address, token address] pairs tried in order: the first whose zone list has a Forever expansion, or a zone below with the same id and name, is used. Retail, classic, fresh, vanilla and sod were checked on 2026-12-19 and have no Forever zones. The Forever API needs the API client's owner to opt in to the new rate limits at https://forever.warcraftlogs.com/profile.",
+  "_comment": "Warcraft Logs raid activity for WoW Forever (collector/raids.py). Zones are Forever raid zone ids (checked live 2026-12-19: Forever expansion 3001 lists 3000 Dungeons, 3004 Onyxia, 3005 Hyjal, 3006 Barrow Deeps, 3500-3503 complete-raid zones); dungeons are left out; zones the API lists under a Forever expansion are added automatically. endpoints are [API address, token address] pairs tried in order: the first whose zone list has a Forever expansion, or a zone below with the same id and name, is used. Retail, classic, fresh, vanilla and sod were checked on 2026-12-19 and have no Forever zones. The Forever API needs the API client's owner to opt in to the new rate limits at https://forever.warcraftlogs.com/profile.",
   "endpoints": [
     [
       "https://forever.warcraftlogs.com/api/v2/client",
@@ -11,15 +11,15 @@
     ]
   ],
   "zones": {
-    "3001": "Onyxia's Lair",
-    "3002": "Hyjal Summit",
-    "3003": "The Barrow Deeps"
+    "3004": "Onyxia",
+    "3005": "Hyjal Summit",
+    "3006": "Barrow Deeps"
   },
   "auto_zones": true,
   "backfill_from": "2026-12-09T23:00:00Z",
   "rescan_hours": 48,
   "min_interval_minutes": 55,
-  "max_pages_per_run": 60,
+  "max_pages_per_run": 250,
   "max_points_share": 0.5,
   "raw_days": 21,
   "hourly_days": 180,
@@ -31,5 +31,9 @@
     "Elixir",
     "Potion",
     "Herb"
-  ]
+  ],
+  "exclude_zones": [
+    3000
+  ],
+  "time_budget_s": 150
 }

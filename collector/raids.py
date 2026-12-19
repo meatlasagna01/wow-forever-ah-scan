@@ -123,6 +123,7 @@ class Api:
         self.url = None
         self.limit = self.spent = None
         self.calls = 0
+        self.deadline = time.time() + c.get("time_budget_s", 150)
 
     def token(self, token_url: str) -> str:
         if token_url not in self.tokens:
@@ -208,20 +209,28 @@ def discover_zones(db: sqlite3.Connection, exps: list[dict], c: dict) -> None:
     if not c.get("auto_zones"):
         return
     known = {r[0] for r in db.execute("SELECT zone FROM wcl_zones")}
+    skip = set(c.get("exclude_zones", []))
     for x in exps:
         if "forever" not in (x.get("name") or "").lower():
             continue
+        print(f"raids: {x['name']} zones: " + "; ".join(f"{z['id']} {z['name']}" for z in x.get("zones") or []))
         for z in x.get("zones") or []:
+            if z["id"] in skip or "dungeon" in (z.get("name") or "").lower():
+                continue
             if z["id"] not in known:
                 print(f"raids: new Forever zone {z['id']} {z['name']}")
             db.execute("INSERT OR REPLACE INTO wcl_zones VALUES (?, ?)", (z["id"], z["name"]))
 
 
+MAX_PAGE = 25  # Warcraft Logs refuses page 26+ ("until the performance of paginated queries can be improved")
+
+
 def fetch_window(db: sqlite3.Connection, api: Api, zone: int, t0: float, t1: float, pages: list[int]) -> bool | None:
-    """Store every report of `zone` that started in [t0, t1). True when complete, None when the budget ran out."""
+    """Store every report of `zone` that started in [t0, t1). True when complete, None when the budget ran out.
+    A window with more than 25 pages (2,500 reports) is split in half and each half fetched on its own."""
     page, now = 1, int(time.time())
     while True:
-        if pages[0] <= 0 or api.over_budget():
+        if pages[0] <= 0 or api.over_budget() or time.time() > api.deadline:
             return None
         r = api.q(REPORTS_Q, {"z": zone, "s": t0 * 1000, "e": t1 * 1000, "p": page})["reportData"]["reports"]
         pages[0] -= 1
@@ -231,6 +240,13 @@ def fetch_window(db: sqlite3.Connection, api: Api, zone: int, t0: float, t1: flo
                        (x["code"], zone, int(x["startTime"] // 1000), int((x.get("endTime") or x["startTime"]) // 1000),
                         (x.get("guild") or {}).get("id"), now))
         if not r.get("has_more_pages"):
+            return True
+        if page >= MAX_PAGE and t1 - t0 > 600:
+            mid = (t0 + t1) / 2
+            first = fetch_window(db, api, zone, t0, mid, pages)
+            return fetch_window(db, api, zone, mid, t1, pages) if first else first
+        if page >= MAX_PAGE:
+            print(f"raids: over 2,500 reports in 10 minutes in zone {zone}; some were skipped")
             return True
         page += 1
 
