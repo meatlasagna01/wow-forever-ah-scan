@@ -213,13 +213,25 @@ def watch_report(db: sqlite3.Connection, index: dict, preview: bool = False) -> 
     import flips  # noqa: E402
     rows = {r["id"]: r for r in index["items"] if r.get("w")}
     wl = flips.watchlist()
-    plans, mv = {}, {}
-    for x in wl:
+    ids = [x["id"] for x in wl]
+    now_utc = datetime.now(timezone.utc)
+    today = now_utc.astimezone(TZ).replace(tzinfo=None, hour=0, minute=0, second=0, microsecond=0)
+    flips.setup(db)
+    try:
+        flips.backfill(db, ids, now_utc)   # only does work the first time, or after missed days
+        flips.grade(db)
+    except Exception as e:  # the track record must never block the report
+        print(f"WARNING flip grading failed: {type(e).__name__}: {e}", file=sys.stderr)
+    tr = flips.track(db, today)
+    plans = flips.plan_all(db, ids, now_utc)
+    if not preview:
+        flips.save(db, today, plans)
+    mv = {}
+    for i in ids:
         try:
-            plans[x["id"]] = flips.plan_item(db, x["id"])
-            mv[x["id"]] = flips.moves(db, x["id"])
-        except Exception as e:  # one bad item must never block the report
-            print(f"WARNING flip plan for {x['id']} failed: {type(e).__name__}: {e}", file=sys.stderr)
+            mv[i] = flips.moves(db, i)
+        except Exception as e:
+            print(f"WARNING moves for {i} failed: {type(e).__name__}: {e}", file=sys.stderr)
     names = {x["id"]: rows.get(x["id"], {}).get("n") or x["name"] for x in wl}
     weekday = datetime.now(TZ).strftime("%A")
 
@@ -229,11 +241,14 @@ def watch_report(db: sqlite3.Connection, index: dict, preview: bool = False) -> 
     def plan_line(i: int) -> str:
         p, r, m = plans[i], rows.get(i, {}), mv.get(i, {})
         won = round(p["hit"] * p["days"])
-        line = (f"**{lnk(i)}** buy **{flips.window_label(p['buy_h'])}** around {gold(p['buy_at'])}, "
+        tonight = ("" if p["buy_h"] >= flips.REPORT_HOUR else " (tonight)" if p["buy_h"] < 5 else " (tomorrow morning)")
+        line = (f"**{lnk(i)}** buy **{flips.window_label(p['buy_h'])}**{tonight} at or under {gold(p['buy_at'])}, "
                 f"sell **{flips.window_label(p['sell_h'])}** around {gold(p['sell_at'])} · "
-                f"**{p['net'] * 100:+.0f}%** after the 5% cut, worked {won} of {p['days']} days")
+                f"expect **{p['pred'] * 100:+.0f}%** after the 5% cut · history: worked {won} of {p['days']} days")
         if p.get("wnet") is not None:
-            line += f"; past {weekday}s {p['wnet'] * 100:+.0f}% ({p['wwon']} of {p['wdays']} worked)"
+            line += f", {p['wwon']} of {p['wdays']} past {weekday}s"
+        if p.get("rec_n"):
+            line += f" · our picks: {p['rec_won']} of {p['rec_n']} made money"
         extra = []
         now = m.get("price") or r.get("price")
         if now and now <= p["buy_at"]:
@@ -244,8 +259,43 @@ def watch_report(db: sqlite3.Connection, index: dict, preview: bool = False) -> 
             extra.append(f"{m['qty']:,} listed")
         return line + (" · " + ", ".join(extra) if extra else "")
 
+    def result_line(row: tuple) -> str:
+        item, bs, ss, buy_at, sell_at, pred, rb, rs, actual, filled, graded = row
+        bh, sh = int(bs[11:13]), int(ss[11:13])
+        head = f"{lnk(item)} {flips.window_label(bh)} → {flips.window_label(sh)}"
+        if not graded:
+            return f"⏳ {head}: still running"
+        if graded == 2:
+            return f"❔ {head}: no prices in a window"
+        if not filled:
+            return (f"⏸️ {head}: no buy, price stayed above the target ({gold(round(rb))} vs {gold(buy_at)}); "
+                    f"would have been {actual * 100:+.0f}%")
+        mark = "✅" if actual > 0 else "❌"
+        return (f"{mark} {head}: bought {gold(round(rb))}, sold {gold(round(rs))} → **{actual * 100:+.0f}%** "
+                f"(expected {pred * 100:+.0f}%)")
+
     groups = [g for g in dict.fromkeys(x["group"] for x in wl)]
     embeds = []
+    # How the last plan did. Picks graded so far cover the previous days the report ran.
+    prev_day = next((today - timedelta(days=k) for k in range(1, 8) if flips.day_results(db, today - timedelta(days=k))), None)
+    if prev_day:
+        res = flips.day_results(db, prev_day)
+        done = [r for r in res if r[10] == 1 and r[9]]
+        head = f"{prev_day:%A}: {len(res)} picks"
+        if done:
+            head += (f", {len(done)} bought at target, **{sum(r[8] > 0 for r in done)} made money**, "
+                     f"average **{sum(r[8] for r in done) / len(done) * 100:+.1f}%** "
+                     f"(expected {sum(r[5] for r in done) / len(done) * 100:+.1f}%)")
+        skipped = sum(1 for r in res if r[10] == 1 and not r[9])
+        if skipped:
+            head += f", {skipped} skipped (never reached the buy price)"
+        foot = ""
+        if tr["n"]:
+            foot = (f"\nLast {flips.TRACK_DAYS} days: {tr['won']} of {tr['n']} trades made money, average "
+                    f"{tr['avg'] * 100:+.1f}%. Expected profits below are scaled to {tr['calib'] * 100:.0f}% of the "
+                    f"historical swing to match that, items whose picks keep losing are benched, and proven items rank higher.")
+        embeds.append({"title": f"📋 How {prev_day:%A}'s picks did", "color": GOLD,
+                       "description": head + ".\n" + "\n".join(result_line(r) for r in res[:15]) + foot})
     ok_all = [i for i, p in plans.items() if p and p["ok"]]
     if ok_all:
         buy_hours = [plans[i]["buy_h"] for i in ok_all]
@@ -263,10 +313,14 @@ def watch_report(db: sqlite3.Connection, index: dict, preview: bool = False) -> 
         embeds.append({"title": "🕒 When to buy and sell today", "color": GREY,
                        "description": "Not enough hourly history yet for a reliable daily buy and sell pattern."})
     for grp, title in (("Flask", "🎯 Flask flips today"), ("Herb", "🌿 Herb flips today")):
-        ids = [x["id"] for x in wl if x["group"] == grp]
-        ok = sorted([i for i in ids if plans.get(i) and plans[i]["ok"]], key=lambda i: -plans[i]["score"])
-        rest = [i for i in ids if i not in ok]
+        gids = [x["id"] for x in wl if x["group"] == grp]
+        ok = sorted([i for i in gids if plans.get(i) and plans[i]["ok"]], key=lambda i: -plans[i]["score"])
+        benched = [i for i in gids if plans.get(i) and plans[i].get("benched")]
+        rest = [i for i in gids if i not in ok and i not in benched]
         desc = "\n".join(plan_line(i) for i in ok) or "No steady daily swing worth flipping right now."
+        if benched:
+            desc += "\nBenched, recent picks lost money: " + ", ".join(
+                f"{names[i]} ({plans[i]['rec_won']} of {plans[i]['rec_n']})" for i in benched)
         if rest:
             desc += "\nNo reliable daily swing: " + ", ".join(names[i] for i in rest)
         embeds.append({"title": title, "description": desc, "color": GREEN})
