@@ -31,6 +31,7 @@ Writes data/raids_changed when new reports were stored. Without the secrets it d
 Run directly for a text report: python3 collector/raids.py --report [data/ah.sqlite]
 
 Env: AH_DB, WCL_CLIENT_ID, WCL_CLIENT_SECRET, DISCORD_WEBHOOK_URL (optional), RAIDS_FORCE=1 (ignore the interval).
+     The surge alert only goes to Discord with DISCORD_SCOPE=all (default is watchlist-only).
 """
 
 from __future__ import annotations
@@ -603,6 +604,8 @@ def summary_lines(db: sqlite3.Connection) -> list[str]:
 
 def surge_alert(db: sqlite3.Connection) -> None:
     hook = os.environ.get("DISCORD_WEBHOOK_URL", "")
+    if os.environ.get("DISCORD_SCOPE", "watchlist").strip().lower() != "all":
+        return  # watchlist-only Discord: raid timing goes in the daily watchlist report instead
     a = analyze(db)
     if not hook or not a or not a["surge"]:
         return
