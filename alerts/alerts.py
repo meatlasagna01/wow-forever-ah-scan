@@ -221,6 +221,7 @@ def watch_report(db: sqlite3.Connection, index: dict, preview: bool = False) -> 
         except Exception as e:  # one bad item must never block the report
             print(f"WARNING flip plan for {x['id']} failed: {type(e).__name__}: {e}", file=sys.stderr)
     names = {x["id"]: rows.get(x["id"], {}).get("n") or x["name"] for x in wl}
+    weekday = datetime.now(TZ).strftime("%A")
 
     def lnk(i: int) -> str:
         return f"[{names[i]}]({DASH}/#item={i})"
@@ -231,6 +232,8 @@ def watch_report(db: sqlite3.Connection, index: dict, preview: bool = False) -> 
         line = (f"**{lnk(i)}** buy **{flips.window_label(p['buy_h'])}** around {gold(p['buy_at'])}, "
                 f"sell **{flips.window_label(p['sell_h'])}** around {gold(p['sell_at'])} · "
                 f"**{p['net'] * 100:+.0f}%** after the 5% cut, worked {won} of {p['days']} days")
+        if p.get("wnet") is not None:
+            line += f"; past {weekday}s {p['wnet'] * 100:+.0f}% ({p['wwon']} of {p['wdays']} worked)"
         extra = []
         now = m.get("price") or r.get("price")
         if now and now <= p["buy_at"]:
@@ -250,7 +253,8 @@ def watch_report(db: sqlite3.Connection, index: dict, preview: bool = False) -> 
         top_b = max(set(buy_hours), key=buy_hours.count)
         top_s = max(set(sell_hours), key=sell_hours.count)
         early = [i for i in ok_all if 5 <= plans[i]["buy_h"] <= 10]
-        txt = (f"Most common pattern across {len(ok_all)} watchlist items with a steady daily swing: cheapest "
+        txt = (f"Plan for today ({weekday}), from the last {flips.LOOKBACK_DAYS} days with extra weight on past {weekday}s. "
+               f"Most common pattern across {len(ok_all)} watchlist items with a steady swing: cheapest "
                f"**{flips.window_label(top_b)}**, priciest **{flips.window_label(top_s)}** (ET), when most raids run. ")
         txt += (("Early-morning buys work best only for " + ", ".join(lnk(i) for i in early[:6]) + ".")
                 if early else "No item is reliably cheapest in the early morning; mid-to-late afternoon is the dip.")

@@ -28,6 +28,7 @@ MIN_DAYS = 6              # replayable days needed before an item gets a plan
 MIN_NET = float(os.environ.get("FLIP_MIN_NET", "0.03"))   # typical profit after the cut
 MIN_HIT = float(os.environ.get("FLIP_MIN_HIT", "0.6"))    # share of days it made money
 WIN = 2                   # window length, hours
+WEEKDAY_WEEKS = int(os.environ.get("FLIP_WEEKDAY_WEEKS", "8"))  # past same weekdays used for today's plan
 
 
 def hour_label(h: int) -> str:
@@ -61,31 +62,44 @@ def window_price(s: dict[datetime, int], start: datetime) -> float | None:
 
 def plan_item(db: sqlite3.Connection, item: int, now: datetime | None = None) -> dict | None:
     now = now or datetime.now(timezone.utc)
-    s = series(db, item, now - timedelta(days=LOOKBACK_DAYS + 1))
+    s = series(db, item, now - timedelta(days=max(LOOKBACK_DAYS, 7 * WEEKDAY_WEEKS) + 1))
     if len(s) < MIN_DAYS * 18:
         return None
     today = now.astimezone(ET).replace(tzinfo=None, hour=0, minute=0, second=0, microsecond=0)
     days = [today - timedelta(days=i) for i in range(1, LOOKBACK_DAYS + 1)]
+    # Same weekday as today (e.g. the last Sundays), so the plan fits the day it is sent on:
+    # raid nights and weekends move prices differently.
+    wdays = [today - timedelta(days=7 * i) for i in range(1, WEEKDAY_WEEKS + 1)]
+
+    def replay(ds: list[datetime], b: int, gap: int) -> list[float]:
+        out = []
+        for d in ds:
+            bp = window_price(s, d + timedelta(hours=b))
+            sp = window_price(s, d + timedelta(hours=b + gap))
+            if bp and sp:
+                out.append(sp * (1 - AH_CUT) / bp - 1)
+        return out
+
     best = None
     for b in range(24):
-        buys = {d: window_price(s, d + timedelta(hours=b)) for d in days}
         for gap in range(WIN, 13):
-            ratios = []
-            for d in days:
-                bp = buys[d]
-                sp = window_price(s, d + timedelta(hours=b + gap))
-                if bp and sp:
-                    ratios.append(sp * (1 - AH_CUT) / bp - 1)
+            ratios = replay(days, b, gap)
             if len(ratios) < MIN_DAYS:
                 continue
             net = median(ratios)
             hit = sum(r > 0 for r in ratios) / len(ratios)
             score = net * hit
+            wr = replay(wdays, b, gap)
+            wnet = median(wr) if len(wr) >= 2 else None
+            if wnet is not None:
+                # Half the weight on how this window pair did on today's weekday.
+                score = 0.5 * score + 0.5 * wnet * (sum(r > 0 for r in wr) / len(wr))
             if best is None or score > best["score"]:
                 r7 = ratios[:7]   # days are newest first
                 best = {"net7": median(r7), "hit7": sum(r > 0 for r in r7) / len(r7),
                         "item": item, "buy_h": b, "sell_h": (b + gap) % 24, "gap": gap, "net": net, "hit": hit,
-                        "days": len(ratios), "score": score}
+                        "days": len(ratios), "score": score, "wnet": wnet, "wdays": len(wr),
+                        "wwon": sum(r > 0 for r in wr)}
     if not best:
         return None
     # Price targets: today's level (median of the last 24 hours) times how far the buy and sell
@@ -105,7 +119,8 @@ def plan_item(db: sqlite3.Connection, item: int, now: datetime | None = None) ->
     # Sell target is the typical day's gain on top of the buy price, so it matches the profit shown.
     best["sell_at"] = round(best["buy_at"] * (1 + best["net"]) / (1 - AH_CUT))
     # The window pair is picked from all days, so also ask that it still worked over the last week.
-    best["ok"] = best["net"] >= MIN_NET and best["hit"] >= MIN_HIT and best["net7"] > 0
+    best["ok"] = (best["net"] >= MIN_NET and best["hit"] >= MIN_HIT and best["net7"] > 0
+                  and (best["wnet"] is None or best["wnet"] > 0))
     return best
 
 
@@ -139,7 +154,7 @@ def main() -> int:
             continue
         print(f"{x['group']:8} {x['name'][:30]:30} {'OK ' if p['ok'] else '-- '} buy {window_label(p['buy_h']):>14} "
               f"sell {window_label(p['sell_h']):>14}  net {p['net'] * 100:+5.1f}% (7d {p['net7'] * 100:+5.1f}%)  won {p['hit'] * 100:3.0f}% of "
-              f"{p['days']} days  buy~{p['buy_at']} sell~{p['sell_at']}")
+              f"{p['days']} days  same weekday {'-' if p['wnet'] is None else f'{p['wnet'] * 100:+.1f}% ({p['wwon']}/{p['wdays']})'}  buy~{p['buy_at']} sell~{p['sell_at']}")
     return 0
 
 
