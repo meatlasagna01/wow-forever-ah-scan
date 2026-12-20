@@ -20,6 +20,9 @@ Env:
   ALERT_COOLDOWN_HOURS  default 12
   SUMMARY_HOUR          default 9
   SUMMARY_TZ            default America/New_York
+  DISCORD_SCOPE         "watchlist" (default): only watchlist items reach Discord, and the
+                        daily summary is the watchlist report with today's flip plan
+                        (alerts/flips.py). "all": the old all-consumables alerts and summary.
 """
 
 from __future__ import annotations
@@ -46,6 +49,7 @@ TZ = ZoneInfo(os.environ.get("SUMMARY_TZ", "America/New_York"))
 MIN_SAMPLES = 24
 WATCH_MIN_DISC = float(os.environ.get("WATCH_MIN_DISCOUNT", "0.10"))
 WATCH_COOLDOWN_H = float(os.environ.get("WATCH_COOLDOWN_HOURS", "6"))
+WATCH_ONLY = os.environ.get("DISCORD_SCOPE", "watchlist").strip().lower() != "all"
 
 GREEN, RED, GOLD, GREY = 0x2FBF71, 0xE5534B, 0xD9A441, 0x8A92A3
 
@@ -127,7 +131,7 @@ def instant_alerts(db: sqlite3.Connection, index: dict) -> int:
         and r["id"] not in recent
     ]
     hits.sort(key=lambda r: r.get("score") or 0, reverse=True)
-    hits = hits[:10]
+    hits = [] if WATCH_ONLY else hits[:10]
     if watch_hits:
         post({"embeds": [{
             "title": f"⭐ Watchlist: {len(watch_hits)} below normal",
@@ -176,7 +180,148 @@ def moves_24h(db: sqlite3.Connection, latest: str) -> dict[int, int]:
     return dict(db.execute("SELECT item, price FROM prices WHERE snapshot = ?", (row[0],)).fetchall())
 
 
+def pct(v: float | None) -> str:
+    return "–" if v is None else f"{v * 100:+.0f}%"
+
+
+def send_embeds(header: str, embeds: list[dict]) -> None:
+    """Discord caps a message at 6,000 characters across all embeds, so pack embeds into
+    as many messages as needed, and never let one bad message stop the rest."""
+    for e in embeds:
+        e["description"] = clip(e.get("description", ""), 4000)
+    batches, cur, size = [], [], 0
+    for e in embeds:
+        n = len(e.get("title", "")) + len(e["description"])
+        if cur and (size + n > 5500 or len(cur) == 10):
+            batches.append(cur); cur, size = [], 0
+        cur.append(e); size += n
+    if cur:
+        batches.append(cur)
+    failed = 0
+    for i, b in enumerate(batches):
+        try:
+            post({"content": header, "embeds": b} if i == 0 else {"embeds": b})
+        except urllib.error.HTTPError:
+            failed += 1
+    if failed:
+        print(f"summary: {failed} of {len(batches)} messages failed", file=sys.stderr)
+
+
+def watch_report(db: sqlite3.Connection, index: dict, preview: bool = False) -> None:
+    """Daily watchlist-only report: today's flip plan (buy and sell windows in ET) and movements."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import flips  # noqa: E402
+    rows = {r["id"]: r for r in index["items"] if r.get("w")}
+    wl = flips.watchlist()
+    plans, mv = {}, {}
+    for x in wl:
+        try:
+            plans[x["id"]] = flips.plan_item(db, x["id"])
+            mv[x["id"]] = flips.moves(db, x["id"])
+        except Exception as e:  # one bad item must never block the report
+            print(f"WARNING flip plan for {x['id']} failed: {type(e).__name__}: {e}", file=sys.stderr)
+    names = {x["id"]: rows.get(x["id"], {}).get("n") or x["name"] for x in wl}
+    weekday = datetime.now(TZ).strftime("%A")
+
+    def lnk(i: int) -> str:
+        return f"[{names[i]}]({DASH}/#item={i})"
+
+    def plan_line(i: int) -> str:
+        p, r, m = plans[i], rows.get(i, {}), mv.get(i, {})
+        won = round(p["hit"] * p["days"])
+        line = (f"**{lnk(i)}** buy **{flips.window_label(p['buy_h'])}** around {gold(p['buy_at'])}, "
+                f"sell **{flips.window_label(p['sell_h'])}** around {gold(p['sell_at'])} · "
+                f"**{p['net'] * 100:+.0f}%** after the 5% cut, worked {won} of {p['days']} days")
+        if p.get("wnet") is not None:
+            line += f"; past {weekday}s {p['wnet'] * 100:+.0f}% ({p['wwon']} of {p['wdays']} worked)"
+        extra = []
+        now = m.get("price") or r.get("price")
+        if now and now <= p["buy_at"]:
+            extra.append(f"now {gold(now)}, already at buy price")
+        if r.get("sold") is not None:
+            extra.append(f"~{r['sold']:,.0f} sell a day")
+        if m.get("qty") is not None:
+            extra.append(f"{m['qty']:,} listed")
+        return line + (" · " + ", ".join(extra) if extra else "")
+
+    groups = [g for g in dict.fromkeys(x["group"] for x in wl)]
+    embeds = []
+    ok_all = [i for i, p in plans.items() if p and p["ok"]]
+    if ok_all:
+        buy_hours = [plans[i]["buy_h"] for i in ok_all]
+        sell_hours = [plans[i]["sell_h"] for i in ok_all]
+        top_b = max(set(buy_hours), key=buy_hours.count)
+        top_s = max(set(sell_hours), key=sell_hours.count)
+        early = [i for i in ok_all if 5 <= plans[i]["buy_h"] <= 10]
+        txt = (f"Plan for today ({weekday}), from the last {flips.LOOKBACK_DAYS} days with extra weight on past {weekday}s. "
+               f"Most common pattern across {len(ok_all)} watchlist items with a steady swing: cheapest "
+               f"**{flips.window_label(top_b)}**, priciest **{flips.window_label(top_s)}** (ET), when most raids run. ")
+        txt += (("Early-morning buys work best only for " + ", ".join(lnk(i) for i in early[:6]) + ".")
+                if early else "No item is reliably cheapest in the early morning; mid-to-late afternoon is the dip.")
+        embeds.append({"title": "🕒 When to buy and sell today", "description": txt, "color": GOLD})
+    else:
+        embeds.append({"title": "🕒 When to buy and sell today", "color": GREY,
+                       "description": "Not enough hourly history yet for a reliable daily buy and sell pattern."})
+    for grp, title in (("Flask", "🎯 Flask flips today"), ("Herb", "🌿 Herb flips today")):
+        ids = [x["id"] for x in wl if x["group"] == grp]
+        ok = sorted([i for i in ids if plans.get(i) and plans[i]["ok"]], key=lambda i: -plans[i]["score"])
+        rest = [i for i in ids if i not in ok]
+        desc = "\n".join(plan_line(i) for i in ok) or "No steady daily swing worth flipping right now."
+        if rest:
+            desc += "\nNo reliable daily swing: " + ", ".join(names[i] for i in rest)
+        embeds.append({"title": title, "description": desc, "color": GREEN})
+    others = sorted([i for i, p in plans.items() if p and p["ok"]
+                     and next(x["group"] for x in wl if x["id"] == i) not in ("Flask", "Herb")],
+                    key=lambda i: -plans[i]["score"])
+    if others:
+        embeds.append({"title": "🧪 Other watchlist flips today", "color": GREEN,
+                       "description": "\n".join(plan_line(i) for i in others[:8])})
+
+    def move_line(i: int) -> str:
+        m, r = mv.get(i, {}), rows.get(i, {})
+        if not m:
+            return f"{lnk(i)} none listed"
+        vs = ""
+        if r.get("disc") is not None:
+            vs = f" · {abs(r['disc']) * 100:.0f}% {'under' if r['disc'] >= 0 else 'over'} 7d median"
+        return f"{lnk(i)} {gold(m['price'])} · 24h {pct(m.get('d1'))} · 7d {pct(m.get('d7'))}{vs} · {m['qty']:,} listed"
+
+    for grp in groups:
+        ids = [x["id"] for x in wl if x["group"] == grp]
+        if grp not in ("Flask", "Herb"):
+            # Only notable moves for the supply-chain groups, to keep the report short.
+            ids = [i for i in ids if mv.get(i) and abs(mv[i].get("d1") or 0) >= 0.15]
+        if ids:
+            embeds.append({"title": f"📊 {grp}s: price moves" + ("" if grp in ("Flask", "Herb") else " (15%+ in 24h only)"),
+                           "description": "\n".join(move_line(i) for i in ids), "color": GOLD})
+    under = sorted([r for r in rows.values() if r.get("mat") and r.get("price") and r["mat"].get("dump")],
+                   key=lambda r: r["mat"]["r"])
+    if under:
+        embeds.append({
+            "title": "🧪 Listed below material cost (likely dumped: cheap buys)",
+            "description": "\n".join(
+                f"{link(r)} {gold(r['price'])} vs materials {gold(r['mat']['cost'])} ({(1 - r['mat']['r']) * 100:.0f}% under)"
+                for r in under[:10]),
+            "color": GREEN,
+        })
+    try:
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "collector"))
+        import raids  # noqa: E402
+        rl = raids.summary_lines(db)
+        if rl:
+            embeds.append({"title": "⚔️ Raid demand (Warcraft Logs)", "description": "\n".join(rl), "color": GOLD})
+    except Exception as e:  # raid lines must never block the report
+        print(f"WARNING raid lines failed: {type(e).__name__}: {e}", file=sys.stderr)
+    local = datetime.now(TZ).strftime("%A %b %-d")
+    header = (f"**{'[Preview] ' if preview else ''}Daily watchlist report, {local}** · times are "
+              f"{TZ.key.split('/')[-1].replace('_', ' ')} time · prices from the last {flips.LOOKBACK_DAYS} days, "
+              f"not a guarantee · [open dashboard]({DASH})")
+    send_embeds(header, embeds)
+
+
 def summary(db: sqlite3.Connection, index: dict, preview: bool = False) -> None:
+    if WATCH_ONLY:
+        return watch_report(db, index, preview)
     items = [r for r in index["items"] if in_scope(r) and r.get("price")]
     scope = ", ".join(sorted(CATEGORIES)) or "all items"
     embeds = []
@@ -275,26 +420,7 @@ def summary(db: sqlite3.Connection, index: dict, preview: bool = False) -> None:
     local = datetime.now(TZ).strftime("%A %b %-d")
     header = (f"**{'[Preview] ' if preview else ''}Daily AH summary, {local}** · {scope} · "
               f"[open dashboard]({DASH})")
-    # Discord caps a message at 6,000 characters across all embeds, so pack embeds into
-    # as many messages as needed, and never let one bad message stop the rest.
-    for e in embeds:
-        e["description"] = clip(e.get("description", ""), 4000)
-    batches, cur, size = [], [], 0
-    for e in embeds:
-        n = len(e.get("title", "")) + len(e["description"])
-        if cur and (size + n > 5500 or len(cur) == 10):
-            batches.append(cur); cur, size = [], 0
-        cur.append(e); size += n
-    if cur:
-        batches.append(cur)
-    failed = 0
-    for i, b in enumerate(batches):
-        try:
-            post({"content": header, "embeds": b} if i == 0 else {"embeds": b})
-        except urllib.error.HTTPError:
-            failed += 1
-    if failed:
-        print(f"summary: {failed} of {len(batches)} messages failed", file=sys.stderr)
+    send_embeds(header, embeds)
 
 
 def main() -> int:
@@ -306,9 +432,13 @@ def main() -> int:
     db = sqlite3.connect(DB_PATH)
     setup_state(db)
     if test:
-        post({"content": f"✅ Test from AH Flip Scanner. Alerts for **{', '.join(sorted(CATEGORIES))}** will land here. "
-                         f"Rules: ≥{MIN_DISC * 100:.0f}% under 7-day median and ≥{MIN_SOLD:.0f} sold/day, "
-                         f"max once per {COOLDOWN_H:.0f}h per item. Daily summary at {SUMMARY_HOUR}:00 {TZ.key}."})
+        scope = "your watchlist only" if WATCH_ONLY else ", ".join(sorted(CATEGORIES))
+        post({"content": f"✅ Test from AH Flip Scanner. Alerts for **{scope}** will land here. "
+                         + (f"Rule: ≥{WATCH_MIN_DISC * 100:.0f}% under 7-day median, max once per {WATCH_COOLDOWN_H:.0f}h per item. "
+                            if WATCH_ONLY else
+                            f"Rules: ≥{MIN_DISC * 100:.0f}% under 7-day median and ≥{MIN_SOLD:.0f} sold/day, "
+                            f"max once per {COOLDOWN_H:.0f}h per item. ")
+                         + f"Daily report at {SUMMARY_HOUR}:00 {TZ.key}."})
         summary(db, index, preview=True)
         return 0
 

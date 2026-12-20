@@ -27,6 +27,7 @@ token is fetched fresh each run and never stored, because the database is in a p
 Writes data/twitch_changed after a successful poll so the workflow rebuilds the dashboard.
 
 Env: AH_DB (default data/ah.sqlite), DISCORD_WEBHOOK_URL (optional), TWITCH_DRY_RUN=1 (no Discord).
+     DISCORD_SCOPE=watchlist (default): only streams naming a watchlist item alert, no surges; all: everything.
 """
 
 from __future__ import annotations
@@ -292,8 +293,9 @@ def main() -> int:
     state = dict(db.execute("SELECT key, value FROM twitch_state").fetchall())
     wl = json.load(open(os.path.join(ROOT, "watchlist.json"), encoding="utf-8"))["items"]
     names = {x["id"]: x["name"] for x in wl}
+    watch_only = os.environ.get("DISCORD_SCOPE", "watchlist").strip().lower() != "all"
     big = [(s, c) for s, c in new_signal
-           if s["viewer_count"] >= a["min_viewers"]
+           if s["viewer_count"] >= a["min_viewers"] and (c["items"] or not watch_only)
            and now - float(state.get(f"cool:{s['user_id']}", 0)) >= a["streamer_cooldown_hours"] * 3600]
     big.sort(key=lambda x: -x[0]["viewer_count"])
     big = big[:a["max_stream_alerts_per_run"]]
@@ -306,7 +308,7 @@ def main() -> int:
     hist = [(t, json.loads(k).get("farming", [0, 0])[0]) for t, k in past]
     same_hour = [v for t, v in hist if abs(((t - now) / 3600 + 12) % 24 - 12) <= 1.5]
     base = median(same_hour) if len(same_hour) >= 6 else median([v for _, v in hist])
-    if (base is not None and len(hist) >= 12 and farm_now >= a["surge_min_viewers"]
+    if (not watch_only and base is not None and len(hist) >= 12 and farm_now >= a["surge_min_viewers"]
             and farm_now >= a["surge_ratio"] * max(base, 50)
             and now - float(state.get("cool:surge", 0)) >= a["surge_cooldown_hours"] * 3600):
         surge = (farm_now, base, keys.get("farming", [0, 0])[1])

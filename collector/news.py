@@ -18,6 +18,8 @@ Table news_posts keeps every article (a few a day) for NEWS_RETENTION_DAYS (defa
 Writes data/news_changed when anything new was stored, so the workflow rebuilds and saves.
 
 Env: AH_DB (default data/ah.sqlite), DISCORD_WEBHOOK_URL (optional), NEWS_RETENTION_DAYS.
+     DISCORD_SCOPE=watchlist (default) sends only articles naming a watchlist item or with a
+     Medium/High forecast; DISCORD_SCOPE=all restores every economy article.
 """
 
 from __future__ import annotations
@@ -260,6 +262,7 @@ def main() -> int:
     # Discord: new economy articles, plus any article whose forecast has Medium or High confidence.
     # Articles older than alert_max_age_hours are stored but not sent, so the first run doesn't flood.
     webhook = os.environ.get("DISCORD_WEBHOOK_URL")
+    watch_only = os.environ.get("DISCORD_SCOPE", "watchlist").strip().lower() != "all"
     rows = db.execute(
         "SELECT id, src, created, title, link, summary, blue, econ, words, items FROM news_posts "
         "WHERE alerted = 0 AND created >= ? ORDER BY created",
@@ -268,7 +271,11 @@ def main() -> int:
     for r in rows:
         fcs[r[0]] = fc = forecast_for(r[0])
         strong = fc and any(g["level"] in ("Medium", "High") for g in fc["groups"])
-        if r[7] >= cfg["alert_min"] or strong:
+        if watch_only:
+            # Only articles that name a watchlist item or carry a Medium/High forecast for a watchlist group.
+            if json.loads(r[9] or "[]") or strong:
+                pending.append(r)
+        elif r[7] >= cfg["alert_min"] or strong:
             pending.append(r)
     if webhook and pending:
         wl = json.load(open(os.path.join(ROOT, "watchlist.json"), encoding="utf-8"))["items"]
