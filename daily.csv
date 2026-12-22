@@ -44,6 +44,7 @@ item,name,day,price_copper,quantity
 13466,Plaguebloom,2026-11-08,20000,7
 13467,Icecap,2026-11-08,20000,3
 13468,Black Lotus,2026-11-08,450000,4
+16202,Lesser Eternal Essence,2026-11-08,30000,5
 18256,Imbued Vial,2026-11-08,8000,10
 249399,Frilled Lichen,2026-11-08,1750,1315
 3372,Leaded Vial,2026-11-09,46,2403
@@ -67,6 +68,10 @@ item,name,day,price_copper,quantity
 13466,Plaguebloom,2026-11-09,20000,7
 13467,Icecap,2026-11-09,20000,7
 13468,Black Lotus,2026-11-09,450000,14
+14343,Small Brilliant Shard,2026-11-09,80000,8
+14344,Large Brilliant Shard,2026-11-09,150100,1
+16202,Lesser Eternal Essence,2026-11-09,20000,30
+16203,Greater Eternal Essence,2026-11-09,60000,3
 18256,Imbued Vial,2026-11-09,30000,10
 249399,Frilled Lichen,2026-11-09,1667,874
 250332,Cleric's Elixir,2026-11-09,15000,5
@@ -93,6 +98,11 @@ item,name,day,price_copper,quantity
 13466,Plaguebloom,2026-11-10,18997,99
 13467,Icecap,2026-11-10,9949,125
 13468,Black Lotus,2026-11-10,400000,17
+14343,Small Brilliant Shard,2026-11-10,48093,43
+14344,Large Brilliant Shard,2026-11-10,52500,14
+16202,Lesser Eternal Essence,2026-11-10,12000,66
+16203,Greater Eternal Essence,2026-11-10,33500,38
+16204,Illusion Dust,2026-11-10,19900,50
 18256,Imbued Vial,2026-11-10,4550,65
 249399,Frilled Lichen,2026-11-10,2050,1107
 250329,Elixir of the Phalanx,2026-11-10,25000,2
@@ -123,6 +133,11 @@ item,name,day,price_copper,quantity
 13466,Plaguebloom,2026-11-11,7087,415
 13467,Icecap,2026-11-11,3991,339
 13468,Black Lotus,2026-11-11,159999,56
+14343,Small Brilliant Shard,2026-11-11,9999,78
+14344,Large Brilliant Shard,2026-11-11,35075,51
+16202,Lesser Eternal Essence,2026-11-11,6920,217
+16203,Greater Eternal Essence,2026-11-11,27599,93
+16204,Illusion Dust,2026-11-11,11570,213
 18256,Imbued Vial,2026-11-11,4049,60
 248821,Demonsage,2026-11-11,20000,1
 248822,Death Lotus,2026-11-11,352300,1
@@ -158,6 +173,11 @@ item,name,day,price_copper,quantity
 13466,Plaguebloom,2026-11-12,5000,560
 13467,Icecap,2026-11-12,2095,452
 13468,Black Lotus,2026-11-12,280000,72
+14343,Small Brilliant Shard,2026-11-12,5000,81
+14344,Large Brilliant Shard,2026-11-12,26497,82
+16202,Lesser Eternal Essence,2026-11-12,7999,242
+16203,Greater Eternal Essence,2026-11-12,24000,105
+16204,Illusion Dust,2026-11-12,8788,264
 18256,Imbued Vial,2026-11-12,2093,76
 248821,Demonsage,2026-11-12,75080,166
 248822,Death Lotus,2026-11-12,202300,9
@@ -201,7 +221,13 @@ item,name,day,price_copper,quantity
 13466,Plaguebloom,2026-11-13,3249,1976
 13467,Icecap,2026-11-13,1498,976
 13468,Black Lotus,2026-11-13,179090,81
+14343,Small Brilliant Shard,2026-11-13,19400,198
+14344,Large Brilliant Shard,2026-11-13,25595,100
+16202,Lesser Eternal Essence,2026-11-13,6754,430
+16203,Greater Eternal Essence,2026-11-13,18900,235
+16204,Illusion Dust,2026-11-13,4993,425
 18256,Imbued Vial,2026-11-13,2091,81
+20725,Nexus Crystal,2026-11-13,490000,1
 248821,Demonsage,2026-11-13,36998,276
 248822,Death Lotus,2026-11-13,169900,24
 248823,Marefoil,2026-11-13,30000,134
@@ -245,7 +271,13 @@ item,name,day,price_copper,quantity
 13466,Plaguebloom,2026-11-14,3343,1949
 13467,Icecap,2026-11-14,1806,1433
 13468,Black Lotus,2026-11-14,119900,130
+14343,Small Brilliant Shard,2026-11-14,12079,299
+14344,Large Brilliant Shard,2026-11-14,45000,361
+16202,Lesser Eternal Essence,2026-11-14,6495,390
+16203,Greater Eternal Essence,2026-11-14,16998,265
+16204,Illusion Dust,2026-11-14,4587,719
 18256,Imbued Vial,2026-11-14,1590,55
+20725,Nexus Crystal,2026-11-14,489999,6
 248821,Demonsage,2026-11-14,9899,371
 248822,Death Lotus,2026-11-14,165500,32
 248823,Marefoil,2026-11-14,10089,227
@@ -292,7 +324,13 @@ item,name,day,price_copper,quantity
 13468,Black Lotus,2026-11-15,101700,140
 13510,Flask of the Titans,2026-11-15,450000,2
 13512,Flask of Supreme Power,2026-11-15,350000,34
+14343,Small Brilliant Shard,2026-11-15,7496,286
+14344,Large Brilliant Shard,2026-11-15,29998,543
+16202,Lesser Eternal Essence,2026-11-15,6918,596
+16203,Greater Eternal Essence,2026-11-15,18819,252
+16204,Illusion Dust,2026-11-15,3100,1010
 18256,Imbued Vial,2026-11-15,4988,62
+20725,Nexus Crystal,2026-11-15,489998,8
 248821,Demonsage,2026-11-15,5500,686
 248822,Death Lotus,2026-11-15,209900,35
 248823,Marefoil,2026-11-15,6800,426
@@ -342,7 +380,13 @@ item,name,day,price_copper,quantity
 13468,Black Lotus,2026-11-16,104082,189
 13510,Flask of the Titans,2026-11-16,300000,2
 13512,Flask of Supreme Power,2026-11-16,244998,41
+14343,Small Brilliant Shard,2026-11-16,13999,321
+14344,Large Brilliant Shard,2026-11-16,30900,549
+16202,Lesser Eternal Essence,2026-11-16,5900,527
+16203,Greater Eternal Essence,2026-11-16,29755,632
+16204,Illusion Dust,2026-11-16,3070,1120
 18256,Imbued Vial,2026-11-16,4899,82
+20725,Nexus Crystal,2026-11-16,599997,10
 248821,Demonsage,2026-11-16,5023,771
 248822,Death Lotus,2026-11-16,89900,92
 248823,Marefoil,2026-11-16,6608,453
@@ -394,7 +438,13 @@ item,name,day,price_copper,quantity
 13510,Flask of the Titans,2026-11-17,290000,8
 13511,Flask of Distilled Wisdom,2026-11-17,270000,4
 13512,Flask of Supreme Power,2026-11-17,349969,48
+14343,Small Brilliant Shard,2026-11-17,10048,458
+14344,Large Brilliant Shard,2026-11-17,29999,695
+16202,Lesser Eternal Essence,2026-11-17,9924,726
+16203,Greater Eternal Essence,2026-11-17,26999,691
+16204,Illusion Dust,2026-11-17,2793,1181
 18256,Imbued Vial,2026-11-17,2299,120
+20725,Nexus Crystal,2026-11-17,588998,22
 248821,Demonsage,2026-11-17,2750,980
 248822,Death Lotus,2026-11-17,76499,104
 248823,Marefoil,2026-11-17,3699,572
@@ -447,7 +497,13 @@ item,name,day,price_copper,quantity
 13510,Flask of the Titans,2026-11-18,385000,8
 13511,Flask of Distilled Wisdom,2026-11-18,230000,5
 13512,Flask of Supreme Power,2026-11-18,270085,30
+14343,Small Brilliant Shard,2026-11-18,6248,421
+14344,Large Brilliant Shard,2026-11-18,33894,502
+16202,Lesser Eternal Essence,2026-11-18,8398,1186
+16203,Greater Eternal Essence,2026-11-18,23394,477
+16204,Illusion Dust,2026-11-18,3873,2624
 18256,Imbued Vial,2026-11-18,2299,122
+20725,Nexus Crystal,2026-11-18,488096,24
 248821,Demonsage,2026-11-18,3598,1184
 248822,Death Lotus,2026-11-18,141699,108
 248823,Marefoil,2026-11-18,6772,515
@@ -500,7 +556,13 @@ item,name,day,price_copper,quantity
 13510,Flask of the Titans,2026-11-19,279799,21
 13511,Flask of Distilled Wisdom,2026-11-19,220000,25
 13512,Flask of Supreme Power,2026-11-19,260000,78
+14343,Small Brilliant Shard,2026-11-19,7399,375
+14344,Large Brilliant Shard,2026-11-19,29900,578
+16202,Lesser Eternal Essence,2026-11-19,7550,652
+16203,Greater Eternal Essence,2026-11-19,21898,457
+16204,Illusion Dust,2026-11-19,2867,4686
 18256,Imbued Vial,2026-11-19,4599,224
+20725,Nexus Crystal,2026-11-19,445099,28
 248821,Demonsage,2026-11-19,2939,1447
 248822,Death Lotus,2026-11-19,94999,175
 248823,Marefoil,2026-11-19,9400,647
@@ -554,7 +616,13 @@ item,name,day,price_copper,quantity
 13510,Flask of the Titans,2026-11-20,210000,40
 13511,Flask of Distilled Wisdom,2026-11-20,209999,30
 13512,Flask of Supreme Power,2026-11-20,199796,70
+14343,Small Brilliant Shard,2026-11-20,7288,373
+14344,Large Brilliant Shard,2026-11-20,30400,592
+16202,Lesser Eternal Essence,2026-11-20,9099,790
+16203,Greater Eternal Essence,2026-11-20,26400,592
+16204,Illusion Dust,2026-11-20,2578,4917
 18256,Imbued Vial,2026-11-20,4600,396
+20725,Nexus Crystal,2026-11-20,604595,27
 248821,Demonsage,2026-11-20,1999,960
 248822,Death Lotus,2026-11-20,86965,178
 248823,Marefoil,2026-11-20,8010,677
@@ -608,7 +676,13 @@ item,name,day,price_copper,quantity
 13510,Flask of the Titans,2026-11-21,280000,34
 13511,Flask of Distilled Wisdom,2026-11-21,229994,37
 13512,Flask of Supreme Power,2026-11-21,207569,156
+14343,Small Brilliant Shard,2026-11-21,8295,439
+14344,Large Brilliant Shard,2026-11-21,28900,480
+16202,Lesser Eternal Essence,2026-11-21,11544,873
+16203,Greater Eternal Essence,2026-11-21,33498,536
+16204,Illusion Dust,2026-11-21,2293,3093
 18256,Imbued Vial,2026-11-21,3800,211
+20725,Nexus Crystal,2026-11-21,489900,28
 248821,Demonsage,2026-11-21,3897,1148
 248822,Death Lotus,2026-11-21,76564,112
 248823,Marefoil,2026-11-21,3300,386
@@ -662,7 +736,13 @@ item,name,day,price_copper,quantity
 13510,Flask of the Titans,2026-11-22,269700,86
 13511,Flask of Distilled Wisdom,2026-11-22,210000,27
 13512,Flask of Supreme Power,2026-11-22,175869,103
+14343,Small Brilliant Shard,2026-11-22,6999,267
+14344,Large Brilliant Shard,2026-11-22,28799,642
+16202,Lesser Eternal Essence,2026-11-22,11000,805
+16203,Greater Eternal Essence,2026-11-22,32190,508
+16204,Illusion Dust,2026-11-22,2533,3011
 18256,Imbued Vial,2026-11-22,4095,130
+20725,Nexus Crystal,2026-11-22,380000,43
 248821,Demonsage,2026-11-22,1985,1465
 248822,Death Lotus,2026-11-22,98996,157
 248823,Marefoil,2026-11-22,4487,612
@@ -716,7 +796,13 @@ item,name,day,price_copper,quantity
 13510,Flask of the Titans,2026-11-23,190000,63
 13511,Flask of Distilled Wisdom,2026-11-23,150000,63
 13512,Flask of Supreme Power,2026-11-23,187799,154
+14343,Small Brilliant Shard,2026-11-23,6252,269
+14344,Large Brilliant Shard,2026-11-23,28776,690
+16202,Lesser Eternal Essence,2026-11-23,12479,1689
+16203,Greater Eternal Essence,2026-11-23,35855,886
+16204,Illusion Dust,2026-11-23,1900,4299
 18256,Imbued Vial,2026-11-23,8498,106
+20725,Nexus Crystal,2026-11-23,420000,28
 248821,Demonsage,2026-11-23,2699,1394
 248822,Death Lotus,2026-11-23,75000,231
 248823,Marefoil,2026-11-23,2748,757
@@ -771,7 +857,13 @@ item,name,day,price_copper,quantity
 13511,Flask of Distilled Wisdom,2026-11-24,199500,90
 13512,Flask of Supreme Power,2026-11-24,184200,131
 13513,Flask of Chromatic Resistance,2026-11-24,299900,1
+14343,Small Brilliant Shard,2026-11-24,5998,341
+14344,Large Brilliant Shard,2026-11-24,26900,636
+16202,Lesser Eternal Essence,2026-11-24,11950,1211
+16203,Greater Eternal Essence,2026-11-24,34760,1154
+16204,Illusion Dust,2026-11-24,2213,6116
 18256,Imbued Vial,2026-11-24,5286,210
+20725,Nexus Crystal,2026-11-24,450000,27
 248821,Demonsage,2026-11-24,5898,1409
 248822,Death Lotus,2026-11-24,69295,189
 248823,Marefoil,2026-11-24,3021,776
@@ -826,7 +918,13 @@ item,name,day,price_copper,quantity
 13511,Flask of Distilled Wisdom,2026-11-25,179900,97
 13512,Flask of Supreme Power,2026-11-25,188888,104
 13513,Flask of Chromatic Resistance,2026-11-25,259496,28
+14343,Small Brilliant Shard,2026-11-25,5850,298
+14344,Large Brilliant Shard,2026-11-25,31000,673
+16202,Lesser Eternal Essence,2026-11-25,11077,1269
+16203,Greater Eternal Essence,2026-11-25,31497,895
+16204,Illusion Dust,2026-11-25,2206,6223
 18256,Imbued Vial,2026-11-25,4598,152
+20725,Nexus Crystal,2026-11-25,649999,30
 248821,Demonsage,2026-11-25,3722,1854
 248822,Death Lotus,2026-11-25,69099,182
 248823,Marefoil,2026-11-25,3469,911
@@ -881,7 +979,13 @@ item,name,day,price_copper,quantity
 13511,Flask of Distilled Wisdom,2026-11-26,189798,84
 13512,Flask of Supreme Power,2026-11-26,192498,158
 13513,Flask of Chromatic Resistance,2026-11-26,150100,65
+14343,Small Brilliant Shard,2026-11-26,6476,511
+14344,Large Brilliant Shard,2026-11-26,28600,773
+16202,Lesser Eternal Essence,2026-11-26,11799,1955
+16203,Greater Eternal Essence,2026-11-26,35138,1324
+16204,Illusion Dust,2026-11-26,1745,6183
 18256,Imbued Vial,2026-11-26,3580,338
+20725,Nexus Crystal,2026-11-26,560000,36
 248821,Demonsage,2026-11-26,2000,1199
 248822,Death Lotus,2026-11-26,89983,234
 248823,Marefoil,2026-11-26,2631,1302
@@ -936,7 +1040,13 @@ item,name,day,price_copper,quantity
 13511,Flask of Distilled Wisdom,2026-11-27,235097,197
 13512,Flask of Supreme Power,2026-11-27,197599,107
 13513,Flask of Chromatic Resistance,2026-11-27,150000,66
+14343,Small Brilliant Shard,2026-11-27,8554,458
+14344,Large Brilliant Shard,2026-11-27,33050,862
+16202,Lesser Eternal Essence,2026-11-27,11500,1437
+16203,Greater Eternal Essence,2026-11-27,33866,979
+16204,Illusion Dust,2026-11-27,1522,6124
 18256,Imbued Vial,2026-11-27,4498,323
+20725,Nexus Crystal,2026-11-27,580000,61
 248821,Demonsage,2026-11-27,2315,1531
 248822,Death Lotus,2026-11-27,83685,314
 248823,Marefoil,2026-11-27,2998,1024
@@ -991,7 +1101,13 @@ item,name,day,price_copper,quantity
 13511,Flask of Distilled Wisdom,2026-11-28,214478,182
 13512,Flask of Supreme Power,2026-11-28,209887,194
 13513,Flask of Chromatic Resistance,2026-11-28,607600,12
+14343,Small Brilliant Shard,2026-11-28,6017,724
+14344,Large Brilliant Shard,2026-11-28,30000,1288
+16202,Lesser Eternal Essence,2026-11-28,13069,1807
+16203,Greater Eternal Essence,2026-11-28,36000,1324
+16204,Illusion Dust,2026-11-28,1748,6676
 18256,Imbued Vial,2026-11-28,5500,138
+20725,Nexus Crystal,2026-11-28,569986,52
 248821,Demonsage,2026-11-28,2998,1145
 248822,Death Lotus,2026-11-28,74999,339
 248823,Marefoil,2026-11-28,3300,853
@@ -1046,7 +1162,13 @@ item,name,day,price_copper,quantity
 13511,Flask of Distilled Wisdom,2026-11-29,230990,163
 13512,Flask of Supreme Power,2026-11-29,239999,166
 13513,Flask of Chromatic Resistance,2026-11-29,199897,65
+14343,Small Brilliant Shard,2026-11-29,5777,312
+14344,Large Brilliant Shard,2026-11-29,29999,1082
+16202,Lesser Eternal Essence,2026-11-29,12498,2025
+16203,Greater Eternal Essence,2026-11-29,36260,938
+16204,Illusion Dust,2026-11-29,1631,6541
 18256,Imbued Vial,2026-11-29,5777,294
+20725,Nexus Crystal,2026-11-29,702299,49
 248821,Demonsage,2026-11-29,2898,1629
 248822,Death Lotus,2026-11-29,73519,288
 248823,Marefoil,2026-11-29,3854,1191
@@ -1101,7 +1223,13 @@ item,name,day,price_copper,quantity
 13511,Flask of Distilled Wisdom,2026-11-30,213579,113
 13512,Flask of Supreme Power,2026-11-30,247499,174
 13513,Flask of Chromatic Resistance,2026-11-30,154595,46
+14343,Small Brilliant Shard,2026-11-30,5584,295
+14344,Large Brilliant Shard,2026-11-30,30029,1248
+16202,Lesser Eternal Essence,2026-11-30,12112,1434
+16203,Greater Eternal Essence,2026-11-30,35699,1791
+16204,Illusion Dust,2026-11-30,1531,7299
 18256,Imbued Vial,2026-11-30,5300,343
+20725,Nexus Crystal,2026-11-30,615000,80
 248821,Demonsage,2026-11-30,2996,1313
 248822,Death Lotus,2026-11-30,71833,290
 248823,Marefoil,2026-11-30,6003,1293
@@ -1156,7 +1284,13 @@ item,name,day,price_copper,quantity
 13511,Flask of Distilled Wisdom,2026-12-01,334799,94
 13512,Flask of Supreme Power,2026-12-01,265597,147
 13513,Flask of Chromatic Resistance,2026-12-01,184598,34
+14343,Small Brilliant Shard,2026-12-01,5998,420
+14344,Large Brilliant Shard,2026-12-01,30865,1613
+16202,Lesser Eternal Essence,2026-12-01,13991,1803
+16203,Greater Eternal Essence,2026-12-01,35500,1564
+16204,Illusion Dust,2026-12-01,1369,8850
 18256,Imbued Vial,2026-12-01,5392,366
+20725,Nexus Crystal,2026-12-01,660094,45
 248821,Demonsage,2026-12-01,4900,1648
 248822,Death Lotus,2026-12-01,92596,444
 248823,Marefoil,2026-12-01,4752,1035
@@ -1211,7 +1345,13 @@ item,name,day,price_copper,quantity
 13511,Flask of Distilled Wisdom,2026-12-02,359900,67
 13512,Flask of Supreme Power,2026-12-02,368866,199
 13513,Flask of Chromatic Resistance,2026-12-02,290000,55
+14343,Small Brilliant Shard,2026-12-02,9000,441
+14344,Large Brilliant Shard,2026-12-02,30248,1482
+16202,Lesser Eternal Essence,2026-12-02,13400,1574
+16203,Greater Eternal Essence,2026-12-02,38676,1031
+16204,Illusion Dust,2026-12-02,1443,7482
 18256,Imbued Vial,2026-12-02,5225,381
+20725,Nexus Crystal,2026-12-02,683998,38
 248821,Demonsage,2026-12-02,4000,2301
 248822,Death Lotus,2026-12-02,115000,289
 248823,Marefoil,2026-12-02,8400,1438
@@ -1266,7 +1406,13 @@ item,name,day,price_copper,quantity
 13511,Flask of Distilled Wisdom,2026-12-03,349999,141
 13512,Flask of Supreme Power,2026-12-03,358500,281
 13513,Flask of Chromatic Resistance,2026-12-03,250000,51
+14343,Small Brilliant Shard,2026-12-03,5600,436
+14344,Large Brilliant Shard,2026-12-03,29886,1655
+16202,Lesser Eternal Essence,2026-12-03,13559,1282
+16203,Greater Eternal Essence,2026-12-03,44831,1725
+16204,Illusion Dust,2026-12-03,1163,8148
 18256,Imbued Vial,2026-12-03,5224,379
+20725,Nexus Crystal,2026-12-03,660090,124
 248821,Demonsage,2026-12-03,4400,3685
 248822,Death Lotus,2026-12-03,90050,316
 248823,Marefoil,2026-12-03,5564,2197
@@ -1321,7 +1467,13 @@ item,name,day,price_copper,quantity
 13511,Flask of Distilled Wisdom,2026-12-04,342597,173
 13512,Flask of Supreme Power,2026-12-04,310000,383
 13513,Flask of Chromatic Resistance,2026-12-04,180000,43
+14343,Small Brilliant Shard,2026-12-04,5860,438
+14344,Large Brilliant Shard,2026-12-04,28843,1562
+16202,Lesser Eternal Essence,2026-12-04,14600,1768
+16203,Greater Eternal Essence,2026-12-04,43965,1779
+16204,Illusion Dust,2026-12-04,1409,7457
 18256,Imbued Vial,2026-12-04,5100,308
+20725,Nexus Crystal,2026-12-04,684999,124
 248821,Demonsage,2026-12-04,4249,3153
 248822,Death Lotus,2026-12-04,80196,370
 248823,Marefoil,2026-12-04,4200,1641
@@ -1376,7 +1528,13 @@ item,name,day,price_copper,quantity
 13511,Flask of Distilled Wisdom,2026-12-05,320000,227
 13512,Flask of Supreme Power,2026-12-05,314499,270
 13513,Flask of Chromatic Resistance,2026-12-05,179998,38
+14343,Small Brilliant Shard,2026-12-05,9496,570
+14344,Large Brilliant Shard,2026-12-05,28900,1321
+16202,Lesser Eternal Essence,2026-12-05,14366,2214
+16203,Greater Eternal Essence,2026-12-05,40000,1858
+16204,Illusion Dust,2026-12-05,1299,8855
 18256,Imbued Vial,2026-12-05,5500,420
+20725,Nexus Crystal,2026-12-05,680000,72
 248821,Demonsage,2026-12-05,3658,3915
 248822,Death Lotus,2026-12-05,77821,448
 248823,Marefoil,2026-12-05,3939,1276
@@ -1431,7 +1589,13 @@ item,name,day,price_copper,quantity
 13511,Flask of Distilled Wisdom,2026-12-06,310000,233
 13512,Flask of Supreme Power,2026-12-06,334500,269
 13513,Flask of Chromatic Resistance,2026-12-06,205000,44
+14343,Small Brilliant Shard,2026-12-06,6799,849
+14344,Large Brilliant Shard,2026-12-06,28050,1875
+16202,Lesser Eternal Essence,2026-12-06,13500,1843
+16203,Greater Eternal Essence,2026-12-06,39889,1724
+16204,Illusion Dust,2026-12-06,1295,6829
 18256,Imbued Vial,2026-12-06,4999,397
+20725,Nexus Crystal,2026-12-06,654545,59
 248821,Demonsage,2026-12-06,3144,2897
 248822,Death Lotus,2026-12-06,72000,512
 248823,Marefoil,2026-12-06,3700,886
@@ -1486,7 +1650,13 @@ item,name,day,price_copper,quantity
 13511,Flask of Distilled Wisdom,2026-12-07,332296,161
 13512,Flask of Supreme Power,2026-12-07,356990,314
 13513,Flask of Chromatic Resistance,2026-12-07,299700,71
+14343,Small Brilliant Shard,2026-12-07,5392,469
+14344,Large Brilliant Shard,2026-12-07,27400,2273
+16202,Lesser Eternal Essence,2026-12-07,13449,1238
+16203,Greater Eternal Essence,2026-12-07,39669,1713
+16204,Illusion Dust,2026-12-07,1273,6369
 18256,Imbued Vial,2026-12-07,6000,467
+20725,Nexus Crystal,2026-12-07,729900,102
 248821,Demonsage,2026-12-07,3697,3870
 248822,Death Lotus,2026-12-07,80000,333
 248823,Marefoil,2026-12-07,4598,1192
@@ -1541,7 +1711,13 @@ item,name,day,price_copper,quantity
 13511,Flask of Distilled Wisdom,2026-12-08,404999,203
 13512,Flask of Supreme Power,2026-12-08,400000,313
 13513,Flask of Chromatic Resistance,2026-12-08,244999,58
+14343,Small Brilliant Shard,2026-12-08,9064,796
+14344,Large Brilliant Shard,2026-12-08,28470,2416
+16202,Lesser Eternal Essence,2026-12-08,13953,2375
+16203,Greater Eternal Essence,2026-12-08,39800,2094
+16204,Illusion Dust,2026-12-08,1400,7662
 18256,Imbued Vial,2026-12-08,5500,457
+20725,Nexus Crystal,2026-12-08,722900,91
 248821,Demonsage,2026-12-08,4659,3323
 248822,Death Lotus,2026-12-08,94900,502
 248823,Marefoil,2026-12-08,7554,1767
@@ -1596,7 +1772,13 @@ item,name,day,price_copper,quantity
 13511,Flask of Distilled Wisdom,2026-12-09,437098,312
 13512,Flask of Supreme Power,2026-12-09,402900,858
 13513,Flask of Chromatic Resistance,2026-12-09,259597,45
+14343,Small Brilliant Shard,2026-12-09,7290,1040
+14344,Large Brilliant Shard,2026-12-09,27097,2302
+16202,Lesser Eternal Essence,2026-12-09,14288,1860
+16203,Greater Eternal Essence,2026-12-09,42088,2200
+16204,Illusion Dust,2026-12-09,1788,11385
 18256,Imbued Vial,2026-12-09,4853,938
+20725,Nexus Crystal,2026-12-09,559993,267
 248821,Demonsage,2026-12-09,6261,3284
 248822,Death Lotus,2026-12-09,90000,1374
 248823,Marefoil,2026-12-09,8200,2990
@@ -1651,7 +1833,13 @@ item,name,day,price_copper,quantity
 13511,Flask of Distilled Wisdom,2026-12-10,468799,378
 13512,Flask of Supreme Power,2026-12-10,410000,462
 13513,Flask of Chromatic Resistance,2026-12-10,260000,179
+14343,Small Brilliant Shard,2026-12-10,7984,662
+14344,Large Brilliant Shard,2026-12-10,24865,4185
+16202,Lesser Eternal Essence,2026-12-10,15090,2920
+16203,Greater Eternal Essence,2026-12-10,43900,3128
+16204,Illusion Dust,2026-12-10,1700,9322
 18256,Imbued Vial,2026-12-10,5499,701
+20725,Nexus Crystal,2026-12-10,465500,361
 248821,Demonsage,2026-12-10,7650,4806
 248822,Death Lotus,2026-12-10,88000,1378
 248823,Marefoil,2026-12-10,6999,3391
@@ -1670,6 +1858,7 @@ item,name,day,price_copper,quantity
 250348,Elixir of the Whale,2026-12-10,32978,1001
 250350,Elixir of Ferocity,2026-12-10,24697,872
 250351,Elixir of the Grizzly,2026-12-10,36082,1145
+274030,Malleable Essence of Nature,2026-12-10,930000,117
 274273,Flask of Natural Accuracy,2026-12-10,339998,42
 274274,Flask of Natural Aggression,2026-12-10,388590,153
 274275,Flask of Natural Precision,2026-12-10,449995,65
@@ -1710,7 +1899,13 @@ item,name,day,price_copper,quantity
 13511,Flask of Distilled Wisdom,2026-12-11,299095,361
 13512,Flask of Supreme Power,2026-12-11,289999,672
 13513,Flask of Chromatic Resistance,2026-12-11,229999,91
+14343,Small Brilliant Shard,2026-12-11,7567,630
+14344,Large Brilliant Shard,2026-12-11,18722,2730
+16202,Lesser Eternal Essence,2026-12-11,13777,2602
+16203,Greater Eternal Essence,2026-12-11,41440,3147
+16204,Illusion Dust,2026-12-11,1430,11637
 18256,Imbued Vial,2026-12-11,5255,483
+20725,Nexus Crystal,2026-12-11,452711,382
 248821,Demonsage,2026-12-11,6695,6723
 248822,Death Lotus,2026-12-11,42097,2437
 248823,Marefoil,2026-12-11,4594,4081
@@ -1729,6 +1924,7 @@ item,name,day,price_copper,quantity
 250348,Elixir of the Whale,2026-12-11,34399,1200
 250350,Elixir of Ferocity,2026-12-11,27998,192
 250351,Elixir of the Grizzly,2026-12-11,19996,2497
+274030,Malleable Essence of Nature,2026-12-11,696969,231
 274273,Flask of Natural Accuracy,2026-12-11,292300,126
 274274,Flask of Natural Aggression,2026-12-11,359999,274
 274275,Flask of Natural Precision,2026-12-11,389000,149
@@ -1769,7 +1965,13 @@ item,name,day,price_copper,quantity
 13511,Flask of Distilled Wisdom,2026-12-12,294975,437
 13512,Flask of Supreme Power,2026-12-12,284779,614
 13513,Flask of Chromatic Resistance,2026-12-12,170000,205
+14343,Small Brilliant Shard,2026-12-12,13549,474
+14344,Large Brilliant Shard,2026-12-12,17000,2410
+16202,Lesser Eternal Essence,2026-12-12,13093,2901
+16203,Greater Eternal Essence,2026-12-12,37250,2379
+16204,Illusion Dust,2026-12-12,1450,6672
 18256,Imbued Vial,2026-12-12,4650,479
+20725,Nexus Crystal,2026-12-12,450000,314
 248821,Demonsage,2026-12-12,8640,5065
 248822,Death Lotus,2026-12-12,41300,2099
 248823,Marefoil,2026-12-12,6833,4108
@@ -1788,6 +1990,7 @@ item,name,day,price_copper,quantity
 250348,Elixir of the Whale,2026-12-12,21111,1155
 250350,Elixir of Ferocity,2026-12-12,22794,1074
 250351,Elixir of the Grizzly,2026-12-12,22210,2149
+274030,Malleable Essence of Nature,2026-12-12,898725,155
 274273,Flask of Natural Accuracy,2026-12-12,199900,184
 274274,Flask of Natural Aggression,2026-12-12,269998,180
 274275,Flask of Natural Precision,2026-12-12,260050,161
@@ -1828,7 +2031,13 @@ item,name,day,price_copper,quantity
 13511,Flask of Distilled Wisdom,2026-12-13,339040,410
 13512,Flask of Supreme Power,2026-12-13,316799,469
 13513,Flask of Chromatic Resistance,2026-12-13,189500,85
+14343,Small Brilliant Shard,2026-12-13,9991,1198
+14344,Large Brilliant Shard,2026-12-13,20499,2248
+16202,Lesser Eternal Essence,2026-12-13,11720,1802
+16203,Greater Eternal Essence,2026-12-13,32371,3289
+16204,Illusion Dust,2026-12-13,1496,8640
 18256,Imbued Vial,2026-12-13,3945,381
+20725,Nexus Crystal,2026-12-13,565555,201
 248821,Demonsage,2026-12-13,15597,5894
 248822,Death Lotus,2026-12-13,30848,1616
 248823,Marefoil,2026-12-13,9154,3136
@@ -1847,6 +2056,7 @@ item,name,day,price_copper,quantity
 250348,Elixir of the Whale,2026-12-13,34825,488
 250350,Elixir of Ferocity,2026-12-13,22569,949
 250351,Elixir of the Grizzly,2026-12-13,20997,1379
+274030,Malleable Essence of Nature,2026-12-13,990000,163
 274273,Flask of Natural Accuracy,2026-12-13,264700,150
 274274,Flask of Natural Aggression,2026-12-13,467500,102
 274275,Flask of Natural Precision,2026-12-13,247800,102
@@ -1887,7 +2097,13 @@ item,name,day,price_copper,quantity
 13511,Flask of Distilled Wisdom,2026-12-14,360000,260
 13512,Flask of Supreme Power,2026-12-14,356864,451
 13513,Flask of Chromatic Resistance,2026-12-14,229999,115
+14343,Small Brilliant Shard,2026-12-14,5599,713
+14344,Large Brilliant Shard,2026-12-14,18284,1894
+16202,Lesser Eternal Essence,2026-12-14,11205,2551
+16203,Greater Eternal Essence,2026-12-14,32399,2392
+16204,Illusion Dust,2026-12-14,1892,11046
 18256,Imbued Vial,2026-12-14,4749,174
+20725,Nexus Crystal,2026-12-14,495000,158
 248821,Demonsage,2026-12-14,18789,3968
 248822,Death Lotus,2026-12-14,31050,1245
 248823,Marefoil,2026-12-14,12223,3766
@@ -1906,6 +2122,7 @@ item,name,day,price_copper,quantity
 250348,Elixir of the Whale,2026-12-14,34420,710
 250350,Elixir of Ferocity,2026-12-14,27400,527
 250351,Elixir of the Grizzly,2026-12-14,26723,1629
+274030,Malleable Essence of Nature,2026-12-14,909900,107
 274273,Flask of Natural Accuracy,2026-12-14,299887,123
 274274,Flask of Natural Aggression,2026-12-14,439772,162
 274275,Flask of Natural Precision,2026-12-14,309997,91
@@ -1946,7 +2163,13 @@ item,name,day,price_copper,quantity
 13511,Flask of Distilled Wisdom,2026-12-15,386200,308
 13512,Flask of Supreme Power,2026-12-15,383932,439
 13513,Flask of Chromatic Resistance,2026-12-15,229090,99
+14343,Small Brilliant Shard,2026-12-15,7260,829
+14344,Large Brilliant Shard,2026-12-15,18000,1680
+16202,Lesser Eternal Essence,2026-12-15,11492,2597
+16203,Greater Eternal Essence,2026-12-15,32011,2334
+16204,Illusion Dust,2026-12-15,1652,10410
 18256,Imbued Vial,2026-12-15,5489,285
+20725,Nexus Crystal,2026-12-15,600030,255
 248821,Demonsage,2026-12-15,19086,4005
 248822,Death Lotus,2026-12-15,21500,1576
 248823,Marefoil,2026-12-15,16000,2865
@@ -1965,6 +2188,7 @@ item,name,day,price_copper,quantity
 250348,Elixir of the Whale,2026-12-15,28226,451
 250350,Elixir of Ferocity,2026-12-15,26279,593
 250351,Elixir of the Grizzly,2026-12-15,21799,1455
+274030,Malleable Essence of Nature,2026-12-15,931010,104
 274273,Flask of Natural Accuracy,2026-12-15,359886,159
 274274,Flask of Natural Aggression,2026-12-15,439700,114
 274275,Flask of Natural Precision,2026-12-15,394094,103
@@ -2005,7 +2229,13 @@ item,name,day,price_copper,quantity
 13511,Flask of Distilled Wisdom,2026-12-16,369900,466
 13512,Flask of Supreme Power,2026-12-16,362949,588
 13513,Flask of Chromatic Resistance,2026-12-16,209999,52
+14343,Small Brilliant Shard,2026-12-16,5950,687
+14344,Large Brilliant Shard,2026-12-16,18799,1779
+16202,Lesser Eternal Essence,2026-12-16,11000,2393
+16203,Greater Eternal Essence,2026-12-16,31790,2280
+16204,Illusion Dust,2026-12-16,1596,6731
 18256,Imbued Vial,2026-12-16,4999,458
+20725,Nexus Crystal,2026-12-16,483862,280
 248821,Demonsage,2026-12-16,24500,2740
 248822,Death Lotus,2026-12-16,20001,1729
 248823,Marefoil,2026-12-16,16545,1888
@@ -2024,6 +2254,7 @@ item,name,day,price_copper,quantity
 250348,Elixir of the Whale,2026-12-16,26500,883
 250350,Elixir of Ferocity,2026-12-16,21586,461
 250351,Elixir of the Grizzly,2026-12-16,24095,1483
+274030,Malleable Essence of Nature,2026-12-16,729944,260
 274273,Flask of Natural Accuracy,2026-12-16,409054,131
 274274,Flask of Natural Aggression,2026-12-16,485000,134
 274275,Flask of Natural Precision,2026-12-16,379096,127
@@ -2064,7 +2295,13 @@ item,name,day,price_copper,quantity
 13511,Flask of Distilled Wisdom,2026-12-17,369989,336
 13512,Flask of Supreme Power,2026-12-17,359888,426
 13513,Flask of Chromatic Resistance,2026-12-17,219855,46
+14343,Small Brilliant Shard,2026-12-17,7000,710
+14344,Large Brilliant Shard,2026-12-17,19897,1555
+16202,Lesser Eternal Essence,2026-12-17,10997,2516
+16203,Greater Eternal Essence,2026-12-17,31573,1360
+16204,Illusion Dust,2026-12-17,2122,3896
 18256,Imbued Vial,2026-12-17,5000,285
+20725,Nexus Crystal,2026-12-17,390000,472
 248821,Demonsage,2026-12-17,27499,2462
 248822,Death Lotus,2026-12-17,18955,1415
 248823,Marefoil,2026-12-17,19500,1941
@@ -2083,6 +2320,7 @@ item,name,day,price_copper,quantity
 250348,Elixir of the Whale,2026-12-17,26484,955
 250350,Elixir of Ferocity,2026-12-17,19899,391
 250351,Elixir of the Grizzly,2026-12-17,18400,2138
+274030,Malleable Essence of Nature,2026-12-17,599995,425
 274273,Flask of Natural Accuracy,2026-12-17,429899,119
 274274,Flask of Natural Aggression,2026-12-17,610000,171
 274275,Flask of Natural Precision,2026-12-17,410000,124
@@ -2123,7 +2361,13 @@ item,name,day,price_copper,quantity
 13511,Flask of Distilled Wisdom,2026-12-18,229915,536
 13512,Flask of Supreme Power,2026-12-18,209997,729
 13513,Flask of Chromatic Resistance,2026-12-18,150035,93
+14343,Small Brilliant Shard,2026-12-18,5821,464
+14344,Large Brilliant Shard,2026-12-18,19999,1273
+16202,Lesser Eternal Essence,2026-12-18,12401,4042
+16203,Greater Eternal Essence,2026-12-18,36588,2540
+16204,Illusion Dust,2026-12-18,1954,6408
 18256,Imbued Vial,2026-12-18,5469,522
+20725,Nexus Crystal,2026-12-18,380000,381
 248821,Demonsage,2026-12-18,16000,4377
 248822,Death Lotus,2026-12-18,18000,2967
 248823,Marefoil,2026-12-18,13224,2120
@@ -2142,6 +2386,7 @@ item,name,day,price_copper,quantity
 250348,Elixir of the Whale,2026-12-18,14481,1096
 250350,Elixir of Ferocity,2026-12-18,15579,706
 250351,Elixir of the Grizzly,2026-12-18,12400,2166
+274030,Malleable Essence of Nature,2026-12-18,450080,270
 274273,Flask of Natural Accuracy,2026-12-18,232200,145
 274274,Flask of Natural Aggression,2026-12-18,414079,187
 274275,Flask of Natural Precision,2026-12-18,250000,153
@@ -2182,7 +2427,13 @@ item,name,day,price_copper,quantity
 13511,Flask of Distilled Wisdom,2026-12-19,193700,520
 13512,Flask of Supreme Power,2026-12-19,182000,779
 13513,Flask of Chromatic Resistance,2026-12-19,126929,195
+14343,Small Brilliant Shard,2026-12-19,6900,341
+14344,Large Brilliant Shard,2026-12-19,20790,1859
+16202,Lesser Eternal Essence,2026-12-19,11948,2113
+16203,Greater Eternal Essence,2026-12-19,35000,2350
+16204,Illusion Dust,2026-12-19,2389,5884
 18256,Imbued Vial,2026-12-19,4998,250
+20725,Nexus Crystal,2026-12-19,430000,365
 248821,Demonsage,2026-12-19,18549,3986
 248822,Death Lotus,2026-12-19,10900,2225
 248823,Marefoil,2026-12-19,19998,2303
@@ -2201,6 +2452,7 @@ item,name,day,price_copper,quantity
 250348,Elixir of the Whale,2026-12-19,14486,915
 250350,Elixir of Ferocity,2026-12-19,11795,464
 250351,Elixir of the Grizzly,2026-12-19,12490,1766
+274030,Malleable Essence of Nature,2026-12-19,613349,252
 274273,Flask of Natural Accuracy,2026-12-19,299900,129
 274274,Flask of Natural Aggression,2026-12-19,428092,212
 274275,Flask of Natural Precision,2026-12-19,285039,104
@@ -2241,7 +2493,13 @@ item,name,day,price_copper,quantity
 13511,Flask of Distilled Wisdom,2026-12-20,189000,596
 13512,Flask of Supreme Power,2026-12-20,171587,869
 13513,Flask of Chromatic Resistance,2026-12-20,119495,165
+14343,Small Brilliant Shard,2026-12-20,13600,592
+14344,Large Brilliant Shard,2026-12-20,20714,1780
+16202,Lesser Eternal Essence,2026-12-20,12500,2937
+16203,Greater Eternal Essence,2026-12-20,34074,2988
+16204,Illusion Dust,2026-12-20,2200,9316
 18256,Imbued Vial,2026-12-20,5450,597
+20725,Nexus Crystal,2026-12-20,430000,199
 248821,Demonsage,2026-12-20,17500,2595
 248822,Death Lotus,2026-12-20,13998,3021
 248823,Marefoil,2026-12-20,17095,2627
@@ -2260,6 +2518,7 @@ item,name,day,price_copper,quantity
 250348,Elixir of the Whale,2026-12-20,13865,793
 250350,Elixir of Ferocity,2026-12-20,14998,1429
 250351,Elixir of the Grizzly,2026-12-20,11990,1556
+274030,Malleable Essence of Nature,2026-12-20,670000,135
 274273,Flask of Natural Accuracy,2026-12-20,300098,260
 274274,Flask of Natural Aggression,2026-12-20,399999,213
 274275,Flask of Natural Precision,2026-12-20,320000,145
@@ -2300,7 +2559,13 @@ item,name,day,price_copper,quantity
 13511,Flask of Distilled Wisdom,2026-12-21,191000,619
 13512,Flask of Supreme Power,2026-12-21,178571,744
 13513,Flask of Chromatic Resistance,2026-12-21,105048,30
+14343,Small Brilliant Shard,2026-12-21,13586,804
+14344,Large Brilliant Shard,2026-12-21,21355,2394
+16202,Lesser Eternal Essence,2026-12-21,11884,2455
+16203,Greater Eternal Essence,2026-12-21,32800,2192
+16204,Illusion Dust,2026-12-21,2267,5164
 18256,Imbued Vial,2026-12-21,4900,648
+20725,Nexus Crystal,2026-12-21,424999,326
 248821,Demonsage,2026-12-21,21098,4265
 248822,Death Lotus,2026-12-21,7998,2524
 248823,Marefoil,2026-12-21,18750,2024
@@ -2319,6 +2584,7 @@ item,name,day,price_copper,quantity
 250348,Elixir of the Whale,2026-12-21,15499,1439
 250350,Elixir of Ferocity,2026-12-21,9089,762
 250351,Elixir of the Grizzly,2026-12-21,12700,937
+274030,Malleable Essence of Nature,2026-12-21,694999,227
 274273,Flask of Natural Accuracy,2026-12-21,310098,120
 274274,Flask of Natural Aggression,2026-12-21,448499,228
 274275,Flask of Natural Precision,2026-12-21,340147,207
@@ -2359,7 +2625,13 @@ item,name,day,price_copper,quantity
 13511,Flask of Distilled Wisdom,2026-12-22,192398,311
 13512,Flask of Supreme Power,2026-12-22,197755,428
 13513,Flask of Chromatic Resistance,2026-12-22,179991,60
+14343,Small Brilliant Shard,2026-12-22,7900,877
+14344,Large Brilliant Shard,2026-12-22,19506,2316
+16202,Lesser Eternal Essence,2026-12-22,11350,2514
+16203,Greater Eternal Essence,2026-12-22,33500,2377
+16204,Illusion Dust,2026-12-22,2307,8979
 18256,Imbued Vial,2026-12-22,5197,78
+20725,Nexus Crystal,2026-12-22,469994,144
 248821,Demonsage,2026-12-22,20249,3279
 248822,Death Lotus,2026-12-22,8099,2126
 248823,Marefoil,2026-12-22,20076,95
@@ -2378,6 +2650,7 @@ item,name,day,price_copper,quantity
 250348,Elixir of the Whale,2026-12-22,11500,897
 250350,Elixir of Ferocity,2026-12-22,12435,641
 250351,Elixir of the Grizzly,2026-12-22,12199,863
+274030,Malleable Essence of Nature,2026-12-22,754999,244
 274273,Flask of Natural Accuracy,2026-12-22,289999,67
 274274,Flask of Natural Aggression,2026-12-22,422400,165
 274275,Flask of Natural Precision,2026-12-22,318600,109
