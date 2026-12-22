@@ -818,7 +818,7 @@ async function bootRaids() {
 }
 
 // ---------- tabs ----------
-const TABS = ["market", "signals", "houses", "trades"];
+const TABS = ["market", "flips", "signals", "houses", "trades"];
 let activeTab = null;
 
 function showTab(name) {
@@ -837,11 +837,170 @@ function showTab(name) {
   if (window.$WowheadPower) window.$WowheadPower.refreshLinks();
 }
 
-// #item=<id> opens an item on Market; #market, #signals, #houses, #trades pick a tab.
+// #item=<id> opens an item on Market; #market, #flips, #signals, #houses, #trades pick a tab.
 function route() {
   const m = location.hash.match(/item=(\d+)/);
   if (m) { openItem(+m[1]); return; }
   showTab(location.hash.slice(1));
+}
+
+// ---------- flips today tab ----------
+let FLIPS = null, calDay = null, calGroup = "";
+const CAL_GROUPS = [["", "All"], ["Flask", "Flasks"], ["Elixir", "Elixirs"], ["Potion", "Potions"], ["Herb", "Herbs"], ["other", "Other"]];
+const calGroupOf = (p) => (CAL_GROUPS.some(([k]) => k && k === p.g) ? p.g : "other");
+
+// Plan times are Eastern wall-clock time, whatever time zone the browser is in.
+function etNow() {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/New_York", hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit",
+  }).formatToParts(new Date()).map((x) => [x.type, x.value]));
+  return { day: `${p.year}-${p.month}-${p.day}`, h: +p.hour + p.minute / 60, label: `${+p.hour % 12 || 12}:${p.minute} ${p.hour < 12 ? "AM" : "PM"}` };
+}
+const dayNum = (d) => Date.parse(`${d}T00:00:00Z`) / 86400e3;
+const addDays = (d, n) => new Date((dayNum(d) + n) * 86400e3).toISOString().slice(0, 10);
+const dayName = (d, opts) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", ...opts });
+const etHour = (h) => `${h % 12 || 12} ${h % 24 < 12 ? "AM" : "PM"}`;
+const signed = (x) => `${x > 0 ? "+" : ""}${Math.round(x * 100)}%`;
+
+// Hours from midnight of `day` to an Eastern time stamp (negative = the day before).
+const calHour = (iso, day) => (dayNum(iso.slice(0, 10)) - dayNum(day)) * 24 + +iso.slice(11, 13);
+
+function calBlocks(day) {
+  // One block per side and start hour, holding every item with that window; clipped to the day.
+  const by = new Map();
+  for (const p of FLIPS.picks) {
+    if (calGroup && calGroupOf(p) !== calGroup) continue;
+    for (const side of ["buy", "sell"]) {
+      const start = calHour(p[side], day), end = start + FLIPS.win;
+      if (end <= 0 || start >= 24) continue;
+      const key = `${side}${start}`;
+      if (!by.has(key)) by.set(key, { side, start, end, from: Math.max(0, start), to: Math.min(24, end), picks: [] });
+      by.get(key).picks.push(p);
+    }
+  }
+  const blocks = [...by.values()].sort((a, b) => a.start - b.start || a.side.localeCompare(b.side));
+  // Windows are two hours long, so at most two blocks of a side overlap: two lanes are enough.
+  for (const side of ["buy", "sell"]) {
+    const mine = blocks.filter((b) => b.side === side);
+    const free = [0, 0];
+    for (const b of mine) {
+      b.lane = free[0] <= b.from ? 0 : 1;
+      free[b.lane] = b.to;
+      b.wide = !mine.some((o) => o !== b && o.from < b.to && b.from < o.to);
+    }
+  }
+  return blocks;
+}
+
+function calItem(p, side, day, state) {
+  const row = INDEX.items.find((r) => r.id === p.id);
+  const name = escapeHtml((row && row.n) || p.n || `Item ${p.id}`);
+  const from = p.day < day ? ` <span class="muted">(${dayName(p.day, { weekday: "short" })} pick)</span>` : "";
+  let price, note = "";
+  if (side === "buy") {
+    price = `≤ ${gold(p.buy_at)}`;
+    if (p.reached != null) {
+      note = p.reached ? `<span class="pos">✓ reached, avg ${gold(p.real_buy)}</span>` : `<span class="muted">not reached, avg ${gold(p.real_buy)}</span>`;
+    } else if (state !== "past" && row && row.price) {
+      note = row.price <= p.buy_at ? `<span class="pos">now ${gold(row.price)}, at buy price</span>` : `<span class="muted">now ${gold(row.price)}</span>`;
+    }
+  } else {
+    price = `~ ${gold(p.sell_at)}`;
+    if (p.reached === false) note = `<span class="muted">skipped, buy price not reached</span>`;
+    else if (p.actual != null) note = `<span class="${p.actual > 0 ? "pos" : "neg"}">went for avg ${gold(p.real_sell)}, ${signed(p.actual)}</span>`;
+    else note = `<span class="muted">expect ${signed(p.pred)}</span>` + (state === "now" && row && row.price ? ` <span class="muted">· now ${gold(row.price)}</span>` : "");
+  }
+  return `<a class="cal-item${p.reached === false ? " off" : ""}" href="#item=${p.id}"><span class="cal-name">${name}${from}</span>` +
+    `<b class="cal-price">${price}</b><span class="cal-note">${note}</span></a>`;
+}
+
+function renderFlips() {
+  const now = etNow();
+  if (!calDay) calDay = now.day;
+  const isToday = calDay === now.day;
+  const first = FLIPS.picks.length ? FLIPS.picks.reduce((m, p) => (p.day < m ? p.day : m), now.day) : now.day;
+  document.getElementById("c-prev").disabled = calDay <= first;
+  document.getElementById("c-next").disabled = calDay > now.day;
+  document.getElementById("c-today").disabled = isToday;
+  document.getElementById("c-title").textContent =
+    `${isToday ? "Flips today, " : "Flips, "}${dayName(calDay, { weekday: "long", month: "long", day: "numeric" })}`;
+  document.querySelectorAll("#c-groups button").forEach((b) => b.classList.toggle("on", b.dataset.g === calGroup));
+
+  const blocks = calBlocks(calDay);
+  const stateOf = (b) => (calDay < now.day ? "past" : calDay > now.day ? "next" : now.h >= b.end ? "past" : now.h >= b.start ? "now" : "next");
+  const count = (side) => blocks.filter((b) => b.side === side && (!isToday || stateOf(b) !== "past"))
+    .reduce((n, b) => n + b.picks.filter((p) => !isToday || p.reached !== false).length, 0);
+  const planned = FLIPS.picks.some((p) => p.day === calDay);
+  const sub = [`${count("buy")} ${isToday ? "left " : ""}to buy, ${count("sell")} ${isToday ? "left " : ""}to sell`];
+  if (isToday) {
+    const open = blocks.filter((b) => stateOf(b) === "now"), next = blocks.find((b) => stateOf(b) === "next");
+    if (open.length) sub.push(`open now: ${open.map((b) => `${b.side} until ${etHour(b.end)}`).join(", ")}`);
+    if (next) sub.push(`next: ${next.side} at ${etHour(next.start)}`);
+  }
+  if (FLIPS.preview === calDay) sub.push(`preview, final prices come after ${etHour(FLIPS.report_hour)}`);
+  else if (!planned && calDay >= now.day) sub.push(`only overnight flips so far, this day's picks come after ${etHour(FLIPS.report_hour)}`);
+  document.getElementById("c-sub").textContent = sub.join(" · ");
+
+  const grid = document.getElementById("c-grid");
+  if (!blocks.length) {
+    grid.innerHTML = `<div class="cal-empty muted">No flips ${calGroup ? "of this type " : ""}on this day.</div>`;
+    return;
+  }
+  const h0 = Math.min(8, ...blocks.map((b) => b.from), isToday ? Math.floor(now.h) : 8);
+  const at = (h) => h - h0 + 2; // grid row of an hour (row 1 is the header)
+  const parts = [`<div class="cal-col buy" style="grid-area:1/2/2/4">Buy</div><div class="cal-col sell" style="grid-area:1/4/2/6">Sell</div>`];
+  for (let h = h0; h < 24; h++) parts.push(`<div class="cal-hour" style="grid-area:${at(h)}/1/${at(h) + 1}/6"><span>${etHour(h)}</span></div>`);
+  let lined = !isToday;
+  const line = () => {
+    lined = true;
+    const h = Math.floor(now.h);
+    parts.push(`<div class="cal-now" style="grid-area:${at(h)}/1/${at(h) + 1}/6;--f:${((now.h - h) * 100).toFixed(0)}%"><span>${now.label}</span></div>`);
+  };
+  for (const b of blocks) {
+    if (!lined && b.start > now.h) line();
+    const col = (b.side === "buy" ? 2 : 4) + (b.wide ? 0 : b.lane), st = stateOf(b);
+    parts.push(`<div class="cal-block ${b.side} ${st}" style="grid-area:${at(b.from)}/${col}/${at(b.to)}/${col + (b.wide ? 2 : 1)}">` +
+      `<div class="cal-when"><b>${b.side === "buy" ? "Buy" : "Sell"}</b> ${etHour((b.start + 24) % 24)} to ${etHour(b.end % 24)}${st === "now" ? ` <span class="badge">now</span>` : ""}</div>` +
+      b.picks.map((p) => calItem(p, b.side, calDay, st)).join("") + `</div>`);
+  }
+  if (!lined) line();
+  grid.innerHTML = parts.join("");
+}
+
+async function bootFlips() {
+  try {
+    const r = await fetch("data/flips.json", { cache: "no-cache" });
+    if (!r.ok) throw new Error(r.status);
+    FLIPS = await r.json();
+  } catch {
+    document.getElementById("c-sub").textContent = "The flip plan appears after the next collector run.";
+    document.querySelector(".cal-nav").hidden = true;
+    return;
+  }
+  const have = new Set(FLIPS.picks.map(calGroupOf));
+  document.getElementById("c-groups").innerHTML = CAL_GROUPS.filter(([k]) => !k || have.has(k))
+    .map(([k, l]) => `<button data-g="${k}">${l}</button>`).join("");
+  document.getElementById("c-groups").addEventListener("click", (e) => {
+    if (e.target.dataset.g != null) { calGroup = e.target.dataset.g; renderFlips(); }
+  });
+  const go = (d) => { calDay = d; renderFlips(); };
+  document.getElementById("c-prev").addEventListener("click", () => go(addDays(calDay, -1)));
+  document.getElementById("c-next").addEventListener("click", () => go(addDays(calDay, 1)));
+  document.getElementById("c-today").addEventListener("click", () => go(etNow().day));
+  const t = FLIPS.track;
+  if (t.n) {
+    document.getElementById("c-track").textContent =
+      `Track record, last ${t.days} days: ${t.won} of ${t.n} flips that reached the buy price made money, average ${signed(t.avg)}.`;
+  }
+  renderFlips();
+  // Keep the "now" line and open windows current; follow midnight if the page stays open on today.
+  let seen = etNow().day;
+  setInterval(() => {
+    const d = etNow().day;
+    if (d !== seen && calDay === seen) calDay = d;
+    seen = d;
+    renderFlips();
+  }, 60e3);
 }
 
 // ---------- other houses tab ----------
@@ -981,7 +1140,7 @@ async function boot() {
   });
   renderTable();
   showTab(/item=/.test(location.hash) ? "market" : location.hash.slice(1));
-  await Promise.all([bootReddit(), bootNews(), bootImpact(), bootTwitch(), bootRaids(),
+  await Promise.all([bootFlips(), bootReddit(), bootNews(), bootImpact(), bootTwitch(), bootRaids(),
     fetch("data/extras.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((x) => { EXTRAS = x; }).catch(() => {})]);
   bootHouses();
   bootTrades();
