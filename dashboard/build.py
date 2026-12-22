@@ -443,6 +443,11 @@ def main() -> int:
         print(f"flips: {build_flips(db, out)} picks for today")
     except Exception as e:  # the flip calendar must never block the rest of the dashboard
         print(f"WARNING flip calendar failed: {type(e).__name__}: {e}", file=sys.stderr)
+    try:
+        import addon  # noqa: E402
+        print(f"addon: {addon.build(out)} price targets for the in-game alerts")
+    except Exception as e:  # the addon files must never block the rest of the dashboard
+        print(f"WARNING addon files failed: {type(e).__name__}: {e}", file=sys.stderr)
     n_social = build_social(db, out, watch_names, watch)
     if n_social:
         print(f"social: {n_social} tagged posts/comments in the last 30 days")
