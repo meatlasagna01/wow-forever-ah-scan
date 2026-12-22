@@ -2,7 +2,7 @@
 ## Title: Forever AH Alerts
 ## Notes: Alerts you at the auction house when a watchlist item hits its buy or sell price. It never buys, sells or posts.
 ## Author: wow-forever-ah-scan
-## Version: 1.0.0
+## Version: 1.0.1
 ## SavedVariables: ForeverAHAlertsDB
 
 Targets.lua

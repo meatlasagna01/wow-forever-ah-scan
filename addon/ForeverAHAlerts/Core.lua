@@ -6,7 +6,7 @@
 -- many units are really on sale at that price and to leave out your own auctions.
 local ADDON, ns = ...
 
-local RECHECK = 60        -- seconds between automatic checks while the auction house is open
+local RECHECK = 60        -- seconds between repeat checks, only if turned on with /fah auto
 local QUIET = 20          -- no automatic check within this long of your own search, post or purchase
 local OPEN_DELAY = 1      -- let the auction house window finish its own first requests
 local BROWSE_TIMEOUT = 10
@@ -384,7 +384,7 @@ function ns.tick()
     send(C_AuctionHouse.SendSearchQuery, C_AuctionHouse.MakeItemKey(id), sorts(), false)
     return
   end
-  if db.auto and lastDone and t - lastDone >= RECHECK and t - lastForeign >= QUIET then ns.check() end
+  if db.repeatCheck and lastDone and t - lastDone >= RECHECK and t - lastForeign >= QUIET then ns.check() end
 end
 
 function ns.status()
@@ -430,7 +430,8 @@ function handlers.ADDON_LOADED(name)
   ForeverAHAlertsDB = type(ForeverAHAlertsDB) == "table" and ForeverAHAlertsDB or {}
   db = ForeverAHAlertsDB
   if db.sound == nil then db.sound = true end
-  if db.auto == nil then db.auto = true end
+  -- Off by default, so every check starts with you opening the auction house or clicking.
+  if db.repeatCheck == nil then db.repeatCheck = false end
   if db.show == nil then db.show = true end
   if db.ownedOnly == nil then db.ownedOnly = false end
   db.custom = db.custom or {}
@@ -491,7 +492,7 @@ local function help()
     "/fah buy [item link] 12g50s: alert at or under your own price",
     "/fah sell [item link] 20g: alert at or over your own price",
     "/fah clear [item link]: remove your own prices for an item (or: clear all)",
-    "/fah sound, /fah auto, /fah owned: switch the sound, the check every minute, or sell alerts only for items you have",
+    "/fah sound, /fah auto, /fah owned: switch the sound, the check every minute (off at first), or sell alerts only for items you have",
     "/fah test: show a sample alert",
   }) do DEFAULT_CHAT_FRAME:AddMessage("  " .. l) end
 end
@@ -540,7 +541,7 @@ local function onSlash(msg)
     ns.rebuild()
     ns.refresh()
   elseif cmd == "sound" then toggle("sound", "Alert sound")
-  elseif cmd == "auto" then toggle("auto", "Checking every minute")
+  elseif cmd == "auto" then toggle("repeatCheck", "Checking every minute")
   elseif cmd == "owned" then toggle("ownedOnly", "Sell alerts only for items you have")
   elseif cmd == "test" then
     ns.fire({ { e = { name = "Sample Flask", buy = 350000 }, side = "buy", price = 338000, units = 12, held = 0 } })
