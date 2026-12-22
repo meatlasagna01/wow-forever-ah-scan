@@ -81,6 +81,28 @@
     "9206": [
       "giants elixir",
       "greater strength"
+    ],
+    "20725": [
+      "nexus crystals"
+    ],
+    "274030": [
+      "malleable essences?"
+    ],
+    "14344": [
+      "large brilliant shards",
+      "large brilliants?"
+    ],
+    "14343": [
+      "small brilliant shards",
+      "small brilliants?"
+    ],
+    "16203": [
+      "greater eternal essences",
+      "greater eternals?"
+    ],
+    "16202": [
+      "lesser eternal essences",
+      "lesser eternals?"
     ]
   },
   "groups": {
@@ -101,6 +123,10 @@
     "Potion": [
       "pots",
       "potions?"
+    ],
+    "Enchanting mat": [
+      "enchant(ing|er|ers)? (mats?|materials?)",
+      "disenchant(s|ed|ing)?"
     ]
   },
   "topics": {

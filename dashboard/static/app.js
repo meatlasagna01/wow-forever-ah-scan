@@ -447,7 +447,7 @@ function setupCategories() {
   const unknown = listed.filter((r) => !r.c).length;
   const saved = localStorage.getItem("cat2") ?? (INDEX.watch_count ? WATCH : "Consumable");
   document.getElementById("cat").innerHTML =
-    (INDEX.watch_count ? `<option value="${WATCH}">★ Watchlist: flasks, herbs, elixirs (${INDEX.watch_count})</option>` : "") +
+    (INDEX.watch_count ? `<option value="${WATCH}">★ Watchlist: flasks, herbs, elixirs, enchanting (${INDEX.watch_count})</option>` : "") +
     `<option value="">All categories</option>` +
     countBy(listed, "c").map(([c, n]) => `<option value="${escapeHtml(c)}">${escapeHtml(c)} (${n})</option>`).join("") +
     (unknown ? `<option value="${UNKNOWN}">New Forever items, not categorized (${unknown})</option>` : "");
@@ -658,7 +658,7 @@ async function bootNews() {
 
 // ---------- news price forecasts ----------
 let IMPACT = null;
-const GROUP_PL = { Herb: "Herbs", Flask: "Flasks", Elixir: "Elixirs", Potion: "Potions", Vial: "Vials", Reagent: "Reagents" };
+const GROUP_PL = { Herb: "Herbs", Flask: "Flasks", Elixir: "Elixirs", Potion: "Potions", Vial: "Vials", Reagent: "Reagents", "Enchanting mat": "Enchanting mats" };
 const pctTxt = (x) => (x === null || x === undefined ? "–" : `${x > 0 ? "+" : ""}${Math.round(x)}%`);
 const pctCls = (x) => (x === null || x === undefined || Math.abs(x) < 3 ? "" : x > 0 ? "up" : "down");
 

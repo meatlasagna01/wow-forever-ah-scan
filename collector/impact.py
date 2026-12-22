@@ -52,9 +52,9 @@ CREATE TABLE IF NOT EXISTS impact_meta (k TEXT PRIMARY KEY, v TEXT);
 # Bump when the forecasting method changes: backtest forecasts are then redone with the new method.
 # Live forecasts are kept as they were made, so the live track record stays honest.
 MODEL = "3"
-GROUP_ORDER = ["Herb", "Flask", "Elixir", "Potion", "Vial", "Reagent"]
+GROUP_ORDER = ["Herb", "Flask", "Elixir", "Potion", "Vial", "Reagent", "Enchanting mat"]
 GROUP_PLURAL = {"Herb": "Herbs", "Flask": "Flasks", "Elixir": "Elixirs", "Potion": "Potions", "Vial": "Vials",
-                "Reagent": "Reagents"}
+                "Reagent": "Reagents", "Enchanting mat": "Enchanting mats"}
 # Calendar events (events.json) are forecast once they are this close.
 CALENDAR_AHEAD_DAYS = 14
 
