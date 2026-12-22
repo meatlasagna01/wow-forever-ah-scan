@@ -54,7 +54,8 @@
         "Elixir": "-medium",
         "Potion": "-medium",
         "Vial": "none",
-        "Reagent": "none"
+        "Reagent": "none",
+        "Enchanting mat": "none"
       }
     },
     "herb_supply_down": {
@@ -76,7 +77,8 @@
         "Elixir": "+medium",
         "Potion": "+medium",
         "Vial": "none",
-        "Reagent": "none"
+        "Reagent": "none",
+        "Enchanting mat": "none"
       }
     },
     "consumable_cost_down": {
@@ -95,7 +97,8 @@
         "Elixir": "-strong",
         "Potion": "-medium",
         "Vial": "none",
-        "Reagent": "none"
+        "Reagent": "none",
+        "Enchanting mat": "none"
       }
     },
     "consumable_duration_up": {
@@ -113,7 +116,8 @@
         "Elixir": "-medium",
         "Potion": "-weak",
         "Vial": "none",
-        "Reagent": "none"
+        "Reagent": "none",
+        "Enchanting mat": "none"
       }
     },
     "consumable_vendor": {
@@ -130,7 +134,8 @@
         "Elixir": "-strong",
         "Potion": "-medium",
         "Vial": "none",
-        "Reagent": "none"
+        "Reagent": "none",
+        "Enchanting mat": "none"
       }
     },
     "raid_nerf": {
@@ -150,7 +155,8 @@
         "Elixir": "-weak",
         "Potion": "-weak",
         "Vial": "none",
-        "Reagent": "none"
+        "Reagent": "none",
+        "Enchanting mat": "none"
       }
     },
     "consumable_demand_up": {
@@ -170,7 +176,8 @@
         "Elixir": "+medium",
         "Potion": "+medium",
         "Vial": "+weak",
-        "Reagent": "+weak"
+        "Reagent": "+weak",
+        "Enchanting mat": "+weak"
       }
     },
     "gold_inflow": {
@@ -188,7 +195,8 @@
         "Elixir": "+weak",
         "Potion": "+weak",
         "Vial": "+weak",
-        "Reagent": "+weak"
+        "Reagent": "+weak",
+        "Enchanting mat": "+weak"
       }
     },
     "potion_change": {
@@ -204,7 +212,8 @@
         "Elixir": "none",
         "Potion": "+weak",
         "Vial": "none",
-        "Reagent": "none"
+        "Reagent": "none",
+        "Enchanting mat": "none"
       }
     },
     "gear_buff": {
@@ -221,7 +230,8 @@
         "Elixir": "none",
         "Potion": "none",
         "Vial": "none",
-        "Reagent": "none"
+        "Reagent": "none",
+        "Enchanting mat": "none"
       }
     }
   }

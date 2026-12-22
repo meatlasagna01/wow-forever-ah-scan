@@ -1,5 +1,5 @@
 {
-  "_comment": "Priority items (flasks, herbs, elixirs) plus their supply chain (potions, vials, reagents). Full hourly history is kept forever, gaps are refilled from the API, and they get their own alerts and dashboard view.",
+  "_comment": "Priority items (flasks, herbs, elixirs) plus their supply chain (potions, vials, reagents) and level-60 enchanting materials. Full hourly history is kept forever, gaps are refilled from the API, and they get their own alerts and dashboard view.",
   "items": [
     {
       "id": 274273,
@@ -295,6 +295,41 @@
       "id": 12803,
       "name": "Living Essence",
       "group": "Reagent"
+    },
+    {
+      "id": 20725,
+      "name": "Nexus Crystal",
+      "group": "Enchanting mat"
+    },
+    {
+      "id": 274030,
+      "name": "Malleable Essence of Nature",
+      "group": "Enchanting mat"
+    },
+    {
+      "id": 14344,
+      "name": "Large Brilliant Shard",
+      "group": "Enchanting mat"
+    },
+    {
+      "id": 14343,
+      "name": "Small Brilliant Shard",
+      "group": "Enchanting mat"
+    },
+    {
+      "id": 16203,
+      "name": "Greater Eternal Essence",
+      "group": "Enchanting mat"
+    },
+    {
+      "id": 16202,
+      "name": "Lesser Eternal Essence",
+      "group": "Enchanting mat"
+    },
+    {
+      "id": 16204,
+      "name": "Illusion Dust",
+      "group": "Enchanting mat"
     }
   ]
 }
