@@ -190,6 +190,61 @@ def build_raids(db: sqlite3.Connection, out: str) -> int:
     return len(data["daily"])
 
 
+def build_flips(db: sqlite3.Connection, out: str) -> int:
+    """Write data/flips.json: the daily watchlist flip picks (alerts/flips.py) for the day calendar.
+
+    Today's picks are the saved ones, the same as in the Discord report. From the report hour on
+    the plan is saved here if it isn't yet, so prices stay put for the rest of the day; before
+    that it is a preview that is recalculated on every build. Times are naive Eastern time."""
+    sys.path.insert(0, os.path.join(HERE, "..", "alerts"))
+    import flips  # noqa: E402
+
+    wl = {x["id"]: x for x in flips.watchlist()}
+    now = datetime.now(timezone.utc)
+    now_et = now.astimezone(flips.ET).replace(tzinfo=None)
+    today = now_et.replace(hour=0, minute=0, second=0, microsecond=0)
+    flips.setup(db)
+    flips.grade(db)
+    preview = False
+    planned = []
+    if not flips.day_results(db, today):
+        plans = flips.plan_all(db, list(wl), now)
+        if now_et.hour >= flips.REPORT_HOUR:
+            flips.save(db, today, plans)
+        else:
+            preview = True
+            for item, p in plans.items():
+                if p and p["ok"]:
+                    b, s = flips.trade_windows(today, p)
+                    planned.append((today.date().isoformat(), item, b.isoformat(), s.isoformat(),
+                                    p["buy_at"], p["sell_at"], p["pred"], None, None, None, 0))
+    since = (today - timedelta(days=7)).date().isoformat()
+    rows = db.execute("SELECT day, item, buy_start, sell_start, buy_at, sell_at, pred, real_buy, real_sell, actual, graded "
+                      "FROM flip_recs WHERE day >= ? ORDER BY day, pred DESC", (since,)).fetchall() + planned
+    last = db.execute("SELECT MAX(snapshot) FROM watch_hourly").fetchone()[0]
+    last_et = datetime.fromisoformat(last.replace("Z", "+00:00")).astimezone(flips.ET).replace(tzinfo=None) if last else today
+    picks = []
+    for day, item, bs, ss, buy_at, sell_at, pred, real_buy, real_sell, actual, graded in rows:
+        b = datetime.fromisoformat(bs)
+        # The buy window is over but the sell window isn't: show already whether the target was reached.
+        if real_buy is None and b + timedelta(hours=flips.WIN - 1) <= last_et:
+            start = b.replace(tzinfo=flips.ET)
+            real_buy = flips.window_price(flips.series(db, item, start, start + timedelta(hours=flips.WIN)), b)
+        x = wl.get(item, {})
+        picks.append({"day": day, "id": item, "n": x.get("name"), "g": x.get("group"), "buy": bs, "sell": ss,
+                      "buy_at": buy_at, "sell_at": sell_at, "pred": round(pred, 4),
+                      "real_buy": round(real_buy) if real_buy else None,
+                      "real_sell": round(real_sell) if real_sell else None,
+                      "actual": round(actual, 4) if actual is not None else None,
+                      "reached": real_buy <= buy_at if real_buy else None})
+    tr = flips.track(db, today)
+    with open(os.path.join(out, "data", "flips.json"), "w", encoding="utf-8") as f:
+        json.dump({"win": flips.WIN, "report_hour": flips.REPORT_HOUR, "preview": today.date().isoformat() if preview else None,
+                   "track": {"n": tr["n"], "won": tr["won"], "avg": tr["avg"], "days": flips.TRACK_DAYS}, "picks": picks},
+                  f, separators=(",", ":"), ensure_ascii=False)
+    return sum(p["day"] == today.date().isoformat() for p in picks)
+
+
 def main() -> int:
     db_path = sys.argv[1] if len(sys.argv) > 1 else "data/ah.sqlite"
     out = sys.argv[2] if len(sys.argv) > 2 else "site"
@@ -384,6 +439,10 @@ def main() -> int:
     for b in range(BUCKETS):
         with open(os.path.join(out, "data", "items", f"{b}.json"), "w") as f:
             json.dump(buckets.get(b, {}), f, separators=(",", ":"))
+    try:
+        print(f"flips: {build_flips(db, out)} picks for today")
+    except Exception as e:  # the flip calendar must never block the rest of the dashboard
+        print(f"WARNING flip calendar failed: {type(e).__name__}: {e}", file=sys.stderr)
     n_social = build_social(db, out, watch_names, watch)
     if n_social:
         print(f"social: {n_social} tagged posts/comments in the last 30 days")
