@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>In-game AH alerts</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="favicon.svg">
+<style>
+  ol li, ul li { margin: 4px 0; }
+  code { background: var(--bg); padding: 1px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>In-game AH alerts</h1><div class="muted small-text"><a href="./#flips">Back to Flips today</a></div></div>
+</header>
+<main>
+  <section class="small-text">
+    <h2>Automatic (recommended)</h2>
+    <ol>
+      <li>Download <a href="tools/update-alerts.ps1" download>update-alerts.ps1</a> and
+        <a href="tools/install-alerts.bat" download>install-alerts.bat</a> into the same folder.</li>
+      <li>Double-click <b>install-alerts.bat</b>. It installs the addon and downloads new targets every 15 minutes. No token needed.</li>
+      <li>Restart WoW once so it sees the new addon.</li>
+    </ol>
+    <p>The game reads new targets at login or when you type <code>/reload</code>, so do that after the 9 AM Eastern plan is out.</p>
+  </section>
+  <section class="small-text">
+    <h2>By hand</h2>
+    <p>Download <a href="addon/ForeverAHAlerts.zip" download>ForeverAHAlerts.zip</a> and extract it into
+      <code>World of Warcraft\_forever_\Interface\AddOns</code>. For new targets, replace
+      <a href="addon/Targets.lua" download>Targets.lua</a> in that folder and type <code>/reload</code>.</p>
+  </section>
+  <section class="small-text">
+    <h2>In the game</h2>
+    <p>Open the auction house. The addon checks today's flips, then again every minute, and shows a popup with a sound when an
+      item is at or under its buy price or at or over its sell price. It only reads prices and never trades for you.</p>
+    <ul>
+      <li><code>/fah test</code>: show a sample alert</li>
+      <li><code>/fah buy [item link] 12g50s</code> or <code>/fah sell [item link] 20g</code>: add your own price</li>
+      <li><code>/fah clear [item link]</code>: remove your own price</li>
+      <li><code>/fah owned</code>: sell alerts only for items in your bags or bank</li>
+      <li><code>/fah sound</code>, <code>/fah auto</code>, <code>/fah show</code>: switch the sound, the check every minute or the price list</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>
