@@ -2787,69 +2787,135 @@ item,name,day,price_copper,quantity
 274274,Flask of Natural Aggression,2026-12-24,439000,293
 274275,Flask of Natural Precision,2026-12-24,369074,135
 274276,Flask of Natural Swiftness,2026-12-24,428888,109
-3372,Leaded Vial,2026-12-25,40,8597
+3372,Leaded Vial,2026-12-25,82,20126
 3387,Limited Invulnerability Potion,2026-12-25,7215,457
-4625,Firebloom,2026-12-25,1287,3011
+4625,Firebloom,2026-12-25,1047,6487
 5634,Free Action Potion,2026-12-25,3950,2383
 7068,Elemental Fire,2026-12-25,1730,2807
 8836,Arthas' Tears,2026-12-25,840,8628
-8838,Sungrass,2026-12-25,823,7903
+8838,Sungrass,2026-12-25,791,10139
 8839,Blindweed,2026-12-25,2222,15948
 8845,Ghost Mushroom,2026-12-25,2098,7797
-8846,Gromsblood,2026-12-25,3567,11101
-8925,Crystal Vial,2026-12-25,430,12728
-9206,Elixir of Greater Strength,2026-12-25,5598,2265
-12803,Living Essence,2026-12-25,64098,718
-13423,Stonescale Oil,2026-12-25,150,7391
+8846,Gromsblood,2026-12-25,3497,13220
+8925,Crystal Vial,2026-12-25,429,20792
+9206,Elixir of Greater Strength,2026-12-25,5582,2346
+12803,Living Essence,2026-12-25,60090,931
+13423,Stonescale Oil,2026-12-25,448,17130
 13442,Mighty Rage Potion,2026-12-25,8875,3854
-13444,Major Mana Potion,2026-12-25,10697,5146
-13446,Major Healing Potion,2026-12-25,2559,2001
-13452,Elixir of the Mongoose,2026-12-25,3939,2608
-13453,Elixir of Brute Force,2026-12-25,13515,399
-13454,Greater Arcane Elixir,2026-12-25,10000,1746
+13444,Major Mana Potion,2026-12-25,10198,6208
+13446,Major Healing Potion,2026-12-25,2600,3711
+13452,Elixir of the Mongoose,2026-12-25,3908,4953
+13453,Elixir of Brute Force,2026-12-25,13515,485
+13454,Greater Arcane Elixir,2026-12-25,9989,2918
 13456,Greater Frost Protection Potion,2026-12-25,5699,1281
-13457,Greater Fire Protection Potion,2026-12-25,6265,1913
-13458,Greater Nature Protection Potion,2026-12-25,14001,213
-13459,Greater Shadow Protection Potion,2026-12-25,11905,1126
-13461,Greater Arcane Protection Potion,2026-12-25,8095,238
+13457,Greater Fire Protection Potion,2026-12-25,6262,2148
+13458,Greater Nature Protection Potion,2026-12-25,12597,277
+13459,Greater Shadow Protection Potion,2026-12-25,7999,1961
+13461,Greater Arcane Protection Potion,2026-12-25,8087,291
 13463,Dreamfoil,2026-12-25,3700,22925
-13464,Golden Sansam,2026-12-25,1350,3182
-13465,Mountain Silversage,2026-12-25,466,6731
+13464,Golden Sansam,2026-12-25,1350,9049
+13465,Mountain Silversage,2026-12-25,420,15259
 13466,Plaguebloom,2026-12-25,1060,15969
 13467,Icecap,2026-12-25,1248,6204
 13468,Black Lotus,2026-12-25,55333,1795
-13506,Flask of Petrification,2026-12-25,79000,11
+13506,Flask of Petrification,2026-12-25,69900,40
 13510,Flask of the Titans,2026-12-25,149994,772
-13511,Flask of Distilled Wisdom,2026-12-25,161992,710
-13512,Flask of Supreme Power,2026-12-25,154085,751
-13513,Flask of Chromatic Resistance,2026-12-25,104911,0
-14343,Small Brilliant Shard,2026-12-25,7290,299
-14344,Large Brilliant Shard,2026-12-25,19000,883
-16202,Lesser Eternal Essence,2026-12-25,10436,1907
-16203,Greater Eternal Essence,2026-12-25,30450,1890
-16204,Illusion Dust,2026-12-25,3299,3623
-18256,Imbued Vial,2026-12-25,5596,487
-20725,Nexus Crystal,2026-12-25,344468,178
-248821,Demonsage,2026-12-25,20498,3065
-248822,Death Lotus,2026-12-25,5900,345
-248823,Marefoil,2026-12-25,18699,1829
-249399,Frilled Lichen,2026-12-25,13057,1158
+13511,Flask of Distilled Wisdom,2026-12-25,154998,821
+13512,Flask of Supreme Power,2026-12-25,153759,875
+13513,Flask of Chromatic Resistance,2026-12-25,86693,103
+14343,Small Brilliant Shard,2026-12-25,7255,573
+14344,Large Brilliant Shard,2026-12-25,19756,2317
+16202,Lesser Eternal Essence,2026-12-25,10439,2294
+16203,Greater Eternal Essence,2026-12-25,31499,2130
+16204,Illusion Dust,2026-12-25,2920,5330
+18256,Imbued Vial,2026-12-25,5143,577
+20725,Nexus Crystal,2026-12-25,410000,178
+248821,Demonsage,2026-12-25,17506,3335
+248822,Death Lotus,2026-12-25,7811,1760
+248823,Marefoil,2026-12-25,17400,1881
+249399,Frilled Lichen,2026-12-25,11700,1298
 250328,Elixir of Cunning,2026-12-25,14014,645
-250329,Elixir of the Phalanx,2026-12-25,5900,3279
-250332,Cleric's Elixir,2026-12-25,8696,343
-250333,Greater Cleric's Elixir,2026-12-25,3535,3796
-250335,Elixir of Greater Fortitude,2026-12-25,3499,1384
-250336,Elixir of Wicked Regeneration,2026-12-25,12034,330
-250337,Elixir of the Owl,2026-12-25,14795,411
+250329,Elixir of the Phalanx,2026-12-25,5392,4009
+250332,Cleric's Elixir,2026-12-25,8674,680
+250333,Greater Cleric's Elixir,2026-12-25,3021,5243
+250335,Elixir of Greater Fortitude,2026-12-25,3565,3092
+250336,Elixir of Wicked Regeneration,2026-12-25,8760,691
+250337,Elixir of the Owl,2026-12-25,13125,960
 250338,Elixir of Sages,2026-12-25,15000,967
-250341,Greater Mageblood Elixir,2026-12-25,6146,4482
-250343,Elixir of Nature Power,2026-12-25,7053,1543
-250347,Elixir of Greater Spirit,2026-12-25,4886,455
-250348,Elixir of the Whale,2026-12-25,13990,486
-250350,Elixir of Ferocity,2026-12-25,12100,347
+250341,Greater Mageblood Elixir,2026-12-25,6760,5041
+250343,Elixir of Nature Power,2026-12-25,6491,1994
+250347,Elixir of Greater Spirit,2026-12-25,4747,989
+250348,Elixir of the Whale,2026-12-25,11479,1238
+250350,Elixir of Ferocity,2026-12-25,11000,936
 250351,Elixir of the Grizzly,2026-12-25,11781,1559
-274030,Malleable Essence of Nature,2026-12-25,689598,94
-274273,Flask of Natural Accuracy,2026-12-25,310032,70
-274274,Flask of Natural Aggression,2026-12-25,428298,247
-274275,Flask of Natural Precision,2026-12-25,329840,129
-274276,Flask of Natural Swiftness,2026-12-25,415000,104
+274030,Malleable Essence of Nature,2026-12-25,770000,161
+274273,Flask of Natural Accuracy,2026-12-25,300000,113
+274274,Flask of Natural Aggression,2026-12-25,420000,247
+274275,Flask of Natural Precision,2026-12-25,325470,221
+274276,Flask of Natural Swiftness,2026-12-25,390000,119
+3372,Leaded Vial,2026-12-26,39,11936
+3387,Limited Invulnerability Potion,2026-12-26,7507,178
+4625,Firebloom,2026-12-26,1115,1024
+5634,Free Action Potion,2026-12-26,3662,793
+7068,Elemental Fire,2026-12-26,1500,1628
+8836,Arthas' Tears,2026-12-26,907,2653
+8838,Sungrass,2026-12-26,766,6352
+8839,Blindweed,2026-12-26,2081,3366
+8845,Ghost Mushroom,2026-12-26,2034,5076
+8846,Gromsblood,2026-12-26,3175,8500
+8925,Crystal Vial,2026-12-26,499,5870
+9206,Elixir of Greater Strength,2026-12-26,5070,1860
+12803,Living Essence,2026-12-26,56498,649
+13423,Stonescale Oil,2026-12-26,180,14850
+13442,Mighty Rage Potion,2026-12-26,7900,1651
+13444,Major Mana Potion,2026-12-26,9995,1462
+13446,Major Healing Potion,2026-12-26,2605,2537
+13452,Elixir of the Mongoose,2026-12-26,4817,3045
+13453,Elixir of Brute Force,2026-12-26,12097,24
+13454,Greater Arcane Elixir,2026-12-26,9388,1099
+13456,Greater Frost Protection Potion,2026-12-26,4597,713
+13457,Greater Fire Protection Potion,2026-12-26,5690,358
+13458,Greater Nature Protection Potion,2026-12-26,20000,116
+13459,Greater Shadow Protection Potion,2026-12-26,8849,1596
+13461,Greater Arcane Protection Potion,2026-12-26,7600,248
+13463,Dreamfoil,2026-12-26,3621,13988
+13464,Golden Sansam,2026-12-26,1271,7745
+13465,Mountain Silversage,2026-12-26,414,5312
+13466,Plaguebloom,2026-12-26,1292,7763
+13467,Icecap,2026-12-26,1223,2517
+13468,Black Lotus,2026-12-26,55532,912
+13506,Flask of Petrification,2026-12-26,78099,12
+13510,Flask of the Titans,2026-12-26,133163,270
+13511,Flask of Distilled Wisdom,2026-12-26,151400,335
+13512,Flask of Supreme Power,2026-12-26,142900,360
+13513,Flask of Chromatic Resistance,2026-12-26,90073,57
+14343,Small Brilliant Shard,2026-12-26,7249,484
+14344,Large Brilliant Shard,2026-12-26,19300,848
+16202,Lesser Eternal Essence,2026-12-26,11967,663
+16203,Greater Eternal Essence,2026-12-26,32537,1044
+16204,Illusion Dust,2026-12-26,2690,1407
+18256,Imbued Vial,2026-12-26,4842,174
+20725,Nexus Crystal,2026-12-26,450000,124
+248821,Demonsage,2026-12-26,19589,2441
+248822,Death Lotus,2026-12-26,6111,753
+248823,Marefoil,2026-12-26,17475,901
+249399,Frilled Lichen,2026-12-26,10490,1007
+250328,Elixir of Cunning,2026-12-26,10095,122
+250329,Elixir of the Phalanx,2026-12-26,5375,3008
+250332,Cleric's Elixir,2026-12-26,6350,368
+250333,Greater Cleric's Elixir,2026-12-26,3446,2101
+250335,Elixir of Greater Fortitude,2026-12-26,3489,2324
+250336,Elixir of Wicked Regeneration,2026-12-26,8791,223
+250337,Elixir of the Owl,2026-12-26,14792,1221
+250338,Elixir of Sages,2026-12-26,13098,544
+250341,Greater Mageblood Elixir,2026-12-26,6432,4676
+250343,Elixir of Nature Power,2026-12-26,6250,795
+250347,Elixir of Greater Spirit,2026-12-26,4743,542
+250348,Elixir of the Whale,2026-12-26,12099,357
+250350,Elixir of Ferocity,2026-12-26,10995,700
+250351,Elixir of the Grizzly,2026-12-26,10048,450
+274030,Malleable Essence of Nature,2026-12-26,854999,63
+274273,Flask of Natural Accuracy,2026-12-26,299997,67
+274274,Flask of Natural Aggression,2026-12-26,410983,202
+274275,Flask of Natural Precision,2026-12-26,299999,90
+274276,Flask of Natural Swiftness,2026-12-26,389798,76
