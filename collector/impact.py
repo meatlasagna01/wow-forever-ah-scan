@@ -52,9 +52,10 @@ CREATE TABLE IF NOT EXISTS impact_meta (k TEXT PRIMARY KEY, v TEXT);
 # Bump when the forecasting method changes: backtest forecasts are then redone with the new method.
 # Live forecasts are kept as they were made, so the live track record stays honest.
 MODEL = "3"
-GROUP_ORDER = ["Herb", "Flask", "Elixir", "Potion", "Vial", "Reagent", "Enchanting mat"]
+GROUP_ORDER = ["Herb", "Flask", "Elixir", "Potion", "Vial", "Reagent", "Enchanting mat", "Darkmoon card"]
 GROUP_PLURAL = {"Herb": "Herbs", "Flask": "Flasks", "Elixir": "Elixirs", "Potion": "Potions", "Vial": "Vials",
-                "Reagent": "Reagents", "Enchanting mat": "Enchanting mats"}
+                "Reagent": "Reagents", "Enchanting mat": "Enchanting mats",
+                "Darkmoon card": "Darkmoon cards"}
 # Calendar events (events.json) are forecast once they are this close.
 CALENDAR_AHEAD_DAYS = 14
 
@@ -625,7 +626,7 @@ def upcoming_lines(ctx: Ctx, days: int = 7) -> list[str]:
         lines.append(head)
         for p in ev.get("past", [])[-1:]:
             bits = [f"{GROUP_PLURAL.get(g, g)} {pct(v[0])} before / {pct(v[1])} after" for g, v in p["g"].items()
-                    if g in ("Herb", "Flask", "Elixir", "Potion")]
+                    if g in ("Herb", "Flask", "Elixir", "Potion", "Darkmoon card")]
             if bits:
                 lines.append(f"   Last time ({p['ti']}): " + ", ".join(bits) + " (3 days each side).")
         for g in ev["groups"] or []:

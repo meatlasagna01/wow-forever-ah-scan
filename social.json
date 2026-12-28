@@ -127,6 +127,11 @@
     "Enchanting mat": [
       "enchant(ing|er|ers)? (mats?|materials?)",
       "disenchant(s|ed|ing)?"
+    ],
+    "Darkmoon card": [
+      "darkmoon (cards?|decks?)",
+      "dmf (cards?|decks?)",
+      "(beasts?|elementals?|portals?|warlords?) decks?"
     ]
   },
   "topics": {
