@@ -4,7 +4,8 @@ and when it is usually priciest, from the hourly history kept forever in watch_h
 For every item it tries every 2-hour buy window and every 2-hour sell window 2 to 12 hours
 later (crossing midnight is fine), and replays each of the last LOOKBACK_DAYS days: what the
 item cost in the buy window that day versus what it sold for in the sell window. A window pair
-is only suggested when, after the 5% auction house cut, it made money on most days.
+is only suggested when, after the 5% auction house cut, it made money on most days. Windows that
+touch the QUIET hours are never tried, and saved picks from before that rule are left out.
 
 Track record: every plan the daily report sends is saved in flip_recs and graded once its
 sell window has passed (what the buy and sell windows really cost that day). The grades feed
@@ -34,6 +35,7 @@ MIN_DAYS = 6              # replayable days needed before an item gets a plan
 MIN_NET = float(os.environ.get("FLIP_MIN_NET", "0.03"))   # typical profit after the cut
 MIN_HIT = float(os.environ.get("FLIP_MIN_HIT", "0.6"))    # share of days it made money
 WIN = 2                   # window length, hours
+QUIET = (1, 9)            # no buying or selling from 1 AM to 9 AM ET (C's rule, 2026-12-28)
 WEEKDAY_WEEKS = int(os.environ.get("FLIP_WEEKDAY_WEEKS", "8"))  # past same weekdays used for today's plan
 REPORT_HOUR = int(os.environ.get("SUMMARY_HOUR", "9"))   # ET hour the daily plan goes out
 BACKFILL_DAYS = int(os.environ.get("FLIP_BACKFILL_DAYS", "7"))
@@ -64,6 +66,19 @@ def window_label(h: int) -> str:
         return f"{hour_label(a)} to {hour_label(b)}"
     sa, sb = hour_label(a).split(), hour_label(b).split()
     return f"{sa[0]}-{sb[0]} {sb[1]}" if sa[1] == sb[1] else f"{hour_label(a)}-{hour_label(b)}"
+
+
+def quiet(hour: int) -> bool:
+    return QUIET[0] <= hour % 24 < QUIET[1]
+
+
+def window_ok(h: int) -> bool:
+    """A window opening at hour h stays clear of the quiet hours."""
+    return not any(quiet(h + i) for i in range(WIN))
+
+
+def awake(buy_start: str, sell_start: str) -> bool:
+    return all(window_ok(datetime.fromisoformat(s).hour) for s in (buy_start, sell_start))
 
 
 def iso(t: datetime) -> str:
@@ -109,6 +124,8 @@ def plan_item(db: sqlite3.Connection, item: int, now: datetime | None = None) ->
     best = None
     for b in range(24):
         for gap in range(WIN, 13):
+            if not (window_ok(b) and window_ok(b + gap)):
+                continue
             ratios = replay(days, b, gap)
             if len(ratios) < MIN_DAYS:
                 continue
@@ -231,10 +248,11 @@ def track(db: sqlite3.Connection, today: datetime) -> dict:
     the target or lower, so on other days there was no trade (counted as `skipped`)."""
     since = (today - timedelta(days=TRACK_DAYS)).date().isoformat()
     args = (since, today.date().isoformat())
-    rows = db.execute("SELECT item, pred, actual FROM flip_recs WHERE graded = 1 AND filled = 1 AND day >= ? AND day < ? "
-                      "ORDER BY day DESC", args).fetchall()
-    skipped = db.execute("SELECT COUNT(*) FROM flip_recs WHERE graded = 1 AND filled = 0 AND day >= ? AND day < ?",
-                         args).fetchone()[0]
+    graded = [r for r in db.execute(
+        "SELECT item, pred, actual, filled, buy_start, sell_start FROM flip_recs WHERE graded = 1 AND day >= ? AND day < ? "
+        "ORDER BY day DESC", args) if awake(r[4], r[5])]
+    rows = [r[:3] for r in graded if r[3]]
+    skipped = len(graded) - len(rows)
     per: dict[int, list[tuple[float, float]]] = {}
     for item, pred, actual in rows:
         per.setdefault(item, []).append((pred, actual))
@@ -282,8 +300,9 @@ def plan_all(db: sqlite3.Connection, items: list[int], now: datetime) -> dict[in
 
 def day_results(db: sqlite3.Connection, day: datetime) -> list[tuple]:
     """Picks sent on an ET date: item, windows, targets, expected, what happened."""
-    return db.execute("SELECT item, buy_start, sell_start, buy_at, sell_at, pred, real_buy, real_sell, actual, filled, "
-                      "graded FROM flip_recs WHERE day = ? ORDER BY pred DESC", (day.date().isoformat(),)).fetchall()
+    return [r for r in db.execute(
+        "SELECT item, buy_start, sell_start, buy_at, sell_at, pred, real_buy, real_sell, actual, filled, "
+        "graded FROM flip_recs WHERE day = ? ORDER BY pred DESC", (day.date().isoformat(),)) if awake(r[1], r[2])]
 
 
 def backfill(db: sqlite3.Connection, items: list[int], now: datetime) -> int:

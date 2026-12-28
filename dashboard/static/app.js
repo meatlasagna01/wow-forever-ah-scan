@@ -917,7 +917,7 @@ async function bootPortfolio() {
     const tr = e.target.closest("tr[data-id]");
     if (tr) location.hash = `item=${tr.dataset.id}`;
   });
-  el("pf-foot").textContent = `All times Eastern. Buys happen in time order while there is gold left, so not every one goes through. ` +
+  el("pf-foot").textContent = `All times Eastern; no trades between ${etHour(P.quiet[0])} and ${etHour(P.quiet[1])}. Buys happen in time order while there is gold left, so not every one goes through. ` +
     `No more than ${Math.round(P.cap * 100)}% goes into one item. Worth and results are after the 5% auction house cut.`;
   el("portfolio").hidden = false;
 }
