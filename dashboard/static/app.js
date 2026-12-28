@@ -447,7 +447,7 @@ function setupCategories() {
   const unknown = listed.filter((r) => !r.c).length;
   const saved = localStorage.getItem("cat2") ?? (INDEX.watch_count ? WATCH : "Consumable");
   document.getElementById("cat").innerHTML =
-    (INDEX.watch_count ? `<option value="${WATCH}">★ Watchlist: flasks, herbs, elixirs, enchanting (${INDEX.watch_count})</option>` : "") +
+    (INDEX.watch_count ? `<option value="${WATCH}">★ Watchlist: flasks, herbs, elixirs, enchanting, Darkmoon cards (${INDEX.watch_count})</option>` : "") +
     `<option value="">All categories</option>` +
     countBy(listed, "c").map(([c, n]) => `<option value="${escapeHtml(c)}">${escapeHtml(c)} (${n})</option>`).join("") +
     (unknown ? `<option value="${UNKNOWN}">New Forever items, not categorized (${unknown})</option>` : "");
@@ -658,7 +658,7 @@ async function bootNews() {
 
 // ---------- news price forecasts ----------
 let IMPACT = null;
-const GROUP_PL = { Herb: "Herbs", Flask: "Flasks", Elixir: "Elixirs", Potion: "Potions", Vial: "Vials", Reagent: "Reagents", "Enchanting mat": "Enchanting mats" };
+const GROUP_PL = { Herb: "Herbs", Flask: "Flasks", Elixir: "Elixirs", Potion: "Potions", Vial: "Vials", Reagent: "Reagents", "Enchanting mat": "Enchanting mats", "Darkmoon card": "Darkmoon cards" };
 const pctTxt = (x) => (x === null || x === undefined ? "–" : `${x > 0 ? "+" : ""}${Math.round(x)}%`);
 const pctCls = (x) => (x === null || x === undefined || Math.abs(x) < 3 ? "" : x > 0 ? "up" : "down");
 
@@ -846,7 +846,7 @@ function route() {
 
 // ---------- flips today tab ----------
 let FLIPS = null, calDay = null, calGroup = "";
-const CAL_GROUPS = [["", "All"], ["Flask", "Flasks"], ["Elixir", "Elixirs"], ["Potion", "Potions"], ["Herb", "Herbs"], ["other", "Other"]];
+const CAL_GROUPS = [["", "All"], ["Flask", "Flasks"], ["Elixir", "Elixirs"], ["Potion", "Potions"], ["Herb", "Herbs"], ["Darkmoon card", "Darkmoon cards"], ["other", "Other"]];
 const calGroupOf = (p) => (CAL_GROUPS.some(([k]) => k && k === p.g) ? p.g : "other");
 
 // Plan times are Eastern wall-clock time, whatever time zone the browser is in.

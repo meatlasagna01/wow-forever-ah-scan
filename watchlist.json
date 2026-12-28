@@ -1,5 +1,5 @@
 {
-  "_comment": "Priority items (flasks, herbs, elixirs) plus their supply chain (potions, vials, reagents) and level-60 enchanting materials. Full hourly history is kept forever, gaps are refilled from the API, and they get their own alerts and dashboard view.",
+  "_comment": "Priority items (flasks, herbs, elixirs) plus their supply chain (potions, vials, reagents) and level-60 enchanting materials and the 32 Darkmoon Faire cards. Full hourly history is kept forever, gaps are refilled from the API, and they get their own alerts and dashboard view.",
   "items": [
     {
       "id": 274273,
@@ -330,6 +330,166 @@
       "id": 16204,
       "name": "Illusion Dust",
       "group": "Enchanting mat"
+    },
+    {
+      "id": 19227,
+      "name": "Ace of Beasts",
+      "group": "Darkmoon card"
+    },
+    {
+      "id": 19230,
+      "name": "Two of Beasts",
+      "group": "Darkmoon card"
+    },
+    {
+      "id": 19231,
+      "name": "Three of Beasts",
+      "group": "Darkmoon card"
+    },
+    {
+      "id": 19232,
+      "name": "Four of Beasts",
+      "group": "Darkmoon card"
+    },
+    {
+      "id": 19233,
+      "name": "Five of Beasts",
+      "group": "Darkmoon card"
+    },
+    {
+      "id": 19234,
+      "name": "Six of Beasts",
+      "group": "Darkmoon card"
+    },
+    {
+      "id": 19235,
+      "name": "Seven of Beasts",
+      "group": "Darkmoon card"
+    },
+    {
+      "id": 19236,
+      "name": "Eight of Beasts",
+      "group": "Darkmoon card"
+    },
+    {
+      "id": 19268,
+      "name": "Ace of Elementals",
+      "group": "Darkmoon card"
+    },
+    {
+      "id": 19269,
+      "name": "Two of Elementals",
+      "group": "Darkmoon card"
+    },
+    {
+      "id": 19270,
+      "name": "Three of Elementals",
+      "group": "Darkmoon card"
+    },
+    {
+      "id": 19271,
+      "name": "Four of Elementals",
+      "group": "Darkmoon card"
+    },
+    {
+      "id": 19272,
+      "name": "Five of Elementals",
+      "group": "Darkmoon card"
+    },
+    {
+      "id": 19273,
+      "name": "Six of Elementals",
+      "group": "Darkmoon card"
+    },
+    {
+      "id": 19274,
+      "name": "Seven of Elementals",
+      "group": "Darkmoon card"
+    },
+    {
+      "id": 19275,
+      "name": "Eight of Elementals",
+      "group": "Darkmoon card"
+    },
+    {
+      "id": 19276,
+      "name": "Ace of Portals",
+      "group": "Darkmoon card"
+    },
+    {
+      "id": 19278,
+      "name": "Two of Portals",
+      "group": "Darkmoon card"
+    },
+    {
+      "id": 19279,
+      "name": "Three of Portals",
+      "group": "Darkmoon card"
+    },
+    {
+      "id": 19280,
+      "name": "Four of Portals",
+      "group": "Darkmoon card"
+    },
+    {
+      "id": 19281,
+      "name": "Five of Portals",
+      "group": "Darkmoon card"
+    },
+    {
+      "id": 19282,
+      "name": "Six of Portals",
+      "group": "Darkmoon card"
+    },
+    {
+      "id": 19283,
+      "name": "Seven of Portals",
+      "group": "Darkmoon card"
+    },
+    {
+      "id": 19284,
+      "name": "Eight of Portals",
+      "group": "Darkmoon card"
+    },
+    {
+      "id": 19258,
+      "name": "Ace of Warlords",
+      "group": "Darkmoon card"
+    },
+    {
+      "id": 19259,
+      "name": "Two of Warlords",
+      "group": "Darkmoon card"
+    },
+    {
+      "id": 19260,
+      "name": "Three of Warlords",
+      "group": "Darkmoon card"
+    },
+    {
+      "id": 19261,
+      "name": "Four of Warlords",
+      "group": "Darkmoon card"
+    },
+    {
+      "id": 19262,
+      "name": "Five of Warlords",
+      "group": "Darkmoon card"
+    },
+    {
+      "id": 19263,
+      "name": "Six of Warlords",
+      "group": "Darkmoon card"
+    },
+    {
+      "id": 19264,
+      "name": "Seven of Warlords",
+      "group": "Darkmoon card"
+    },
+    {
+      "id": 19265,
+      "name": "Eight of Warlords",
+      "group": "Darkmoon card"
     }
   ]
 }

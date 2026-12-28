@@ -6,7 +6,11 @@
     {"when": "2026-12-09T23:00:00Z", "kind": "consumable_demand_up", "title": "Raids unlock: Barrow Deeps, Hyjal Summit, Onyxia's Lair", "confirmed": true,
      "source": "https://www.icy-veins.com/wow-forever/roadmap"},
     {"when": "2027-02-04T23:00:00Z", "kind": "consumable_demand_up", "title": "WoW Forever Hardcore launches (3 PM PT)", "confirmed": true,
-     "source": "https://www.warcrafttavern.com/forever/news/wow-forever-hardcore-arrives-february-4-with-new-rules/"}
+     "source": "https://www.warcrafttavern.com/forever/news/wow-forever-hardcore-arrives-february-4-with-new-rules/"},
+    {"when": "2027-01-04T12:00:00Z", "kind": "darkmoon_faire", "title": "Darkmoon Faire opens (Elwynn Forest, to Jan 11)", "confirmed": false,
+     "source": "https://kami-labs.fr/en/wow-forever/calendrier-wow-forever-janvier/", "note": "4 AM realm time, taken as Pacific. First full Faire week with deck hand-ins."},
+    {"when": "2027-02-08T12:00:00Z", "kind": "darkmoon_faire", "title": "Darkmoon Faire opens (Mulgore, to Feb 15)", "confirmed": false,
+     "source": "https://mein-mmo.de/en/wow-forever-darkmoon-faire-all-about-dates-rewards-duration-and-more,1595635/", "note": "Date follows the monthly rule (Monday after the first Saturday)."}
   ],
   "recurring": [
     {"kind": "info", "title": "Weekly raid reset and maintenance (US)", "weekday": 1, "time": "08:00", "tz": "America/Los_Angeles",

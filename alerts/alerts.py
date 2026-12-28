@@ -18,6 +18,7 @@ Env:
   ALERT_MIN_DISCOUNT    default 0.20  (20% under 7-day median)
   ALERT_MIN_SOLD        default 20    (estimated units sold per day)
   ALERT_COOLDOWN_HOURS  default 12
+  CARD_MIN_DISCOUNT     default 0.25  (Darkmoon cards on the watchlist; other watchlist items use WATCH_MIN_DISCOUNT, 0.10)
   SUMMARY_HOUR          default 9
   SUMMARY_TZ            default America/New_York
   DISCORD_SCOPE         "watchlist" (default): only watchlist items reach Discord, and the
@@ -48,6 +49,8 @@ SUMMARY_HOUR = int(os.environ.get("SUMMARY_HOUR", "9"))
 TZ = ZoneInfo(os.environ.get("SUMMARY_TZ", "America/New_York"))
 MIN_SAMPLES = 24
 WATCH_MIN_DISC = float(os.environ.get("WATCH_MIN_DISCOUNT", "0.10"))
+# Groups with few listings, where one cheap post moves the price, need a bigger discount to alert.
+WATCH_GROUP_MIN_DISC = {"Darkmoon card": float(os.environ.get("CARD_MIN_DISCOUNT", "0.25"))}
 WATCH_COOLDOWN_H = float(os.environ.get("WATCH_COOLDOWN_HOURS", "6"))
 WATCH_ONLY = os.environ.get("DISCORD_SCOPE", "watchlist").strip().lower() != "all"
 
@@ -121,7 +124,7 @@ def instant_alerts(db: sqlite3.Connection, index: dict) -> int:
     watch_hits = [
         r for r in index["items"]
         if r.get("w") and r.get("price") and r.get("disc") is not None and r["n7"] >= MIN_SAMPLES
-        and r["disc"] >= WATCH_MIN_DISC and r["id"] not in wrecent
+        and r["disc"] >= WATCH_GROUP_MIN_DISC.get(r["w"], WATCH_MIN_DISC) and r["id"] not in wrecent
     ]
     watch_hits.sort(key=lambda r: r["disc"], reverse=True)
     hits = [
