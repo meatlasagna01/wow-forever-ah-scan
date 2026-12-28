@@ -844,6 +844,84 @@ function route() {
   showTab(location.hash.slice(1));
 }
 
+// ---------- paper portfolio (top of the flips tab) ----------
+const gold0 = (c) => `${c < 0 ? "-" : ""}${gold(Math.abs(Math.round(c)))}`;
+const gain = (c) => `<span class="${c > 0 ? "pos" : c < 0 ? "neg" : "muted"}">${c > 0 ? "+" : ""}${gold0(c)}</span>`;
+const pfWhen = (iso) => {
+  const h = +iso.slice(11, 13);
+  return `${dayName(iso.slice(0, 10), { weekday: "short" })} ${etHour(h)}`;
+};
+const pfWindow = (iso, win) => `${pfWhen(iso)} to ${etHour((+iso.slice(11, 13) + win) % 24)}`;
+
+function pfTable(title, heads, rows) {
+  if (!rows.length) return "";
+  return `<h3>${title}</h3><div class="table-wrap"><table class="pf"><thead><tr>` +
+    heads.map(([h, n]) => `<th${n ? ` class="num"` : ""}>${h}</th>`).join("") + `</tr></thead><tbody>` +
+    rows.map(([id, ...cells]) => `<tr data-id="${id}">` +
+      cells.map((c, i) => `<td${heads[i][1] ? ` class="num"` : ""}>${c}</td>`).join("") + `</tr>`).join("") + `</tbody></table></div>`;
+}
+
+function pfChart(P) {
+  const v = P.values;
+  if (v.length < 6) return "";
+  const W = 900, H = 120, t0 = v[0][0], t1 = v[v.length - 1][0];
+  const all = v.map((r) => r[1]).concat(P.start_copper), lo = Math.min(...all), hi = Math.max(...all), pad = (hi - lo) * 0.08 || 1;
+  const x = (t) => ((t - t0) / (t1 - t0)) * W, y = (c) => H - ((c - lo + pad) / (hi - lo + 2 * pad)) * H;
+  const color = v[v.length - 1][1] >= P.start_copper ? "var(--up)" : "var(--down)";
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Portfolio value over time">` +
+    `<line x1="0" x2="${W}" y1="${y(P.start_copper)}" y2="${y(P.start_copper)}" stroke="var(--muted)" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>` +
+    `<polyline fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke" points="${v.map((r) => `${x(r[0]).toFixed(1)},${y(r[1]).toFixed(1)}`).join(" ")}"/></svg>` +
+    `<div class="chart-caption muted">Value since the start, from ${gold(lo)} to ${gold(hi)}. Dashed line: the ${gold(P.start_copper)} it started with.</div>`;
+}
+
+async function bootPortfolio() {
+  let P;
+  try {
+    const r = await fetch("data/portfolio.json", { cache: "no-cache" });
+    if (!r.ok) return;
+    P = await r.json();
+  } catch { return; }
+  const el = (id) => document.getElementById(id), name = (p) => escapeHtml(p.n || `Item ${p.item}`);
+  const start = dayName(P.start, { weekday: "long", month: "long", day: "numeric" });
+  el("pf-title").textContent = `${Math.round(P.start_copper / 1e4)} gold portfolio`;
+  el("pf-sub").textContent = P.started
+    ? `Simulated trades since ${start}. It can only spend its own gold.`
+    : `Simulated, starts ${start}. The buys below are a preview; most are set at ${etHour((FLIPS && FLIPS.report_hour) || 9)} that day.`;
+  const diff = P.value - P.start_copper, last24 = P.values.length ? P.values[P.values.length - 1][0] - 86400 : 0;
+  const before = P.values.filter((v) => v[0] <= last24).pop();
+  const stats = [["Value now", gold(P.value)], ["Gold to spend", gold(P.cash)]];
+  if (P.started) {
+    stats.push(["Gained or lost", `${gain(diff)} <span class="muted small-text">${signed(diff / P.start_copper)}</span>`]);
+    if (before) stats.push(["Last 24 hours", gain(P.values[P.values.length - 1][1] - before[1])]);
+    if (P.closed.length) stats.push(["Finished flips in profit", `${P.won} of ${P.closed.length}`]);
+  }
+  el("pf-stats").innerHTML = stats.map(([l, v]) => `<div class="stat"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+  el("pf-chart").innerHTML = pfChart(P);
+
+  const holding = pfTable("Holding now", [["Item"], ["Qty", 1], ["Paid", 1], ["Worth", 1], ["So far", 1], ["Sell each at", 1], ["Sell window"]],
+    P.holdings.map((p) => {
+      const paid = p.left * p.cost / p.bought;
+      return [p.item, name(p), num(p.left), gold0(paid), gold0(p.value), gain(p.value - paid), gold(p.sell_at),
+        `${pfWindow(p.sell, P.win)} <span class="muted">then ${gold(p.even)}+, any price from ${pfWhen(p.sell_by)}</span>`];
+    }));
+  const buys = pfTable(P.started ? "Next buys" : "Planned first buys",
+    [["Item"], ["Buy window"], ["Each, at most", 1], ["Up to", 1], ["Cost", 1], ["Sell window"], ["Sell at", 1], ["Expect", 1]],
+    P.buys.map((p) => [p.item, name(p), pfWindow(p.buy, P.win), gold(p.buy_at), num(p.qty), gold0(p.qty * p.buy_at),
+      pfWindow(p.sell, P.win), gold(p.sell_at), signed(p.pred)]));
+  const closed = pfTable("Finished flips", [["Item"], ["Bought"], ["Qty", 1], ["Paid", 1], ["Got", 1], ["Result", 1]],
+    P.closed.slice(0, 60).map((p) => [p.item, name(p), dayName(p.buy.slice(0, 10), { month: "short", day: "numeric" }), num(p.bought),
+      gold0(p.cost), gold0(p.got), `${gain(p.got - p.cost)} <span class="muted">${signed(p.got / p.cost - 1)}</span>`]));
+  el("pf-body").innerHTML = holding + buys + closed ||
+    `<div class="muted">Nothing held and nothing planned right now. The next picks come after ${etHour((FLIPS && FLIPS.report_hour) || 9)}.</div>`;
+  el("pf-body").addEventListener("click", (e) => {
+    const tr = e.target.closest("tr[data-id]");
+    if (tr) location.hash = `item=${tr.dataset.id}`;
+  });
+  el("pf-foot").textContent = `All times Eastern. Buys happen in time order while there is gold left, so not every one goes through. ` +
+    `No more than ${Math.round(P.cap * 100)}% goes into one item. Worth and results are after the 5% auction house cut.`;
+  el("portfolio").hidden = false;
+}
+
 // ---------- flips today tab ----------
 let FLIPS = null, calDay = null, calGroup = "";
 const CAL_GROUPS = [["", "All"], ["Flask", "Flasks"], ["Elixir", "Elixirs"], ["Potion", "Potions"], ["Herb", "Herbs"], ["Darkmoon card", "Darkmoon cards"], ["other", "Other"]];
@@ -1140,7 +1218,7 @@ async function boot() {
   });
   renderTable();
   showTab(/item=/.test(location.hash) ? "market" : location.hash.slice(1));
-  await Promise.all([bootFlips(), bootReddit(), bootNews(), bootImpact(), bootTwitch(), bootRaids(),
+  await Promise.all([bootFlips().then(bootPortfolio), bootReddit(), bootNews(), bootImpact(), bootTwitch(), bootRaids(),
     fetch("data/extras.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((x) => { EXTRAS = x; }).catch(() => {})]);
   bootHouses();
   bootTrades();

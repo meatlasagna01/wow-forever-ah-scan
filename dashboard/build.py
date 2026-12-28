@@ -444,6 +444,14 @@ def main() -> int:
     except Exception as e:  # the flip calendar must never block the rest of the dashboard
         print(f"WARNING flip calendar failed: {type(e).__name__}: {e}", file=sys.stderr)
     try:
+        import portfolio  # noqa: E402  (alerts/portfolio.py; build_flips put alerts/ on the path)
+        n = portfolio.update(db)
+        with open(os.path.join(out, "data", "portfolio.json"), "w", encoding="utf-8") as f:
+            json.dump(portfolio.report(db), f, separators=(",", ":"), ensure_ascii=False)
+        print(f"portfolio: {n} snapshots traded")
+    except Exception as e:  # nor may the paper portfolio
+        print(f"WARNING portfolio failed: {type(e).__name__}: {e}", file=sys.stderr)
+    try:
         import addon  # noqa: E402
         print(f"addon: {addon.build(out)} price targets for the in-game alerts")
     except Exception as e:  # the addon files must never block the rest of the dashboard
