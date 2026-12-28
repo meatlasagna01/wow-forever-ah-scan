@@ -55,7 +55,8 @@
         "Potion": "-medium",
         "Vial": "none",
         "Reagent": "none",
-        "Enchanting mat": "none"
+        "Enchanting mat": "none",
+        "Darkmoon card": "none"
       }
     },
     "herb_supply_down": {
@@ -78,7 +79,8 @@
         "Potion": "+medium",
         "Vial": "none",
         "Reagent": "none",
-        "Enchanting mat": "none"
+        "Enchanting mat": "none",
+        "Darkmoon card": "none"
       }
     },
     "consumable_cost_down": {
@@ -98,7 +100,8 @@
         "Potion": "-medium",
         "Vial": "none",
         "Reagent": "none",
-        "Enchanting mat": "none"
+        "Enchanting mat": "none",
+        "Darkmoon card": "none"
       }
     },
     "consumable_duration_up": {
@@ -117,7 +120,8 @@
         "Potion": "-weak",
         "Vial": "none",
         "Reagent": "none",
-        "Enchanting mat": "none"
+        "Enchanting mat": "none",
+        "Darkmoon card": "none"
       }
     },
     "consumable_vendor": {
@@ -135,7 +139,8 @@
         "Potion": "-medium",
         "Vial": "none",
         "Reagent": "none",
-        "Enchanting mat": "none"
+        "Enchanting mat": "none",
+        "Darkmoon card": "none"
       }
     },
     "raid_nerf": {
@@ -156,7 +161,8 @@
         "Potion": "-weak",
         "Vial": "none",
         "Reagent": "none",
-        "Enchanting mat": "none"
+        "Enchanting mat": "none",
+        "Darkmoon card": "none"
       }
     },
     "consumable_demand_up": {
@@ -177,7 +183,8 @@
         "Potion": "+medium",
         "Vial": "+weak",
         "Reagent": "+weak",
-        "Enchanting mat": "+weak"
+        "Enchanting mat": "+weak",
+        "Darkmoon card": "none"
       }
     },
     "gold_inflow": {
@@ -196,7 +203,8 @@
         "Potion": "+weak",
         "Vial": "+weak",
         "Reagent": "+weak",
-        "Enchanting mat": "+weak"
+        "Enchanting mat": "+weak",
+        "Darkmoon card": "none"
       }
     },
     "potion_change": {
@@ -213,7 +221,8 @@
         "Potion": "+weak",
         "Vial": "none",
         "Reagent": "none",
-        "Enchanting mat": "none"
+        "Enchanting mat": "none",
+        "Darkmoon card": "none"
       }
     },
     "gear_buff": {
@@ -231,7 +240,26 @@
         "Potion": "none",
         "Vial": "none",
         "Reagent": "none",
-        "Enchanting mat": "none"
+        "Enchanting mat": "none",
+        "Darkmoon card": "none"
+      }
+    },
+    "darkmoon_faire": {
+      "label": "Darkmoon Faire opens",
+      "why": "Decks can only be handed in for their trinkets while the Faire is open (one week a month), so card demand peaks around it. The direction is a starting assumption; measured moves take over after each Faire.",
+      "patterns": [
+        "darkmoon (faire|fair) (is )?(live|open|opens|starts|returns|arrives|here|back)",
+        "darkmoon (decks?|cards?) .*(available|redeemable)"
+      ],
+      "effect": {
+        "Herb": "none",
+        "Flask": "none",
+        "Elixir": "none",
+        "Potion": "none",
+        "Vial": "none",
+        "Reagent": "none",
+        "Enchanting mat": "none",
+        "Darkmoon card": "+medium"
       }
     }
   }
