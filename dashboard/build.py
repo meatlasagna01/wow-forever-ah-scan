@@ -221,6 +221,7 @@ def build_flips(db: sqlite3.Connection, out: str) -> int:
     since = (today - timedelta(days=7)).date().isoformat()
     rows = db.execute("SELECT day, item, buy_start, sell_start, buy_at, sell_at, pred, real_buy, real_sell, actual, graded "
                       "FROM flip_recs WHERE day >= ? ORDER BY day, pred DESC", (since,)).fetchall() + planned
+    rows = [r for r in rows if flips.awake(r[2], r[3])]   # picks from before the quiet-hours rule
     last = db.execute("SELECT MAX(snapshot) FROM watch_hourly").fetchone()[0]
     last_et = datetime.fromisoformat(last.replace("Z", "+00:00")).astimezone(flips.ET).replace(tzinfo=None) if last else today
     picks = []

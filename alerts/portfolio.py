@@ -3,7 +3,8 @@
 It only ever spends what it has: 400g plus or minus what its trades made. Nothing is bought in
 the game; it is a simulated ledger kept in the database, and past trades are never rewritten.
 
-Rules, applied to each hourly snapshot in order:
+Rules, applied to each hourly snapshot in order (nothing trades in the QUIET hours of flips.py, and picks with a
+window in them are left out):
   buy   in a pick's buy window, at or under its buy price, from the real listings (whole stacks),
         with at most CAP of the portfolio in one item, SHARE of its daily sales and
         LISTED_SHARE of what is listed
@@ -124,7 +125,7 @@ def step(db: sqlite3.Connection, snap: str) -> None:
         db.execute("INSERT INTO pf_fills (snapshot, day, item, side, qty, copper) VALUES (?,?,?,?,?,?)",
                    (snap, p["day"], p["item"], side, qty, round(copper)))
 
-    for p in positions(db):
+    for p in [] if flips.quiet(t.hour) else positions(db):
         opens = datetime.fromisoformat(p["sell"])
         if not p["left"] or p["item"] not in now:
             continue
@@ -142,7 +143,8 @@ def step(db: sqlite3.Connection, snap: str) -> None:
     held = [p for p in positions(db) if p["left"]]
     purse = cash(db)
     value = purse + sum(p["left"] * last_price(db, p["item"], snap) * (1 - AH_CUT) for p in held)
-    for r in db.execute("SELECT day, item, buy_start, buy_at FROM pf_orders ORDER BY pred DESC").fetchall():
+    orders = [] if flips.quiet(t.hour) else db.execute("SELECT day, item, buy_start, buy_at FROM pf_orders ORDER BY pred DESC").fetchall()
+    for r in orders:
         o = dict(zip(("day", "item", "buy", "buy_at"), r))
         opens = datetime.fromisoformat(o["buy"])
         if not opens <= t < opens + timedelta(hours=WIN) or now.get(o["item"], o["buy_at"] + 1) > o["buy_at"]:
@@ -172,8 +174,15 @@ def update(db: sqlite3.Connection, start: datetime = START) -> int:
     """Take in new picks and trade every snapshot not traded yet. Returns how many were new."""
     db.executescript(SCHEMA)
     with db:
-        db.execute("INSERT OR IGNORE INTO pf_orders SELECT day, item, buy_start, sell_start, buy_at, sell_at, pred "
-                   "FROM flip_recs WHERE buy_start >= ?", (start.isoformat(),))
+        picks = db.execute("SELECT day, item, buy_start, sell_start, buy_at, sell_at, pred FROM flip_recs "
+                           "WHERE buy_start >= ?", (start.isoformat(),)).fetchall()
+        db.executemany("INSERT OR IGNORE INTO pf_orders VALUES (?,?,?,?,?,?,?)",
+                       [r for r in picks if flips.awake(r[2], r[3])])
+        # Orders taken in before the quiet-hours rule: drop the ones that never bought anything.
+        db.executemany("DELETE FROM pf_orders WHERE day = ? AND item = ? AND NOT EXISTS "
+                       "(SELECT 1 FROM pf_fills f WHERE f.day = pf_orders.day AND f.item = pf_orders.item)",
+                       [r[:2] for r in db.execute("SELECT day, item, buy_start, sell_start FROM pf_orders").fetchall()
+                        if not flips.awake(r[2], r[3])])
     done = db.execute("SELECT MAX(snapshot) FROM pf_value").fetchone()[0]
     begin = flips.iso(start.replace(tzinfo=ET))
     n = 0
@@ -197,7 +206,7 @@ def preview(db: sqlite3.Connection, items: list[int], now: datetime) -> list[dic
             b, s = flips.trade_windows(START, p)
             rows.append({"day": day, "item": item, "buy": b.isoformat(), "sell": s.isoformat(),
                          "buy_at": p["buy_at"], "sell_at": p["sell_at"], "pred": p["pred"]})
-    return rows
+    return [p for p in rows if flips.awake(p["buy"], p["sell"])]
 
 
 def report(db: sqlite3.Connection, now: datetime | None = None) -> dict:
@@ -241,7 +250,7 @@ def report(db: sqlite3.Connection, now: datetime | None = None) -> dict:
     for p in buys + pos:
         p["n"] = wl.get(p["item"])
     return {"start": START.date().isoformat(), "started": started, "start_copper": START_COPPER, "cap": CAP,
-            "hold_days": HOLD_DAYS, "win": WIN, "cash": purse, "value": value, "holdings": held, "buys": buys,
+            "hold_days": HOLD_DAYS, "quiet": flips.QUIET, "win": WIN, "cash": purse, "value": value, "holdings": held, "buys": buys,
             "closed": closed[::-1], "won": sum(p["got"] > p["cost"] for p in closed),
             "values": [[int(utc(s).timestamp()), c + i] for s, c, i in db.execute("SELECT * FROM pf_value ORDER BY snapshot")]}
 
