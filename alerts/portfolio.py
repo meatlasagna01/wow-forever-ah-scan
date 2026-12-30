@@ -178,6 +178,11 @@ def update(db: sqlite3.Connection, start: datetime = START) -> int:
                            "WHERE buy_start >= ?", (start.isoformat(),)).fetchall()
         db.executemany("INSERT OR IGNORE INTO pf_orders VALUES (?,?,?,?,?,?,?)",
                        [r for r in picks if flips.awake(r[2], r[3])])
+        # Orders taken in before the quiet-hours rule: drop the ones that never bought anything.
+        db.executemany("DELETE FROM pf_orders WHERE day = ? AND item = ? AND NOT EXISTS "
+                       "(SELECT 1 FROM pf_fills f WHERE f.day = pf_orders.day AND f.item = pf_orders.item)",
+                       [r[:2] for r in db.execute("SELECT day, item, buy_start, sell_start FROM pf_orders").fetchall()
+                        if not flips.awake(r[2], r[3])])
     done = db.execute("SELECT MAX(snapshot) FROM pf_value").fetchone()[0]
     begin = flips.iso(start.replace(tzinfo=ET))
     n = 0
