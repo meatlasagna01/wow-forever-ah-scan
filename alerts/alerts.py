@@ -21,9 +21,11 @@ Env:
   CARD_MIN_DISCOUNT     default 0.25  (Darkmoon cards on the watchlist; other watchlist items use WATCH_MIN_DISCOUNT, 0.10)
   SUMMARY_HOUR          default 9
   SUMMARY_TZ            default America/New_York
-  DISCORD_SCOPE         "watchlist" (default): only watchlist items reach Discord, and the
-                        daily summary is the watchlist report with today's flip plan
-                        (alerts/flips.py). "all": the old all-consumables alerts and summary.
+  DISCORD_SCOPE         "flips" (default): Discord gets only the daily flip report (how the
+                        last picks did, today's picks, raid log activity) and the raid surge
+                        alert; no instant price alerts, news, Twitch or price-move lists.
+                        "watchlist": watchlist price alerts plus the full watchlist report.
+                        "all": the old all-consumables alerts and summary.
 """
 
 from __future__ import annotations
@@ -52,7 +54,9 @@ WATCH_MIN_DISC = float(os.environ.get("WATCH_MIN_DISCOUNT", "0.10"))
 # Groups with few listings, where one cheap post moves the price, need a bigger discount to alert.
 WATCH_GROUP_MIN_DISC = {"Darkmoon card": float(os.environ.get("CARD_MIN_DISCOUNT", "0.25"))}
 WATCH_COOLDOWN_H = float(os.environ.get("WATCH_COOLDOWN_HOURS", "6"))
-WATCH_ONLY = os.environ.get("DISCORD_SCOPE", "watchlist").strip().lower() != "all"
+SCOPE = os.environ.get("DISCORD_SCOPE", "flips").strip().lower()
+WATCH_ONLY = SCOPE != "all"
+FLIPS_ONLY = SCOPE not in ("watchlist", "all")
 
 GREEN, RED, GOLD, GREY = 0x2FBF71, 0xE5534B, 0xD9A441, 0x8A92A3
 
@@ -343,7 +347,7 @@ def watch_report(db: sqlite3.Connection, index: dict, preview: bool = False) -> 
             vs = f" · {abs(r['disc']) * 100:.0f}% {'under' if r['disc'] >= 0 else 'over'} 7d median"
         return f"{lnk(i)} {gold(m['price'])} · 24h {pct(m.get('d1'))} · 7d {pct(m.get('d7'))}{vs} · {m['qty']:,} listed"
 
-    for grp in groups:
+    for grp in ([] if FLIPS_ONLY else groups):
         ids = [x["id"] for x in wl if x["group"] == grp]
         if grp not in ("Flask", "Herb"):
             # Only notable moves for the supply-chain groups, to keep the report short.
@@ -353,7 +357,7 @@ def watch_report(db: sqlite3.Connection, index: dict, preview: bool = False) -> 
                            "description": "\n".join(move_line(i) for i in ids), "color": GOLD})
     under = sorted([r for r in rows.values() if r.get("mat") and r.get("price") and r["mat"].get("dump")],
                    key=lambda r: r["mat"]["r"])
-    if under:
+    if under and not FLIPS_ONLY:
         embeds.append({
             "title": "🧪 Listed below material cost (likely dumped: cheap buys)",
             "description": "\n".join(
@@ -370,7 +374,7 @@ def watch_report(db: sqlite3.Connection, index: dict, preview: bool = False) -> 
     except Exception as e:  # raid lines must never block the report
         print(f"WARNING raid lines failed: {type(e).__name__}: {e}", file=sys.stderr)
     local = datetime.now(TZ).strftime("%A %b %-d")
-    header = (f"**{'[Preview] ' if preview else ''}Daily watchlist report, {local}** · times are "
+    header = (f"**{'[Preview] ' if preview else ''}Daily {'flip' if FLIPS_ONLY else 'watchlist'} report, {local}** · times are "
               f"{TZ.key.split('/')[-1].replace('_', ' ')} time · prices from the last {flips.LOOKBACK_DAYS} days, "
               f"not a guarantee · [open dashboard]({DASH})")
     send_embeds(header, embeds)
@@ -490,7 +494,9 @@ def main() -> int:
     setup_state(db)
     if test:
         scope = "your watchlist only" if WATCH_ONLY else ", ".join(sorted(CATEGORIES))
-        post({"content": f"✅ Test from AH Flip Scanner. Alerts for **{scope}** will land here. "
+        post({"content": f"✅ Test from AH Flip Scanner. Only the daily flip report and raid log activity will land here. "
+                         f"Daily report at {SUMMARY_HOUR}:00 {TZ.key}."} if FLIPS_ONLY else
+             {"content": f"✅ Test from AH Flip Scanner. Alerts for **{scope}** will land here. "
                          + (f"Rule: ≥{WATCH_MIN_DISC * 100:.0f}% under 7-day median, max once per {WATCH_COOLDOWN_H:.0f}h per item. "
                             if WATCH_ONLY else
                             f"Rules: ≥{MIN_DISC * 100:.0f}% under 7-day median and ≥{MIN_SOLD:.0f} sold/day, "
@@ -499,8 +505,11 @@ def main() -> int:
         summary(db, index, preview=True)
         return 0
 
-    n = instant_alerts(db, index)
-    print(f"sent {n} instant alerts")
+    if FLIPS_ONLY:
+        print("DISCORD_SCOPE=flips: no instant price alerts")
+    else:
+        n = instant_alerts(db, index)
+        print(f"sent {n} instant alerts")
 
     now_local = datetime.now(TZ)
     today = now_local.date().isoformat()

@@ -27,7 +27,8 @@ token is fetched fresh each run and never stored, because the database is in a p
 Writes data/twitch_changed after a successful poll so the workflow rebuilds the dashboard.
 
 Env: AH_DB (default data/ah.sqlite), DISCORD_WEBHOOK_URL (optional), TWITCH_DRY_RUN=1 (no Discord).
-     DISCORD_SCOPE=watchlist (default): only streams naming a watchlist item alert, no surges; all: everything.
+     DISCORD_SCOPE=flips (default): no Twitch posts; watchlist: only streams naming a watchlist item,
+     no surges; all: everything.
 """
 
 from __future__ import annotations
@@ -289,11 +290,14 @@ def main() -> int:
 
     # Alerts.
     a = cfg["alerts"]
-    webhook = None if os.environ.get("TWITCH_DRY_RUN") else os.environ.get("DISCORD_WEBHOOK_URL")
+    scope = os.environ.get("DISCORD_SCOPE", "flips").strip().lower()
+    # Default "flips" scope: no Twitch posts in Discord (the dashboard still shows them).
+    webhook = (None if os.environ.get("TWITCH_DRY_RUN") or scope not in ("watchlist", "all")
+               else os.environ.get("DISCORD_WEBHOOK_URL"))
     state = dict(db.execute("SELECT key, value FROM twitch_state").fetchall())
     wl = json.load(open(os.path.join(ROOT, "watchlist.json"), encoding="utf-8"))["items"]
     names = {x["id"]: x["name"] for x in wl}
-    watch_only = os.environ.get("DISCORD_SCOPE", "watchlist").strip().lower() != "all"
+    watch_only = scope != "all"
     big = [(s, c) for s, c in new_signal
            if s["viewer_count"] >= a["min_viewers"] and (c["items"] or not watch_only)
            and now - float(state.get(f"cool:{s['user_id']}", 0)) >= a["streamer_cooldown_hours"] * 3600]
