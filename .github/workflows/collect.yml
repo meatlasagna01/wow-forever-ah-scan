@@ -203,3 +203,17 @@ jobs:
         run: |
           npx --yes wrangler@4 pages project create wow-ah-dashboard --production-branch=main >/dev/null 2>&1 || true
           npx --yes wrangler@4 pages deploy site --project-name=wow-ah-dashboard --branch=main --commit-dirty=true
+
+      - name: Build and deploy the public leveling budget site
+        # Its own Pages project, so visitors never land on the personal dashboard.
+        # Only on a new AH snapshot; a problem here must never fail the collector.
+        if: success() && env.skip != '1' && env.HAS_CF == 'true' && hashFiles('data/changed') != ''
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          python3 leveling/build.py data/ah.sqlite site-leveling
+          npx --yes wrangler@4 pages project create forever-leveling-budget --production-branch=main >/dev/null 2>&1 || true
+          npx --yes wrangler@4 pages deploy site-leveling --project-name=forever-leveling-budget --branch=main --commit-dirty=true
