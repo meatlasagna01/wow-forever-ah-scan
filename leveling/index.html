@@ -55,8 +55,8 @@ input[type=range]::-moz-range-thumb{width:32px;height:32px;border-radius:50%;bac
 <style>
 .next{border-bottom:1px solid var(--line);padding-block:16px}.next p{font-weight:500;max-width:none}
 .bar{display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between;align-items:end;margin-bottom:14px}
-.grp{margin-top:28px}.grp>header{display:flex;gap:12px;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--fill);padding-bottom:6px}
-.grp header span{color:var(--soft)}
+.grp{margin-top:28px}.grp>header{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;border-bottom:2px solid var(--fill);padding-bottom:6px}
+.grp header span{color:var(--soft);margin-left:auto}.auc{font-size:15px;padding:4px 12px}.paste{margin:12px 0}textarea{font:14px/1.4 ui-monospace,monospace;width:100%;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:inherit;padding:8px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) 150px 112px 138px;gap:4px 16px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .row b{font-weight:600}.row small{display:block;font-size:15px;color:var(--soft)}
 .row .cost{text-align:right;font-weight:600}.row .cost small{font-weight:400}
@@ -72,6 +72,7 @@ input[type=range]::-moz-range-thumb{width:32px;height:32px;border-radius:50%;bac
 <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:end">
 <label>Arrange by<select id="sort"><option value="lvl">Level bracket</option><option value="imp">Biggest impact</option><option value="type">Item type</option></select></label>
 <button id="copy">Copy list</button><button id="reset">Start over</button></div></div>
+<p id="how">To load a bracket in game, copy it for Auctionator, then open the auction house, go to Auctionator's Shopping tab, choose Import and paste. Enchants are listed as the materials to hand an enchanter. If a list has both sharpening stones and weightstones, buy the kind that fits your weapon: weightstones for maces, sharpening stones for blades.</p>
 <div id="list"></div><div id="out"></div>
 </div></main>
 
@@ -187,10 +188,10 @@ const live=i=>i&&i.price!=null&&state(i.key)!=='skip';
 function pareto(l,max){l.sort((a,b)=>a.cost-b.cost||b.value-a.value);const r=[];let v=-1;for(const o of l)if(o.value>v+1e-6){r.push(o);v=o.value}
 if(r.length<=max)return r;const out=[];let lc=-1,step=Math.pow((r.at(-1).cost+.01)/.01,1/max);for(const o of r){if(!out.length||o.cost+.01>=(lc+.01)*step||o===r.at(-1)){out.push(o);lc=o.cost}else if(o.value>out.at(-1).value&&out.at(-1).cost===o.cost)out[out.length-1]=o}return out}
 // pick which weapons (or shields) to own and one enchant for each
-function path(defs,type,f,enchFor){const ds=defs.map(d=>({...d,item:mk({key:String(d.id),type,name:d.name,lv:Math.max(d.lv,S.from),eff:d.eff,price:d.free?0:price(d.id),id:d.id,free:d.free,qty:1})})).filter(d=>live(d.item)&&d.lv<S.to);
+function path(defs,type,f,enchFor){const ds=defs.map(d=>({...d,item:mk({key:String(d.id),type,name:d.name,lv:Math.max(d.lv,S.from),eff:d.eff,price:d.free?0:price(d.id),id:d.id,buy:[[d.id,1]],free:d.free,qty:1})})).filter(d=>live(d.item)&&d.lv<S.to);
 const F=Array(ds.length);for(let i=ds.length-1;i>=0;i--){const d=ds[i],res=[];const nexts=[{lv:61,tail:[{cost:0,value:0,items:[]}]}];for(let j=i+1;j<ds.length;j++)if(ds[j].lv>d.lv)nexts.push({lv:ds[j].lv,tail:F[j]});
 for(const n of nexts){const a=Math.max(d.lv,S.from),b=Math.min(n.lv-1,d.till||60);if(b<a)continue;const f0=L=>f(d,L),v0=sum(f0,a,b);
-const es=[null,...enchFor(d).map(e=>{const[k,n2,ef,g,m,fl]=e;return mk({key:d.id+':'+k,type:type==='Weapon'?'Weapon enchant':'Shield enchant',name:n2,lv:a,eff:ef+', on '+(d.id===7005?'your starter weapon':d.name),price:mats(m),qty:1,check:fl,c:L=>L>=a&&L<=b?gain(g,L):0})}).filter(live)];
+const es=[null,...enchFor(d).map(e=>{const[k,n2,ef,g,m,fl]=e;return mk({key:d.id+':'+k,type:type==='Weapon'?'Weapon enchant':'Shield enchant',name:n2,lv:a,eff:ef+', on '+(d.id===7005?'your starter weapon':d.name),price:mats(m),buy:m,qty:1,check:fl,c:L=>L>=a&&L<=b?gain(g,L):0})}).filter(live)];
 for(const e of es){const ev=e?sum(e.c,a,b):0,c=d.item.cost+(e?e.cost:0);if(v0+ev<=0)continue;const it={...d.item,c:L=>L>=a&&L<=b?f0(L):0,till:b};for(const t of n.tail)res.push({cost:c+t.cost,value:v0+ev+t.value,items:e?[it,e,...t.items]:[it,...t.items]})}}
 F[i]=pareto(res,90)}
 return pareto([{cost:0,value:0,items:[]},...F.flat()],220)}
@@ -203,11 +204,11 @@ let w=sh?W(W2.filter(x=>!x[5])):[...W(W2.filter(x=>x[2]<14),13),...W(W1,arms?39:
 w=w.map(x=>x.id===7005?{...x,till:9}:x).concat(fr('weapon',sh?[10,18,26,34,42,50]:[14,20,26,33,arms?40:42,50],60,1));w.sort((a,b)=>a.lv-b.lv);G.push(path(w,'Weapon',wf,d=>d.e));
 if(!sh)G.push(path([...fr('shield',[14,20,30,40,50].filter(l=>!arms||l<40),arms?39:60),...SH.map(s=>({id:s[0],name:s[1],lv:Math.max(s[2],14),a:s[3],g:s[4],till:arms?39:60,eff:s[3].toLocaleString('en-US')+' armor'+(Object.keys(s[4]).length?', '+txt(s[4]):'')}))].sort((a,b)=>a.lv-b.lv),'Shield',(d,L)=>d.free?0:gain({...d.g,armor:d.a-lerp([[14,300],[20,390],[30,560],[40,900],[50,1250],[60,1500]],L)},L),()=>ES));
 for(const[a,b]of BANDS){if(b<S.from||a>=S.to)continue;const A=Math.max(a,S.from);
-for(const[s,l]of Object.entries(SLOT))if(s!=='Necklace'||a>=15)G.push([{cost:0,value:0,items:[]},...l.map(([k,n,ef,g,m,fl])=>mk({key:s+a+k,type:'Armor enchant',name:s+': '+n,lv:A,eff:`${ef}, for levels ${A} to ${b}`,price:mats(m),qty:1,check:fl,c:L=>L>=A&&L<=b?gain(g,L):0})).filter(live).map(one)]);
-const k=KITS.filter(k=>k[2]<=b&&k[2]>=a-5).map(k=>{const f=Math.max(k[2],A);return mk({key:'kit'+a+k[0],type:'Armor enchant',name:k[1],lv:f,eff:`${k[4]} on your legs`,price:price(k[0]),qty:1,c:L=>L>=f&&L<=b?gain(k[3],L):0})}).filter(i=>live(i)&&i.lv<=b);G.push([{cost:0,value:0,items:[]},...k.map(one)])}
+for(const[s,l]of Object.entries(SLOT))if(s!=='Necklace'||a>=15)G.push([{cost:0,value:0,items:[]},...l.map(([k,n,ef,g,m,fl])=>mk({key:s+a+k,type:'Armor enchant',name:s+': '+n,lv:A,eff:`${ef}, for levels ${A} to ${b}`,price:mats(m),buy:m,qty:1,check:fl,c:L=>L>=A&&L<=b?gain(g,L):0})).filter(live).map(one)]);
+const k=KITS.filter(k=>k[2]<=b&&k[2]>=a-5).map(k=>{const f=Math.max(k[2],A);return mk({key:'kit'+a+k[0],type:'Armor enchant',name:k[1],lv:f,eff:`${k[4]} on your legs`,price:price(k[0]),buy:[[k[0],1]],qty:1,c:L=>L>=f&&L<=b?gain(k[3],L):0})}).filter(i=>live(i)&&i.lv<=b);G.push([{cost:0,value:0,items:[]},...k.map(one)])}
 for(const[t,min,l]of[...CON,...(sh?SCON:[])]){const cuts=[...new Set([S.from,...l.map(c=>c[2]),...l.filter(c=>c[5]).map(c=>c[5]+1)])].filter(x=>x>=S.from&&x<S.to).sort((a,b)=>a-b);
-cuts.forEach((a,i)=>{const b=(cuts[i+1]||S.to)-1,h=span(a,b);if(!h)return;const o=l.filter(c=>c[2]<=a&&(!c[5]||c[5]>=b)).map(c=>{let id=c[0],n=c[1];if(c[6]){id=price(c[6],1)>=price(c[7],1)?c[6]:c[7];if(c[6])n+=' Sharpening Stone (Weightstone for maces)'}const q=Math.max(1,Math.ceil(h*60/min)),p=price(id,1);return mk({key:t+a+':'+c[0],type:'Consumable',sub:t,name:n,lv:a,eff:`${c[3]}, for ${a===b?'level '+a:`levels ${a} to ${b}`}`,price:p==null?null:p*q,unit:p,qty:q,c:L=>L>=a&&L<=b?gain(c[4],L):0})}).filter(live).map(one);G.push([{cost:0,value:0,items:[]},...o])})}
-const bag=(x)=>L=>.0012*(x[2]-4);G.push([{cost:0,value:0,items:[]},...BAGS.map(x=>mk({key:'bag'+x[0],type:'Utility',name:'4 × '+x[1],lv:S.from,eff:x[2]+' slots each, fewer trips to town',price:price(x[0])==null?null:4*price(x[0]),unit:price(x[0]),qty:4,c:bag(x)})).filter(live).map(one)]);
+cuts.forEach((a,i)=>{const b=(cuts[i+1]||S.to)-1,h=span(a,b);if(!h)return;const o=l.filter(c=>c[2]<=a&&(!c[5]||c[5]>=b)).map(c=>{let id=c[0],n=c[1];if(c[6]){id=price(c[6],1)>=price(c[7],1)?c[6]:c[7];if(c[6])n+=' Sharpening Stone (Weightstone for maces)'}const q=Math.max(1,Math.ceil(h*60/min)),p=price(id,1);return mk({key:t+a+':'+c[0],type:'Consumable',sub:t,name:n,lv:a,eff:`${c[3]}, for ${a===b?'level '+a:`levels ${a} to ${b}`}`,price:p==null?null:p*q,unit:p,buy:[[id,q]],alt:c[6]?[c[6],c[7]]:0,to:b,qty:q,c:L=>L>=a&&L<=b?gain(c[4],L):0})}).filter(live).map(one);G.push([{cost:0,value:0,items:[]},...o])})}
+const bag=(x)=>L=>.0012*(x[2]-4);G.push([{cost:0,value:0,items:[]},...BAGS.map(x=>mk({key:'bag'+x[0],type:'Utility',name:'4 × '+x[1],lv:S.from,eff:x[2]+' slots each, fewer trips to town',price:price(x[0])==null?null:4*price(x[0]),unit:price(x[0]),buy:[[x[0],4]],qty:4,c:bag(x)})).filter(live).map(one)]);
 if(S.to>40){const r=mk({key:'ride',type:'Utility',name:'Apprentice riding',lv:Math.max(40,S.from),eff:'60% faster travel; the mount itself costs extra',price:100,qty:1,c:L=>L>=40?.2*(1-(sh?1.4:1)/1.6):0});if(live(r))G.push([{cost:0,value:0,items:[]},one(r)])}
 return G.map(g=>pareto(g,400))}
 // upper hull of each group, then best hours per gold first, then swap upgrades into what is left
@@ -216,9 +217,14 @@ function solve(G,steps,B){const at=G.map(()=>0);let left=B;for(const s of steps)
 for(let n=0;n<60;n++){let best=null;G.forEach((g,i)=>{const o=g[at[i]];for(let k=g.length-1;k>at[i];k--){const c=g[k].cost-o.cost;if(c<=left+1e-9){const v=g[k].value-o.value;if(v>1e-4&&(!best||v>best.v))best={i,k,c,v};break}}});if(!best)break;at[best.i]=best.k;left-=best.c}
 let v=0;at.forEach((k,i)=>v+=G[i][k].value);return{at,left,v,B}}
 const saved=items=>{let h=0;for(let L=1;L<60;L++)if(T[L]){let s=0;for(const i of items)s+=i.c(L);h+=T[L]*s/(1+s)}return h};
+// one line Auctionator can import: list name^"Exact Item";;;;;;;;;;;#;;quantity^...
+const MACE=new Set([4570,6214,12983,3203,13045,6327,1722,13046,2915,11608,2194,7752,13026,22384]),AH={7005:'Skinning Knife'};
+function stones(i,all){const w=all.filter(x=>x.type==='Weapon');let s=0,m=0;for(let L=i.lv;L<=i.to;L++){const x=w.find(x=>L>=x.lv&&L<=x.till);if(!x)s=m=1;else if(MACE.has(+x.id))m=1;else s=1}return[s&&i.alt[0],m&&i.alt[1]].filter(Boolean)}
+function auctionator(title,items,all){const q=new Map();for(const i of items)if(state(i.key)==='buy'&&i.buy)for(const[id,n]of i.alt?stones(i,all).map(s=>[s,i.qty]):i.buy)q.set(+id,(q.get(+id)||0)+n);
+return q.size?[title,...[...q].map(([id,n])=>`"${AH[id]||N[id]}";;;;;;;;;;;#;;${n}`)].join('^'):''}
 const TYPES=['Weapon','Weapon enchant','Shield','Shield enchant','Armor enchant','Consumable','Utility'];
 /* ---------- state derived from settings ---------- */
-let G,ST,GRID,MAX,last;
+let G,ST,GRID,MAX,last,AUC=[];
 const toB=x=>{const b=MAX*Math.pow(x/1000,2.6);return b<1?Math.round(b*100)/100:b<20?Math.round(b*2)/2:b<100?Math.round(b):Math.round(b/5)*5};
 const toX=b=>Math.round(1000*Math.pow(Math.min(b,MAX)/MAX,1/2.6));
 function spentAlready(){let c=0;return c}
@@ -241,11 +247,12 @@ const BR=[[1,9],[10,13],[14,19],[20,29],[30,39],[40,49],[50,60]];let gs;
 if(S.sort==='imp')gs=[['Every purchase, biggest impact first',[...items].sort((a,b)=>b.h-a.h)]];
 else if(S.sort==='type')gs=TYPES.map(t=>[t==='Utility'?'Bags and riding':t+'s',items.filter(i=>i.type===t).sort((a,b)=>a.lv-b.lv)]);
 else gs=BR.map(([a,b])=>[`Levels ${a} to ${b}`,items.filter(i=>i.lv>=a&&i.lv<=b).sort((x,y)=>TYPES.indexOf(x.type)-TYPES.indexOf(y.type)||x.lv-y.lv)]);
-const foc=document.activeElement?.id;
-$('list').innerHTML=gs.filter(g=>g[1].length).map(([t,l])=>`<section class="grp"><header><h3>${t}</h3><span>${money(l.reduce((a,i)=>a+(state(i.key)==='own'?0:i.price),0))}</span></header>${l.map(row).join('')}</section>`).join('')||'<p class="empty">Nothing fits this budget yet. Drag the coin to the right.</p>';
+const foc=document.activeElement?.id,who={prot:'Prot Warrior',arms:'Arms Warrior',sham:'Shaman'}[S.cls];
+AUC=gs.map(([t,l])=>auctionator(`${who} ${t}`,l,items));gs.forEach((g,i)=>g.push(i));
+$('list').innerHTML=gs.filter(g=>g[1].length).map(([t,l,n])=>`<section class="grp"><header><h3>${t}</h3>${AUC[n]?`<button class="auc" id="auc-${n}" data-n="${n}" aria-label="Copy ${t} for Auctionator">Copy for Auctionator</button>`:''}<span>${money(l.reduce((a,i)=>a+(state(i.key)==='own'?0:i.price),0))}</span></header>${l.map(row).join('')}</section>`).join('')||'<p class="empty">Nothing fits this budget yet. Drag the coin to the right.</p>';
 const shown=new Set(items.map(i=>i.key)),hid=Object.entries(S.st[S.cls]).filter(([k])=>!shown.has(k));
 $('out').innerHTML=hid.length?`<div class="out"><h3>Skipped or set aside</h3>${hid.map(([k,v])=>`<div class="row"><div><b>${esc(S.nm?.[k]||k)}</b></div><select data-k="${esc(k)}" id="s-${esc(k)}" aria-label="Status of ${esc(S.nm?.[k]||k)}">${[['buy','Put it back'],['bought','Bought'],['own','Already own'],['skip','Skip it']].map(([a,t])=>`<option value="${a}"${a===v?' selected':''}>${t}</option>`).join('')}</select></div>`).join('')}</div>`:'';
-if(foc?.startsWith('s-'))$(foc)?.focus()}
+if(foc?.startsWith('s-')||foc?.startsWith('auc-'))$(foc)?.focus()}
 function draw(H){const s=$('curve'),w=s.clientWidth||800,h=s.clientHeight||190,top=14,bot=24,mx=GRID.at(-1).h*1.02||1,pad=17,X=x=>pad+x*(w-2*pad),Y=v=>h-bot-v/mx*(h-top-bot);const pts=GRID.map(g=>[X(g.x),Y(g.h)]),L=pts.map((p,i)=>(i?'L':'M')+p.map(n=>n.toFixed(1)).join()).join('');
 const x=toX(S.B)/1000,cx=X(x),cy=Y(H),tk=[1,10,50,200,500,1000,2000].filter(b=>b<MAX*.97&&X(toX(b)/1000)>22).concat(MAX);let lx=-99;
 const P=pts.filter(p=>p[0]<cx);s.setAttribute('viewBox',`0 0 ${w} ${h}`);
@@ -273,6 +280,8 @@ $('list').onchange=setState;$('out').onchange=setState;
 $('prices').onchange=e=>{const i=e.target.dataset.i;if(!i)return;if(e.target.value==='')delete S.px[i];else S.px[i]=Math.max(0,+e.target.value);e.target.classList.toggle('ch',S.px[i]!=null);full()};
 $('ps').oninput=priceList;
 $('reset').onclick=()=>{const b=$('reset');if(b.dataset.a){S=structuredClone(DEF);delete b.dataset.a;b.textContent='Start over';sync();priceList();full()}else{b.dataset.a=1;b.textContent='Clear my choices?';setTimeout(()=>{delete b.dataset.a;b.textContent='Start over'},4000)}};
+$('list').onclick=async e=>{const b=e.target.closest('.auc');if(!b)return;const t=AUC[b.dataset.n],sec=b.closest('.grp');sec.querySelector('.paste')?.remove();
+try{await navigator.clipboard.writeText(t);b.textContent='Copied';setTimeout(()=>b.textContent='Copy for Auctionator',1800)}catch{const d=document.createElement('label');d.className='paste';d.textContent='Copying is blocked here. Select this text and copy it:';const a=document.createElement('textarea');a.readOnly=true;a.rows=4;a.value=t;d.append(a);sec.querySelector('header').after(d);a.focus();a.select()}};
 $('copy').onclick=async()=>{const t=[...last].filter(i=>state(i.key)==='buy').sort((a,b)=>a.lv-b.lv).map(i=>`Lv ${i.lv}: ${i.name}${i.type.startsWith('Weapon e')||i.type.startsWith('Shield e')?' on '+i.eff.split(', on ')[1]:''}${i.qty>1&&i.type==='Consumable'?' x'+i.qty:''} - ${money(i.price)}`).join('\n');try{await navigator.clipboard.writeText(t);$('copy').textContent='Copied'}catch{$('copy').textContent='Copy blocked'}setTimeout(()=>$('copy').textContent='Copy list',1800)};
 const ro=new ResizeObserver(()=>{if(last)draw(saved(last))});
 sync();full();priceList();ro.observe($('curve'));
