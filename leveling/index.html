@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Forever leveling budget</title>
+<meta name="claude:search" content="A budget planner for leveling a Horde warrior or shaman from 1 to 60 in WoW Forever. Drag a gold slider and the shopping list of weapons, shields, enchants and consumables is recalculated to save the most leveling time for the money, using auction house prices. Plain neutral grey and white page with a savings curve. Also known as a gear optimizer, leveling calculator or shopping list tool.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#181919);--ink:light-dark(#1d1f20,#eeeeec);--soft:light-dark(#595d5f,#b4b7b7);--line:light-dark(#dcdddc,#3a3c3d);--pane:light-dark(#f3f3f1,#222425);--track:light-dark(#d3d5d4,#414445);--fill:light-dark(#4b5459,#aab2b5);--gold:#c79a3b;--act:light-dark(#3a4a53,#c3ced3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,-apple-system,'Segoe UI',sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+h1,h2,h3{line-height:1.2;margin:0;font-weight:700;letter-spacing:-.01em}
+h2{font-size:27px}h3{font-size:20px}p{margin:0;max-width:68ch}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}.in{max-width:1160px;margin:auto}
+a{color:var(--act)}
+select,input,button{font:inherit;color:inherit;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--bg);padding:6px 10px}
+button{cursor:pointer;font-weight:600}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+label{font-size:15px;font-weight:600;display:grid;gap:4px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.hero{background:var(--pane);border-bottom:1px solid var(--line)}.hero h1{font-size:clamp(30px,4vw,40px)}
+.hero .top{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;align-items:end;margin-bottom:18px}
+.hero .ctl{display:flex;flex-wrap:wrap;gap:10px}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 24px;margin:6px 0 4px}
+.nums b{display:block;font-size:clamp(25px,3.4vw,36px);line-height:1.2;letter-spacing:-.02em}.nums span{font-size:15px;color:var(--soft)}
+#curve{display:block;width:100%;height:190px}
+input[type=range]{appearance:none;width:100%;height:44px;background:none;border:0;padding:0;margin:0;cursor:grab}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--fill) var(--f,20%),var(--track) var(--f,20%))}
+input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:var(--track)}input[type=range]::-moz-range-progress{height:10px;border-radius:5px;background:var(--fill)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:34px;height:34px;margin-top:-12px;border-radius:50%;background:var(--gold);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--fill)}
+input[type=range]::-moz-range-thumb{width:32px;height:32px;border-radius:50%;background:var(--gold);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--fill)}
+.quick{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.quick label{margin-right:8px}#budget{width:120px}
+@media(max-width:620px){.nums{grid-template-columns:repeat(2,minmax(0,1fr))}.hero .ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.hero .ctl select{width:100%}.hero .ctl label:first-child{grid-column:1/-1}#curve{height:130px}}
+</style>
+<header class="band hero"><div class="in">
+<div class="top"><h1>Forever leveling budget</h1>
+<div class="ctl">
+<label>Class<select id="cls"><option value="prot">Horde warrior, Protection</option><option value="arms">Horde warrior, Arms from 40</option><option value="sham">Horde shaman, Enhancement</option></select></label>
+<label>Playstyle<select id="style"><option value="speed">Speed first</option><option value="bal" selected>Balanced</option><option value="safe">Safe and carefree</option></select></label>
+<label>From level<select id="from"></select></label>
+<label>To level<select id="to"></select></label>
+</div></div>
+<div class="nums" aria-live="polite">
+<div class="g"><b id="nB"></b><span>budget</span></div><div><b id="nS"></b><span>spent on this list</span></div>
+<div><b id="nL"></b><span>left over</span></div><div><b id="nH"></b><span id="nHt">hours saved, estimated</span></div></div>
+<svg id="curve" role="img" aria-label="Estimated hours saved at each budget"></svg>
+<input type="range" id="sl" min="0" max="1000" step="1" aria-label="Gold budget">
+<div class="quick"><label>Exact budget in gold<input id="budget" type="number" min="0" step="1" inputmode="decimal"></label><span id="pre" class="quick"></span></div>
+</div></header>
+
+<style>
+.next{border-bottom:1px solid var(--line);padding-block:16px}.next p{font-weight:500;max-width:none}
+.bar{display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between;align-items:end;margin-bottom:14px}
+.grp{margin-top:28px}.grp>header{display:flex;gap:12px;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--fill);padding-bottom:6px}
+.grp header span{color:var(--soft)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 150px 112px 138px;gap:4px 16px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.row b{font-weight:600}.row small{display:block;font-size:15px;color:var(--soft)}
+.row .cost{text-align:right;font-weight:600}.row .cost small{font-weight:400}
+.row select{width:100%}.row.done b{text-decoration:line-through;opacity:.6}
+.imp{font-size:15px}.imp i{display:block;height:8px;background:var(--track);border-radius:4px;overflow:hidden}.imp i::before{content:"";display:block;height:100%;width:var(--w);background:var(--fill)}
+@media(max-width:680px){.row{grid-template-columns:minmax(0,1fr) 112px}.row .cost{grid-column:2;grid-row:1}.row .imp{grid-column:1}.row select{grid-column:2}}
+.out{margin-top:26px;background:var(--pane);padding:16px;border-radius:8px}.out .row{grid-template-columns:minmax(0,1fr) 138px}.out .row select{grid-column:2}
+.empty{padding:28px 0;color:var(--soft)}
+</style>
+<section class="band next"><div class="in"><p id="next"></p></div></section>
+<main class="band"><div class="in">
+<div class="bar"><div><h2 id="lt">Shopping list</h2><p id="sum" style="color:var(--soft)"></p></div>
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:end">
+<label>Arrange by<select id="sort"><option value="lvl">Level bracket</option><option value="imp">Biggest impact</option><option value="type">Item type</option></select></label>
+<button id="copy">Copy list</button><button id="reset">Start over</button></div></div>
+<div id="list"></div><div id="out"></div>
+</div></main>
+
+<style>
+.free{background:var(--pane)}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px 44px;margin-top:16px}
+.free ul{margin:8px 0 0;padding-left:20px}.free li{margin:5px 0}
+details{border-top:1px solid var(--line);padding:6px 0}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;font-size:19px}
+summary::before{content:"+";width:24px;color:var(--act)}details[open]>summary::before{content:"–"}
+details p,details ul{margin:0 0 12px;max-width:75ch}
+.pr{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:4px 32px}
+.pr label{grid-template-columns:minmax(0,1fr) 110px;align-items:center;font-weight:500;font-size:15px}.pr input.ch{border-color:var(--act);border-width:2px}
+#ps{max-width:320px;width:100%;margin:0 0 12px}
+</style>
+<section class="band free"><div class="in"><h2>Free power to collect first</h2><div class="cols" id="free"></div></div></section>
+<section class="band"><div class="in">
+<details><summary>Prices, and how to change them</summary>
+<p id="pinfo"></p><p>Type your own price in gold for anything that differs on your server. It stays in this browser only.</p>
+<input id="ps" type="search" placeholder="Find an item" aria-label="Find an item"><div class="pr" id="prices"></div></details>
+<details><summary>Adjust the assumptions</summary>
+<div class="cols"><label>Hours you expect 1 to 60 to take<input id="hours" type="number" min="20" max="500" step="5"></label>
+<label>Gold to hold back for armor, spells and a mount<input id="hold" type="number" min="0" step="1"></label></div>
+<p style="margin-top:12px">Expected hours set how many consumables you need. The 120-hour default is a round guess, so use your own number if you have one.</p></details>
+<details><summary>How the list is chosen</summary>
+<p>Every item gets an estimated number of leveling hours saved at your levels. The tool then buys the most hours per gold until the budget runs out, and uses what is left on the best upgrades that still fit.</p>
+<ul><li>Damage is measured against a character wearing free quest weapons. 14 attack power counts as 1 damage per second, and 1 Strength as 2 attack power.</li>
+<li>60% of leveling time is treated as fighting and 20% as travel. Recovery time depends on the playstyle: 8% for speed, 15% for balanced and 30% for safe.</li>
+<li>Well Fed gives 5% more kill XP. Kills are treated as 70% of all XP.</li>
+<li>Fiery Weapon and Crusader use original Classic proc rates (about 6 and 1 a minute). Shield spike damage is an estimate too.</li>
+<li>Armor enchants are priced four times from 1 to 60, because you replace the armor under them.</li>
+<li>Food lasts 15 minutes, stones 30 minutes, elixirs an hour and flasks 2 hours. The list keeps them up for the whole bracket.</li></ul>
+<p>Treat the hours as a way to rank purchases, not as a promise. Enchants marked "check tooltip" may refuse low-level items.</p></details>
+<details><summary>Sources</summary><p>Weapon and shield stats: <a href="https://www.almostgaming.com/forever/warrior-weapon-upgrades/">AlmostGaming warrior</a>, <a href="https://www.almostgaming.com/forever/shaman-weapon-upgrades/">shaman</a> and <a href="https://www.almostgaming.com/forever/tank-weapon-and-shield-upgrades/">tank</a> pages, and <a href="https://timesaver.gg/blog/wow-forever-enhancement-shaman-leveling-weapons">Timesaver</a>. Enchant recipes: <a href="https://forevergoldcraft.com/enchants">Forever Goldcraft</a>. Consumables: <a href="https://rankedboost.com/world-of-warcraft/forever/buffs/consumables/warrior/">RankedBoost</a> and <a href="https://foreverupgrades.com/news-article.html?a=wow-forever-shaman-leveling-guide">Forever Upgrades</a>. Spec advice: <a href="https://mobalytics.gg/wow-forever/profile/kargoz/classes/1-60-protection-warrior-leveling-guide-weapons-talents-rotation-macros">Kargoz</a> and <a href="https://mobalytics.gg/wow-forever/classes/shaman-leveling-guide-nicktew">Nicktew</a>. Prices: Blizzard auction house data. Fan-made; not affiliated with Blizzard Entertainment.</p></details>
+</div></section>
+
+<script>
+{
+let PR=/*PRICES*/null/*END*/;
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+/* ---------- session: lives in this browser only ---------- */
+const KEY='fv-level-budget-1',DEF={cls:'prot',style:'bal',from:1,to:60,B:100,sort:'lvl',hours:120,hold:0,st:{prot:{},arms:{},sham:{}},px:{}};
+let S=structuredClone(DEF);
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o)S={...S,...o,st:{...S.st,...o.st},px:o.px||{}}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+/* ---------- data ---------- */
+const N={};const nm=(id,n)=>(N[id]=n,id);
+// weapons: id,name,level,dps,{stats},last useful level
+const W2=[[7005,'Skinning Knife or any white weapon',1,0,{}],[7955,'Copper Claymore',6,7.7,{},'w'],[4570,'Birchwood Maul',10,10,{}],[6214,'Heavy Copper Maul',11,10.76,{}],[12975,'Prospector Axe',15,17.5,{str:7,sta:8}],[12983,'Rakzur Club',16,18.3,{str:4,sta:8}],[3203,'Dense Triangle Mace',23,22.9,{str:10,sta:10}],[13045,'Viscous Hammer',30,30.2,{str:3,sta:6,ap:34}],[13017,'Hellslayer Battle Axe',35,35.5,{ap:34}],[6327,'The Pacifier',36,36.6,{}],[1722,'Thornstone Sledgehammer',37,37.2,{str:20}],[13046,"Blanchard's Stout",45,43.4,{str:20,sta:15}],[2915,'Taran Icebreaker',47,49.7,{}],[11608,'Dark Iron Pulverizer',50,47.4,{}],[13003,"Lord Alexander's Battle Axe",51,48.1,{str:16,agi:17,sta:16}],[12784,'Arcanite Reaper',58,53.8,{ap:62,sta:13}]];
+const W1=[[12976,'Ironpatch Blade',15,13.5,{str:4,sta:2}],[2194,'Diamond Hammer',20,16.2,{str:3,sta:4}],[2878,'Bearded Boneaxe',25,18.9,{str:4,agi:4}],[7752,'Dreamslayer',28,21.4,{str:7}],[8006,'The Ziggler',34,26.5,{}],[9392,'Annealed Blade',35,27.2,{str:6,sta:6}],[2815,'Curve-bladed Ripper',40,30.3,{str:8,sta:5}],[13026,"Heaven's Light",40,30.4,{str:4,agi:4,sta:4}],[4091,'Widowmaker',42,31.6,{str:7,agi:8}],[12535,'Doomforged Straightedge',49,35.8,{}],[13036,'Assassination Blade',52,37.6,{crit:1}],[22384,'Persuader',58,45.7,{crit:2}]];
+const SH=[[3651,'Veteran Shield',10,328,{str:2}],[14729,'War Paint Shield',15,411,{str:2}],[12997,'Redbeard Crest',19,547,{str:6,sta:3}],[13079,'Shield of Thorsen',25,661,{str:7}],[4068,'Chief Brigadier Shield',35,963,{sta:9}],[14825,'Symbolic Crest',38,1257,{str:4,sta:7}],[14842,"Tyrant's Shield",43,1493,{str:9,sta:5}],[1203,'Aegis of Stormwind',49,1867,{str:6,sta:15}],[15991,"Warleader's Shield",58,1918,{agi:4,sta:14}]];
+// enchants: key,name,effect,{gain},materials [[id,qty]], flag
+const LBS=14344,GEE=16203,ILL=16204,DRM=11176,GNE=11175,LNE=11174,LRS=11178,VIS=11137,SOUL=11083,STR=10940;
+const E2=[['mi','Minor Impact','+4 weapon damage',{wd:4},[[STR,1],[10978,1]],1],['im','Impact','+6 weapon damage',{wd:6},[[VIS,2],[11139,1]],1],['gi','Greater Impact','+7 weapon damage',{wd:7},[[LRS,1],[DRM,1]],1],['ls','2H Lesser Strength','+15 Strength',{str:15},[[VIS,1],[11139,1],[LNE,2]],1],['fi','Fiery Weapon','40 fire damage on proc',{dps:3.8},[[11177,2],[7078,1]]],['cr','Crusader','+100 Strength and a heal on proc',{dps:3.6,heal:100},[[LBS,4],[12811,2]]],['si','Superior Impact','+9 weapon damage',{wd:9},[[LBS,4],[ILL,10]],1],['hs','2H Strength','+25 Strength',{str:25},[[LBS,8],[GEE,10],[ILL,8],[12363,4]],1]];
+const E1=[['st','Striking','+3 weapon damage',{wd:3},[[11135,1],[11139,1]],1],['gs','Greater Striking','+4 weapon damage',{wd:4},[[LRS,1],[GNE,1]],1],E2[4],E2[5]];
+const ES=[['ss','Shield Stamina','+7 Stamina',{sta:7},[[VIS,2]],1],['gt','Shield Greater Stamina','+9 Stamina',{sta:9},[[DRM,6]],1],['is','Iron Shield Spike','Damage when you block',{dps:1.3},[[6042,1]]],['ms','Mithril Shield Spike','Damage when you block',{dps:2.4},[[7967,1]]],['ts','Thorium Shield Spike','Damage when you block',{dps:3.3},[[12645,1]]]];
+const BANDS=[[1,14],[15,29],[30,44],[45,60]];
+const SLOT={
+Boots:[['msp','Minor Speed','+4% run speed',{run:4},[[11177,1],[7909,1],[LNE,1]]],['sp','Speed','+8% run speed',{run:8},[[LRS,2],[DRM,8],[GNE,2],[12361,1]]],['lag','Lesser Agility','+4 Agility',{agi:4},[[SOUL,1]],1],['ag','Agility','+5 Agility',{agi:5},[[GNE,1]],1],['gag','Greater Agility','+7 Agility',{agi:7},[[GEE,8]],1]],
+Gloves:[['s7','Strength','+7 Strength',{str:7},[[LNE,1],[VIS,2]],1],['a7','Agility','+7 Agility',{agi:7},[[VIS,1]],1],['a10','Greater Agility','+10 Agility',{agi:10},[[16202,2],[ILL,2]],1],['s10','Greater Strength','+10 Strength',{str:10},[[GEE,4],[ILL,4]],1],['s15','Superior Strength','+15 Strength',{str:15},[[20725,4],[GEE,8],[7076,2]],1]],
+Bracers:[['b3','Minor Strength','+3 Strength',{str:3},[[STR,3]],1],['b5','Strength','+5 Strength',{str:5},[[VIS,1]],1],['b7','Greater Strength','+7 Strength',{str:7},[[DRM,1],[LNE,2]],1],['b9','Superior Strength','+9 Strength',{str:9},[[ILL,6],[GEE,6]],1]],
+Chest:[['c2','Lesser Stats','+2 all stats',{str:2,agi:2,sta:2,int:2},[[11135,1],[VIS,1],[11139,1]],1],['c3','Stats','+3 all stats',{str:3,agi:3,sta:3,int:3},[[LRS,1],[DRM,1],[GNE,1]],1],['c4','Greater Stats','+4 all stats',{str:4,agi:4,sta:4,int:4},[[LBS,4],[ILL,15],[GEE,10]],1]],
+Cloak:[['k3','Minor Agility','+3 Agility',{agi:3},[[11082-84,1]],1],['k5','Agility','+5 Agility',{agi:5},[[GEE,3],[ILL,9],[7078,1]],1]],
+Necklace:[['n5','Strength','+5 Strength',{str:5},[[GNE,4],[LRS,2],[DRM,10],[249410,4],[249425,4]],1]]};
+const KITS=[[252437,'Forceful Medium Armor Kit',15,{ap:4},'+4 attack power'],[252453,'Forceful Heavy Armor Kit',30,{ap:6},'+6 attack power'],[252463,'Forceful Thick Armor Kit',40,{ap:8},'Attack power, about +8'],[252488,'Forceful Rugged Armor Kit',50,{ap:10},'+10 attack power']];
+const BAGS=[[4238,'Linen Bag',6],[4240,'Woolen Bag',8],[4245,'Small Silk Pack',10],[10050,'Mageweave Bag',12],[14046,'Runecloth Bag',14],[4500,"Traveler's Backpack",16]];
+// consumables: type, minutes, [id,name,level,effect,{gain},last level?]
+const CON=[
+['Food',15,[[3663,'Murloc Fin Soup',1,'Well Fed: +5% kill XP, +3 Stamina',{xp:1,sta:3}],[4592,'Longjaw Mud Snapper',5,'Well Fed: +5% kill XP, +10 attack power',{xp:1,ap:10}],[250074,'Bear Brisket',25,'Well Fed: +5% kill XP, +10 Strength',{xp:1,str:10}],[13932,'Poached Sunscale Salmon',35,'Well Fed: +5% kill XP, +40 attack power',{xp:1,ap:40}],[250068,'Savory Turtle Stew',45,'Well Fed: +5% kill XP, +20 Stamina',{xp:1,sta:20}]]],
+['Strength elixir',60,[[2454,'Elixir of Minor Strength',1,'+4 Strength',{str:4}],[3391,'Elixir of Ogre Strength',20,'+8 Strength',{str:8}],[13453,'Elixir of Brute Force',45,'+18 Strength, +18 Stamina',{str:18,sta:18}],[9206,'Elixir of Greater Strength',48,'+25 Strength',{str:25}],[250351,'Elixir of the Grizzly',55,'+25 Strength, +2% crit',{str:25,crit:2}]]],
+['Agility elixir',60,[[2457,'Elixir of Minor Agility',2,'+4 Agility',{agi:4}],[3390,'Elixir of Lesser Agility',18,'+8 Agility',{agi:8}],[8949,'Elixir of Agility',27,'+15 Agility',{agi:15}],[9187,'Elixir of Greater Agility',38,'+25 Agility',{agi:25}],[13452,'Elixir of the Mongoose',46,'+25 Agility, +2% crit',{agi:25,crit:2},54]]],
+['Health elixir',60,[[2458,'Elixir of Minor Fortitude',2,'+27 health',{hp:27}],[3825,'Elixir of Lesser Fortitude',25,'+120 health',{hp:120}]]],
+['Weapon stone',30,[[0,'Rough',1,'+2 weapon damage',{wd:2},0,2862,3239],[1,'Coarse',5,'+3 weapon damage',{wd:3},0,2863,3240],[2,'Heavy',15,'+4 weapon damage',{wd:4},0,2871,3241],[3,'Solid',25,'+6 weapon damage',{wd:6},0,7964,7965],[4,'Dense',35,'+8 weapon damage',{wd:8},0,12404,12643],[18262,'Elemental Sharpening Stone',50,'+2% crit',{crit:2}]]],
+['Firewater',30,[[246948,'Distilled Firewater',45,'+35 attack power',{ap:35}]]],
+['Flask',120,[[13510,'Flask of the Titans',50,'+1,200 health',{hp:1200}]]],
+['Healing potion',30,[[858,'Lesser Healing Potion',3,'Emergency heal',{safe:1}],[929,'Healing Potion',12,'Emergency heal',{safe:1.2}],[1710,'Greater Healing Potion',21,'Emergency heal',{safe:1.4}],[3928,'Superior Healing Potion',35,'Emergency heal',{safe:1.6}],[13446,'Major Healing Potion',45,'Emergency heal',{safe:1.8}]]]];
+const SCON=[
+['Mana elixir',60,[[250339,'Minor Mageblood Elixir',10,'Mana regeneration',{mp5:3}],[250340,'Lesser Mageblood Elixir',30,'Mana regeneration',{mp5:8}],[250341,'Greater Mageblood Elixir',50,'20 mana every 5 sec',{mp5:20}]]],
+['Intellect elixir',60,[[3383,'Elixir of Wisdom',20,'Intellect',{int:6}],[250353,'Elixir of Lesser Intellect',30,'Intellect',{int:12}],[9179,'Elixir of Greater Intellect',37,'+25 Intellect',{int:25}]]],
+['Mana potion',15,[[2455,'Minor Mana Potion',5,'Restores mana',{mana:160}],[3385,'Lesser Mana Potion',14,'Restores mana',{mana:320}],[3827,'Mana Potion',22,'Restores mana',{mana:520}],[6149,'Greater Mana Potion',31,'Restores mana',{mana:800}],[13443,'Superior Mana Potion',41,'Restores mana',{mana:1200}],[13444,'Major Mana Potion',49,'1,350 to 2,250 mana',{mana:1800}]]]];
+SLOT.Cloak[0][4]=[[10998,1]];
+[...W1,...W2,...SH].forEach(w=>nm(w[0],w[1]));KITS.forEach(k=>nm(k[0],k[1]));BAGS.forEach(k=>nm(k[0],k[1]));
+for(const[t,,l]of[...CON,...SCON])for(const c of l){if(c[6]){nm(c[6],c[1]+' Sharpening Stone');nm(c[7],c[1]+' Weightstone')}else nm(c[0],c[1])}
+Object.entries({6042:'Iron Shield Spike',7967:'Mithril Shield Spike',12645:'Thorium Shield Spike',14344:'Large Brilliant Shard',12811:'Righteous Orb',11177:'Small Radiant Shard',11178:'Large Radiant Shard',7078:'Essence of Fire',16204:'Illusion Dust',11176:'Dream Dust',11137:'Vision Dust',11083:'Soul Dust',10940:'Strange Dust',16203:'Greater Eternal Essence',16202:'Lesser Eternal Essence',11175:'Greater Nether Essence',11174:'Lesser Nether Essence',11135:'Greater Mystic Essence',10998:'Lesser Astral Essence',11139:'Large Glowing Shard',10978:'Small Glimmering Shard',20725:'Nexus Crystal',12363:'Arcane Crystal',7909:'Aquamarine',7076:'Essence of Earth',12361:'Blue Sapphire',249410:'Sulfuric Acid',249425:'Bauxite'}).forEach(([i,n])=>nm(i,n));
+/* ---------- prices, in gold ---------- */
+const scan=(id,bulk)=>{const p=PR?.p[id];return p?p[bulk?1:0]/1e4:null};
+const price=(id,bulk)=>S.px[id]??scan(id,bulk);
+const rare=id=>{const p=PR?.p[id];return p&&p[2]<.9&&S.px[id]==null};
+const money=g=>{const c=Math.round(g*1e4),s=c<0?'-':'',a=Math.abs(c),G=Math.floor(a/1e4),s2=Math.floor(a/100)%100,k=a%100;return s+(G>=100?G.toLocaleString('en-US')+'g':G?G+'g'+(s2?' '+s2+'s':''):s2?s2+'s'+(k&&s2<10?' '+k+'c':''):k+'c')};
+/* ---------- model ---------- */
+const lerp=(t,x)=>{for(let i=1;i<t.length;i++)if(x<=t[i][0]){const[a,b]=t[i-1],[c,d]=t[i];return b+(d-b)*(x-a)/(c-a)}return t.at(-1)[1]};
+const FREE=[[1,2.5],[5,6],[10,8.5],[15,12],[20,15.2],[25,19],[30,24],[35,28],[40,32],[45,36],[50,40],[55,44],[60,48]];
+const down=()=>({speed:.08,bal:.15,safe:.3})[S.style];
+const two=L=>S.cls==='sham'||L<14||(S.cls==='arms'&&L>=40);
+const base=L=>lerp(FREE,L)*(two(L)?1:.77);
+const AP=L=>S.cls==='sham'?4.1*L+24:6.2*L+26;
+const HP=L=>.55*L*L+18*L+40,MP=L=>.35*L*L+15*L+80;
+const T=[];
+function hours(){let w=0;for(let L=1;L<60;L++){const d=L<29?0:L<30?1:L<31?3:L<32?6:5*(L-30);T[L]=8*L+d;w+=T[L]}for(let L=1;L<60;L++)T[L]=L>=S.from&&L<S.to?T[L]*S.hours/w:0;T[60]=0}
+// share of leveling time saved at level L by a set of gains
+function gain(g,L){const D=base(L)+AP(L)/14;let d=(g.dps||0)+((g.str||0)*2+(g.ap||0)+(g.agi||0))/14+(g.wd||0)/(two(L)?3.3:2.3)+(g.crit||0)*.01*D;let s=0;const dn=down();
+if(S.cls==='sham')d+=(g.int||0)/14;
+s+=.6*d/D;const hp=(g.hp||0)+(g.sta||0)*10;s+=dn*(hp/HP(L)+(g.heal||0)/(.6*HP(L)));
+if(g.armor)s+=dn*g.armor/(400+125*L)*1.3;if(g.safe)s+=dn*.05*g.safe;if(g.xp)s+=.05*.7;
+if(g.run)s+=.2*g.run/100*(L>=40?.15:S.cls==='sham'&&L>=20?.2:1);
+if(S.cls==='sham'){const m=(g.int||0)*15/3+(g.mp5||0)*12+(g.mana||0)*4/2;s+=(.06+dn*.5)*Math.min(1,m/(1.2*MP(L)))}
+return s}
+const sum=(f,a,b)=>{let v=0;for(let L=Math.max(a,1);L<=Math.min(b,59);L++)if(T[L])v+=T[L]*f(L);return v};
+const state=k=>S.st[S.cls][k]||'buy';
+const costOf=(k,c)=>state(k)==='buy'?c:0;
+const mats=m=>{let c=0;for(const[id,q]of m){const p=price(id,1);if(p==null)return null;c+=p*q}return c};
+const span=(a,b)=>{let h=0;for(let L=a;L<=Math.min(b,59);L++)h+=T[L]||0;return h};
+const mk=(o)=>({...o,cost:costOf(o.key,o.price)});
+const live=i=>i&&i.price!=null&&state(i.key)!=='skip';
+function pareto(l,max){l.sort((a,b)=>a.cost-b.cost||b.value-a.value);const r=[];let v=-1;for(const o of l)if(o.value>v+1e-6){r.push(o);v=o.value}
+if(r.length<=max)return r;const out=[];let lc=-1,step=Math.pow((r.at(-1).cost+.01)/.01,1/max);for(const o of r){if(!out.length||o.cost+.01>=(lc+.01)*step||o===r.at(-1)){out.push(o);lc=o.cost}else if(o.value>out.at(-1).value&&out.at(-1).cost===o.cost)out[out.length-1]=o}return out}
+// pick which weapons (or shields) to own and one enchant for each
+function path(defs,type,f,enchFor){const ds=defs.map(d=>({...d,item:mk({key:String(d.id),type,name:d.name,lv:Math.max(d.lv,S.from),eff:d.eff,price:d.free?0:price(d.id),id:d.id,free:d.free,qty:1})})).filter(d=>live(d.item)&&d.lv<S.to);
+const F=Array(ds.length);for(let i=ds.length-1;i>=0;i--){const d=ds[i],res=[];const nexts=[{lv:61,tail:[{cost:0,value:0,items:[]}]}];for(let j=i+1;j<ds.length;j++)if(ds[j].lv>d.lv)nexts.push({lv:ds[j].lv,tail:F[j]});
+for(const n of nexts){const a=Math.max(d.lv,S.from),b=Math.min(n.lv-1,d.till||60);if(b<a)continue;const f0=L=>f(d,L),v0=sum(f0,a,b);
+const es=[null,...enchFor(d).map(e=>{const[k,n2,ef,g,m,fl]=e;return mk({key:d.id+':'+k,type:type==='Weapon'?'Weapon enchant':'Shield enchant',name:n2,lv:a,eff:ef+', on '+(d.id===7005?'your starter weapon':d.name),price:mats(m),qty:1,check:fl,c:L=>L>=a&&L<=b?gain(g,L):0})}).filter(live)];
+for(const e of es){const ev=e?sum(e.c,a,b):0,c=d.item.cost+(e?e.cost:0);if(v0+ev<=0)continue;const it={...d.item,c:L=>L>=a&&L<=b?f0(L):0,till:b};for(const t of n.tail)res.push({cost:c+t.cost,value:v0+ev+t.value,items:e?[it,e,...t.items]:[it,...t.items]})}}
+F[i]=pareto(res,90)}
+return pareto([{cost:0,value:0,items:[]},...F.flat()],220)}
+const one=i=>({cost:i.cost,value:sum(i.c,1,60),items:[i]});
+function groups(){hours();const G=[],sh=S.cls==='sham',arms=S.cls==='arms';
+const wf=(d,L)=>d.dps?gain({...d.g,dps:d.dps-base(L)},L):0;const txt=g=>Object.entries(g).map(([k,v])=>k==='ap'?`+${v} attack power`:k==='crit'?`+${v}% crit and hit`:`+${v} ${({str:'Strength',agi:'Agility',sta:'Stamina'})[k]}`).join(', ');
+const W=(l,t)=>l.map(w=>({id:w[0],name:w[1],lv:w[2],dps:w[3],g:w[4],till:t,eff:w[3]?w[3]+' DPS'+(Object.keys(w[4]).length?', '+txt(w[4]):''):'Cheap carrier for an early enchant',e:l===W2?E2:E1}));
+const fr=(n,ls,end,e)=>ls.map((l,i)=>({id:n+l,name:`your free quest ${n} at ${l}`,lv:l,g:{},free:1,eff:'',e:e?(two(l)?E2:E1):0,till:Math.min((ls[i+1]||61)-1,end)}));
+let w=sh?W(W2.filter(x=>!x[5])):[...W(W2.filter(x=>x[2]<14),13),...W(W1,arms?39:60),...(arms?W(W2.filter(x=>x[2]>=37)).map(x=>({...x,lv:Math.max(x.lv,40)})):[])];
+w=w.map(x=>x.id===7005?{...x,till:9}:x).concat(fr('weapon',sh?[10,18,26,34,42,50]:[14,20,26,33,arms?40:42,50],60,1));w.sort((a,b)=>a.lv-b.lv);G.push(path(w,'Weapon',wf,d=>d.e));
+if(!sh)G.push(path([...fr('shield',[14,20,30,40,50].filter(l=>!arms||l<40),arms?39:60),...SH.map(s=>({id:s[0],name:s[1],lv:Math.max(s[2],14),a:s[3],g:s[4],till:arms?39:60,eff:s[3].toLocaleString('en-US')+' armor'+(Object.keys(s[4]).length?', '+txt(s[4]):'')}))].sort((a,b)=>a.lv-b.lv),'Shield',(d,L)=>d.free?0:gain({...d.g,armor:d.a-lerp([[14,300],[20,390],[30,560],[40,900],[50,1250],[60,1500]],L)},L),()=>ES));
+for(const[a,b]of BANDS){if(b<S.from||a>=S.to)continue;const A=Math.max(a,S.from);
+for(const[s,l]of Object.entries(SLOT))if(s!=='Necklace'||a>=15)G.push([{cost:0,value:0,items:[]},...l.map(([k,n,ef,g,m,fl])=>mk({key:s+a+k,type:'Armor enchant',name:s+': '+n,lv:A,eff:`${ef}, for levels ${A} to ${b}`,price:mats(m),qty:1,check:fl,c:L=>L>=A&&L<=b?gain(g,L):0})).filter(live).map(one)]);
+const k=KITS.filter(k=>k[2]<=b&&k[2]>=a-5).map(k=>{const f=Math.max(k[2],A);return mk({key:'kit'+a+k[0],type:'Armor enchant',name:k[1],lv:f,eff:`${k[4]} on your legs`,price:price(k[0]),qty:1,c:L=>L>=f&&L<=b?gain(k[3],L):0})}).filter(i=>live(i)&&i.lv<=b);G.push([{cost:0,value:0,items:[]},...k.map(one)])}
+for(const[t,min,l]of[...CON,...(sh?SCON:[])]){const cuts=[...new Set([S.from,...l.map(c=>c[2]),...l.filter(c=>c[5]).map(c=>c[5]+1)])].filter(x=>x>=S.from&&x<S.to).sort((a,b)=>a-b);
+cuts.forEach((a,i)=>{const b=(cuts[i+1]||S.to)-1,h=span(a,b);if(!h)return;const o=l.filter(c=>c[2]<=a&&(!c[5]||c[5]>=b)).map(c=>{let id=c[0],n=c[1];if(c[6]){id=price(c[6],1)>=price(c[7],1)?c[6]:c[7];if(c[6])n+=' Sharpening Stone (Weightstone for maces)'}const q=Math.max(1,Math.ceil(h*60/min)),p=price(id,1);return mk({key:t+a+':'+c[0],type:'Consumable',sub:t,name:n,lv:a,eff:`${c[3]}, for ${a===b?'level '+a:`levels ${a} to ${b}`}`,price:p==null?null:p*q,unit:p,qty:q,c:L=>L>=a&&L<=b?gain(c[4],L):0})}).filter(live).map(one);G.push([{cost:0,value:0,items:[]},...o])})}
+const bag=(x)=>L=>.0012*(x[2]-4);G.push([{cost:0,value:0,items:[]},...BAGS.map(x=>mk({key:'bag'+x[0],type:'Utility',name:'4 × '+x[1],lv:S.from,eff:x[2]+' slots each, fewer trips to town',price:price(x[0])==null?null:4*price(x[0]),unit:price(x[0]),qty:4,c:bag(x)})).filter(live).map(one)]);
+if(S.to>40){const r=mk({key:'ride',type:'Utility',name:'Apprentice riding',lv:Math.max(40,S.from),eff:'60% faster travel; the mount itself costs extra',price:100,qty:1,c:L=>L>=40?.2*(1-(sh?1.4:1)/1.6):0});if(live(r))G.push([{cost:0,value:0,items:[]},one(r)])}
+return G.map(g=>pareto(g,400))}
+// upper hull of each group, then best hours per gold first, then swap upgrades into what is left
+function prep(G){const steps=[];G.forEach((g,i)=>{const h=[];g.forEach((o,k)=>{while(h.length>1){const a=g[h.at(-2)],b=g[h.at(-1)];if((b.value-a.value)*(o.cost-b.cost)<=(o.value-b.value)*(b.cost-a.cost))h.pop();else break}h.push(k)});for(let j=1;j<h.length;j++){const a=g[h[j-1]],b=g[h[j]];steps.push({i,to:h[j],from:h[j-1],c:b.cost-a.cost,r:(b.value-a.value)/Math.max(b.cost-a.cost,1e-9)})}});return steps.sort((a,b)=>b.r-a.r)}
+function solve(G,steps,B){const at=G.map(()=>0);let left=B;for(const s of steps)if(at[s.i]===s.from&&s.c<=left+1e-9){at[s.i]=s.to;left-=s.c}
+for(let n=0;n<60;n++){let best=null;G.forEach((g,i)=>{const o=g[at[i]];for(let k=g.length-1;k>at[i];k--){const c=g[k].cost-o.cost;if(c<=left+1e-9){const v=g[k].value-o.value;if(v>1e-4&&(!best||v>best.v))best={i,k,c,v};break}}});if(!best)break;at[best.i]=best.k;left-=best.c}
+let v=0;at.forEach((k,i)=>v+=G[i][k].value);return{at,left,v,B}}
+const saved=items=>{let h=0;for(let L=1;L<60;L++)if(T[L]){let s=0;for(const i of items)s+=i.c(L);h+=T[L]*s/(1+s)}return h};
+const TYPES=['Weapon','Weapon enchant','Shield','Shield enchant','Armor enchant','Consumable','Utility'];
+/* ---------- state derived from settings ---------- */
+let G,ST,GRID,MAX,last;
+const toB=x=>{const b=MAX*Math.pow(x/1000,2.6);return b<1?Math.round(b*100)/100:b<20?Math.round(b*2)/2:b<100?Math.round(b):Math.round(b/5)*5};
+const toX=b=>Math.round(1000*Math.pow(Math.min(b,MAX)/MAX,1/2.6));
+function spentAlready(){let c=0;return c}
+function rebuild(){G=groups();ST=prep(G);MAX=Math.max(50,Math.ceil(G.reduce((a,g)=>a+g.at(-1).cost,0)/50)*50);GRID=[];let best=null;for(let i=0;i<=50;i++){const B=MAX*Math.pow(i/50,2.6),p=solve(G,ST,B);if(!best||p.v>best.v)best=p;GRID.push({...best,x:i/50,B,h:saved(best.at.flatMap((k,j)=>G[j][k].items))})}}
+function plan(B){let p=solve(G,ST,B);for(const g of GRID)if(g.B<=B&&g.v>p.v+1e-6)p={...g,left:B-g.at.reduce((a,k,i)=>a+G[i][k].cost,0)};return p}
+const boughtCost=()=>Object.values(S.st[S.cls]).length?Object.entries(S.bt?.[S.cls]||{}).reduce((a,[k,c])=>a+(state(k)==='bought'?c:0),0):0;
+function render(){const paid=boughtCost(),B=Math.max(0,S.B-S.hold-paid),p=plan(B),items=p.at.flatMap((k,i)=>G[i][k].items).map(i=>({...i,h:sum(i.c,1,60)})).filter(i=>!i.free&&(i.h>0||i.type==='Weapon'));
+const buy=items.filter(i=>state(i.key)==='buy'),cost=buy.reduce((a,i)=>a+i.cost,0),H=saved(items);last=items;
+$('nB').textContent=money(S.B);$('nS').textContent=money(cost+paid);$('nL').textContent=money(Math.max(0,S.B-cost-paid));$('nH').textContent=H.toFixed(H<10?1:0);
+const tot=span(S.from,S.to-1);$('nHt').textContent=`hours saved of ${Math.round(tot)}, estimated`;
+if(document.activeElement!==$('budget'))$('budget').value=S.B;const x=toX(S.B);if(document.activeElement!==$('sl'))$('sl').value=x;$('sl').style.setProperty('--f',x/10+'%');$('sl').setAttribute('aria-valuetext',money(S.B));
+draw(H);
+// what the next chunk of gold buys
+let nx=null;const have=new Set(items.map(i=>i.key));for(const g of GRID)if(g.B>B*1.02+.05&&g.h>H*1.01+.05){const add=g.at.flatMap((k,i)=>G[i][k].items).filter(i=>!i.free&&!have.has(i.key)&&state(i.key)==='buy').map(i=>({...i,h:sum(i.c,1,60)})).sort((a,b)=>b.h-a.h);if(add.length){nx={g,add};break}}
+$('next').textContent=nx?`Raise the budget to about ${money(nx.g.B+S.hold+paid)} and you save roughly ${(nx.g.h-H).toFixed(1)} more hours. Biggest addition: ${nx.add[0].name}${nx.add[1]?', then '+nx.add[1].name:''}.`:'This budget already covers nearly everything worth buying. More gold adds almost nothing.';
+const done=items.filter(i=>state(i.key)!=='buy').length;$('sum').textContent=`${items.length} purchases for levels ${S.from} to ${S.to}${done?`, ${done} already done`:''}.`;
+const mx=Math.max(...items.map(i=>i.h),.01);
+const row=i=>`<div class="row${state(i.key)!=='buy'?' done':''}"><div><b>${esc(i.name)}</b><small>${i.lv>1?'Level '+i.lv+' · ':''}${esc(i.eff)}${i.check?' · check tooltip':''}${i.id&&rare(i.id)?' · often sold out':''}</small></div><div class="imp"><i style="--w:${Math.max(2,i.h/mx*100)}%"></i>${i.type==='Weapon'&&i.h<.05?'Carries its enchant':(i.h<.05?'under 0.1':i.h.toFixed(1))+' h saved'}</div><div class="cost">${state(i.key)==='own'?'Owned':money(i.price)}${i.qty>1?`<small>${i.qty} × ${money(i.unit)}</small>`:''}</div><select data-k="${esc(i.key)}" data-c="${i.price}" id="s-${esc(i.key)}" aria-label="Status of ${esc(i.name)}">${[['buy','To buy'],['bought','Bought'],['own','Already own'],['skip','Skip it']].map(([v,t])=>`<option value="${v}"${state(i.key)===v?' selected':''}>${t}</option>`).join('')}</select></div>`;
+const BR=[[1,9],[10,13],[14,19],[20,29],[30,39],[40,49],[50,60]];let gs;
+if(S.sort==='imp')gs=[['Every purchase, biggest impact first',[...items].sort((a,b)=>b.h-a.h)]];
+else if(S.sort==='type')gs=TYPES.map(t=>[t==='Utility'?'Bags and riding':t+'s',items.filter(i=>i.type===t).sort((a,b)=>a.lv-b.lv)]);
+else gs=BR.map(([a,b])=>[`Levels ${a} to ${b}`,items.filter(i=>i.lv>=a&&i.lv<=b).sort((x,y)=>TYPES.indexOf(x.type)-TYPES.indexOf(y.type)||x.lv-y.lv)]);
+const foc=document.activeElement?.id;
+$('list').innerHTML=gs.filter(g=>g[1].length).map(([t,l])=>`<section class="grp"><header><h3>${t}</h3><span>${money(l.reduce((a,i)=>a+(state(i.key)==='own'?0:i.price),0))}</span></header>${l.map(row).join('')}</section>`).join('')||'<p class="empty">Nothing fits this budget yet. Drag the coin to the right.</p>';
+const shown=new Set(items.map(i=>i.key)),hid=Object.entries(S.st[S.cls]).filter(([k])=>!shown.has(k));
+$('out').innerHTML=hid.length?`<div class="out"><h3>Skipped or set aside</h3>${hid.map(([k,v])=>`<div class="row"><div><b>${esc(S.nm?.[k]||k)}</b></div><select data-k="${esc(k)}" id="s-${esc(k)}" aria-label="Status of ${esc(S.nm?.[k]||k)}">${[['buy','Put it back'],['bought','Bought'],['own','Already own'],['skip','Skip it']].map(([a,t])=>`<option value="${a}"${a===v?' selected':''}>${t}</option>`).join('')}</select></div>`).join('')}</div>`:'';
+if(foc?.startsWith('s-'))$(foc)?.focus()}
+function draw(H){const s=$('curve'),w=s.clientWidth||800,h=s.clientHeight||190,top=14,bot=24,mx=GRID.at(-1).h*1.02||1,pad=17,X=x=>pad+x*(w-2*pad),Y=v=>h-bot-v/mx*(h-top-bot);const pts=GRID.map(g=>[X(g.x),Y(g.h)]),L=pts.map((p,i)=>(i?'L':'M')+p.map(n=>n.toFixed(1)).join()).join('');
+const x=toX(S.B)/1000,cx=X(x),cy=Y(H),tk=[1,10,50,200,500,1000,2000].filter(b=>b<MAX*.97&&X(toX(b)/1000)>22).concat(MAX);let lx=-99;
+const P=pts.filter(p=>p[0]<cx);s.setAttribute('viewBox',`0 0 ${w} ${h}`);
+s.innerHTML=`<path d="${L}L${X(1)},${h-bot}L${X(0)},${h-bot}Z" fill="var(--track)"/><path d="M${X(0)},${h-bot}${P.map(p=>'L'+p.map(n=>n.toFixed(1)).join()).join('')}L${cx},${cy}L${cx},${h-bot}Z" fill="var(--fill)"/><path d="${L}" fill="none" stroke="var(--ink)" stroke-width="2"/>${tk.map((b,i)=>{const q=X(toX(b)/1000);if(q-lx<56||(b!==MAX&&X(1)-q<78))return'';lx=q;return`<text x="${Math.min(q,w-4)}" y="${h-6}" fill="var(--soft)" font-size="14" text-anchor="${b===MAX?'end':'middle'}">${b.toLocaleString('en-US')}g</text>`}).join('')}<line x1="${cx}" x2="${cx}" y1="${cy}" y2="${h-bot}" stroke="var(--ink)" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="6" fill="var(--ink)"/>`}
+function free(){const sh=S.cls==='sham',b=[['World buffs',['Rallying Cry of the Dragonslayer: +140 attack power for 2 hours. Stand in a capital when a head is turned in.',"Warchief's Blessing: +300 health and 15% haste for an hour.",'Strongest below level 20, where they can outweigh your weapon.']],
+['Extra XP',['Log out in an inn or capital. Rested kills give double XP.','Cozy Sleeping Bag quest at 14: up to +3% XP for 2 hours.','Dungeon kills give +50% XP, so run one when you hold its quests.']],
+sh?['Quests gold cannot replace',['Earth Totem at 4, Fire at 10, Water at 20, Air at 30.','Axe of Orgrimmar at 12 to 15, a free 16.1 DPS weapon.','Ceremonial Mallet at 30: 37.2 DPS. You must clear The Drowned City first.','Stormstrike at 25 and Windfury Weapon at 30 are your big jumps.']]:['Quests gold cannot replace',['Defensive Stance at 10, class shield at 20, Berserker Stance at 30.','Aegis of the Scarlet Commander at 39, from Mograine in Scarlet Monastery.','Sword of Omen at 33 to 34, a quest reward with 29.7 DPS.','Switch to sword and shield at 14, when Revenge arrives.']]];
+$('free').innerHTML=b.map(([t,l])=>`<div><h3>${t}</h3><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}
+function priceList(){const q=$('ps').value.trim().toLowerCase(),ids=Object.keys(N).filter(i=>!q||N[i].toLowerCase().includes(q)).sort((a,b)=>N[a]<N[b]?-1:1);
+$('prices').innerHTML=ids.map(i=>`<label for="p-${i}"><span>${esc(N[i])}</span><input id="p-${i}" data-i="${i}" type="number" min="0" step="any" inputmode="decimal" class="${S.px[i]!=null?'ch':''}" value="${S.px[i]??(scan(i,1)==null?'':+scan(i,1).toFixed(4))}" placeholder="not listed"></label>`).join('')||'<p>No item matches.</p>';
+if(PR){const d=new Date(PR.updated),age=(Date.now()-d)/864e5;$('pinfo').textContent=`Starting prices are the typical ${PR.house} listings over the three days to ${d.toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'})}.${age>7?' They are '+Math.floor(age)+' days old, so check the big purchases in game.':''} Other servers will differ, and this tool covers Horde only.`}}
+function full(){rebuild();render();free();save()}
+/* ---------- controls ---------- */
+const lv=(a,b)=>Array.from({length:b-a+1},(_,i)=>`<option>${a+i}</option>`).join('');$('from').innerHTML=lv(1,59);$('to').innerHTML=lv(2,60);
+function sync(){for(const k of['cls','style','from','to','sort','hours','hold'])$(k).value=S[k]}
+for(const k of['cls','style','from','to'])$(k).onchange=e=>{S[k]=k==='from'||k==='to'?+e.target.value:e.target.value;if(S.from>=S.to){if(k==='from')S.to=Math.min(60,S.from+1);else S.from=Math.max(1,S.to-1)}sync();full()};
+$('sort').onchange=e=>{S.sort=e.target.value;render();save()};
+for(const k of['hours','hold'])$(k).onchange=e=>{S[k]=k==='hours'?Math.min(500,Math.max(20,+e.target.value||120)):Math.max(0,+e.target.value||0);sync();full()};
+let raf;$('sl').oninput=e=>{S.B=toB(+e.target.value);cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{render();save()})};
+$('budget').oninput=e=>{S.B=Math.max(0,+e.target.value||0);render();save()};
+$('pre').innerHTML=[10,50,150,500].map(b=>`<button data-b="${b}">${b}g</button>`).join('');$('pre').onclick=e=>{const b=e.target.dataset.b;if(b){S.B=+b;render();save()}};
+function setState(e){const k=e.target.dataset.k;if(!k)return;const v=e.target.value,i=last.find(x=>x.key===k);S.nm??={};S.bt??={};S.bt[S.cls]??={};if(i)S.nm[k]=i.type.includes('enchant')&&i.type!=='Armor enchant'?i.name+', '+i.eff.split(', on ')[1]:i.type==='Armor enchant'||i.type==='Consumable'?i.name+' (from level '+i.lv+')':i.name;
+if(v==='buy')delete S.st[S.cls][k];else S.st[S.cls][k]=v;if(v==='bought'&&i)S.bt[S.cls][k]=i.price;full()}
+$('list').onchange=setState;$('out').onchange=setState;
+$('prices').onchange=e=>{const i=e.target.dataset.i;if(!i)return;if(e.target.value==='')delete S.px[i];else S.px[i]=Math.max(0,+e.target.value);e.target.classList.toggle('ch',S.px[i]!=null);full()};
+$('ps').oninput=priceList;
+$('reset').onclick=()=>{const b=$('reset');if(b.dataset.a){S=structuredClone(DEF);delete b.dataset.a;b.textContent='Start over';sync();priceList();full()}else{b.dataset.a=1;b.textContent='Clear my choices?';setTimeout(()=>{delete b.dataset.a;b.textContent='Start over'},4000)}};
+$('copy').onclick=async()=>{const t=[...last].filter(i=>state(i.key)==='buy').sort((a,b)=>a.lv-b.lv).map(i=>`Lv ${i.lv}: ${i.name}${i.type.startsWith('Weapon e')||i.type.startsWith('Shield e')?' on '+i.eff.split(', on ')[1]:''}${i.qty>1&&i.type==='Consumable'?' x'+i.qty:''} - ${money(i.price)}`).join('\n');try{await navigator.clipboard.writeText(t);$('copy').textContent='Copied'}catch{$('copy').textContent='Copy blocked'}setTimeout(()=>$('copy').textContent='Copy list',1800)};
+const ro=new ResizeObserver(()=>{if(last)draw(saved(last))});
+sync();full();priceList();ro.observe($('curve'));
+// newer prices, when the host refreshes prices.json beside this page
+fetch('prices.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j?.p&&j.updated!==PR?.updated){PR=j;priceList();full()}}).catch(()=>{});
+self.__t={S,plan:b=>plan(b),G:()=>G,MAX:()=>MAX,GRID:()=>GRID,saved,money};
+}
+</script></body></html>
