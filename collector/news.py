@@ -18,8 +18,8 @@ Table news_posts keeps every article (a few a day) for NEWS_RETENTION_DAYS (defa
 Writes data/news_changed when anything new was stored, so the workflow rebuilds and saves.
 
 Env: AH_DB (default data/ah.sqlite), DISCORD_WEBHOOK_URL (optional), NEWS_RETENTION_DAYS.
-     DISCORD_SCOPE=watchlist (default) sends only articles naming a watchlist item or with a
-     Medium/High forecast; DISCORD_SCOPE=all restores every economy article.
+     DISCORD_SCOPE=flips (default) sends no news to Discord; watchlist sends only articles naming
+     a watchlist item or with a Medium/High forecast; all sends every economy article.
 """
 
 from __future__ import annotations
@@ -261,8 +261,10 @@ def main() -> int:
 
     # Discord: new economy articles, plus any article whose forecast has Medium or High confidence.
     # Articles older than alert_max_age_hours are stored but not sent, so the first run doesn't flood.
-    webhook = os.environ.get("DISCORD_WEBHOOK_URL")
-    watch_only = os.environ.get("DISCORD_SCOPE", "watchlist").strip().lower() != "all"
+    scope = os.environ.get("DISCORD_SCOPE", "flips").strip().lower()
+    # Default "flips" scope: Discord carries only the daily flip report and raid activity, no news.
+    webhook = os.environ.get("DISCORD_WEBHOOK_URL") if scope in ("watchlist", "all") else None
+    watch_only = scope != "all"
     rows = db.execute(
         "SELECT id, src, created, title, link, summary, blue, econ, words, items FROM news_posts "
         "WHERE alerted = 0 AND created >= ? ORDER BY created",
