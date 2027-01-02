@@ -4115,3 +4115,101 @@ item,name,snapshot,price_copper,quantity,source
 274274,Flask of Natural Aggression,2027-01-02T17:15:31Z,459895,54,scan
 274275,Flask of Natural Precision,2027-01-02T17:15:31Z,344969,122,scan
 274276,Flask of Natural Swiftness,2027-01-02T17:15:31Z,435000,30,scan
+3372,Leaded Vial,2027-01-02T18:15:36Z,39,8481,scan
+3387,Limited Invulnerability Potion,2027-01-02T18:15:36Z,6500,536,scan
+4625,Firebloom,2027-01-02T18:15:36Z,1294,2343,scan
+5634,Free Action Potion,2027-01-02T18:15:36Z,4686,1232,scan
+7068,Elemental Fire,2027-01-02T18:15:36Z,2100,957,scan
+8836,Arthas' Tears,2027-01-02T18:15:36Z,1385,5068,scan
+8838,Sungrass,2027-01-02T18:15:36Z,1035,5856,scan
+8839,Blindweed,2027-01-02T18:15:36Z,2359,2749,scan
+8845,Ghost Mushroom,2027-01-02T18:15:36Z,2079,3064,scan
+8846,Gromsblood,2027-01-02T18:15:36Z,3880,8534,scan
+8925,Crystal Vial,2027-01-02T18:15:36Z,477,3213,scan
+9206,Elixir of Greater Strength,2027-01-02T18:15:36Z,5945,1097,scan
+12803,Living Essence,2027-01-02T18:15:36Z,63499,416,scan
+13423,Stonescale Oil,2027-01-02T18:15:36Z,160,1946,scan
+13442,Mighty Rage Potion,2027-01-02T18:15:36Z,8940,512,scan
+13444,Major Mana Potion,2027-01-02T18:15:36Z,11151,602,scan
+13446,Major Healing Potion,2027-01-02T18:15:36Z,3042,1360,scan
+13452,Elixir of the Mongoose,2027-01-02T18:15:36Z,5500,4679,scan
+13453,Elixir of Brute Force,2027-01-02T18:15:36Z,12527,227,scan
+13454,Greater Arcane Elixir,2027-01-02T18:15:36Z,9899,1434,scan
+13456,Greater Frost Protection Potion,2027-01-02T18:15:36Z,7084,2163,scan
+13457,Greater Fire Protection Potion,2027-01-02T18:15:36Z,6899,913,scan
+13458,Greater Nature Protection Potion,2027-01-02T18:15:36Z,21899,334,scan
+13459,Greater Shadow Protection Potion,2027-01-02T18:15:36Z,7061,505,scan
+13461,Greater Arcane Protection Potion,2027-01-02T18:15:36Z,7305,110,scan
+13463,Dreamfoil,2027-01-02T18:15:36Z,3961,10581,scan
+13464,Golden Sansam,2027-01-02T18:15:36Z,1700,2542,scan
+13465,Mountain Silversage,2027-01-02T18:15:36Z,471,4971,scan
+13466,Plaguebloom,2027-01-02T18:15:36Z,1690,10434,scan
+13467,Icecap,2027-01-02T18:15:36Z,1560,5290,scan
+13468,Black Lotus,2027-01-02T18:15:36Z,55941,1645,scan
+13506,Flask of Petrification,2027-01-02T18:15:36Z,84999,37,scan
+13510,Flask of the Titans,2027-01-02T18:15:36Z,164799,233,scan
+13511,Flask of Distilled Wisdom,2027-01-02T18:15:36Z,160015,347,scan
+13512,Flask of Supreme Power,2027-01-02T18:15:36Z,153035,75,scan
+13513,Flask of Chromatic Resistance,2027-01-02T18:15:36Z,122220,64,scan
+14343,Small Brilliant Shard,2027-01-02T18:15:36Z,9000,533,scan
+14344,Large Brilliant Shard,2027-01-02T18:15:36Z,23100,1039,scan
+16202,Lesser Eternal Essence,2027-01-02T18:15:36Z,11009,1413,scan
+16203,Greater Eternal Essence,2027-01-02T18:15:36Z,32000,1076,scan
+16204,Illusion Dust,2027-01-02T18:15:36Z,3824,5384,scan
+18256,Imbued Vial,2027-01-02T18:15:36Z,7499,46,scan
+19227,Ace of Beasts,2027-01-02T18:15:36Z,179979,14,scan
+19230,Two of Beasts,2027-01-02T18:15:36Z,250000,29,scan
+19231,Three of Beasts,2027-01-02T18:15:36Z,299500,13,scan
+19232,Four of Beasts,2027-01-02T18:15:36Z,339999,12,scan
+19233,Five of Beasts,2027-01-02T18:15:36Z,280000,9,scan
+19234,Six of Beasts,2027-01-02T18:15:36Z,360090,19,scan
+19235,Seven of Beasts,2027-01-02T18:15:36Z,369100,6,scan
+19236,Eight of Beasts,2027-01-02T18:15:36Z,299999,9,scan
+19258,Ace of Warlords,2027-01-02T18:15:36Z,640003,35,scan
+19259,Two of Warlords,2027-01-02T18:15:36Z,259000,26,scan
+19260,Three of Warlords,2027-01-02T18:15:36Z,289899,15,scan
+19261,Four of Warlords,2027-01-02T18:15:36Z,366666,8,scan
+19262,Five of Warlords,2027-01-02T18:15:36Z,330000,25,scan
+19263,Six of Warlords,2027-01-02T18:15:36Z,299999,23,scan
+19264,Seven of Warlords,2027-01-02T18:15:36Z,299999,15,scan
+19265,Eight of Warlords,2027-01-02T18:15:36Z,279599,21,scan
+19268,Ace of Elementals,2027-01-02T18:15:36Z,188900,45,scan
+19269,Two of Elementals,2027-01-02T18:15:36Z,680419,15,scan
+19270,Three of Elementals,2027-01-02T18:15:36Z,404999,20,scan
+19271,Four of Elementals,2027-01-02T18:15:36Z,442480,20,scan
+19272,Five of Elementals,2027-01-02T18:15:36Z,504900,21,scan
+19273,Six of Elementals,2027-01-02T18:15:36Z,590074,24,scan
+19274,Seven of Elementals,2027-01-02T18:15:36Z,739598,23,scan
+19275,Eight of Elementals,2027-01-02T18:15:36Z,1009000,9,scan
+19276,Ace of Portals,2027-01-02T18:15:36Z,13593,47,scan
+19278,Two of Portals,2027-01-02T18:15:36Z,27429,36,scan
+19279,Three of Portals,2027-01-02T18:15:36Z,25050,33,scan
+19280,Four of Portals,2027-01-02T18:15:36Z,100000,21,scan
+19281,Five of Portals,2027-01-02T18:15:36Z,25099,75,scan
+19282,Six of Portals,2027-01-02T18:15:36Z,28508,21,scan
+19283,Seven of Portals,2027-01-02T18:15:36Z,39947,45,scan
+19284,Eight of Portals,2027-01-02T18:15:36Z,27888,50,scan
+20725,Nexus Crystal,2027-01-02T18:15:36Z,479900,117,scan
+248821,Demonsage,2027-01-02T18:15:36Z,22600,1631,scan
+248822,Death Lotus,2027-01-02T18:15:36Z,4699,1073,scan
+248823,Marefoil,2027-01-02T18:15:36Z,20974,2331,scan
+249399,Frilled Lichen,2027-01-02T18:15:36Z,14057,1165,scan
+250328,Elixir of Cunning,2027-01-02T18:15:36Z,18570,589,scan
+250329,Elixir of the Phalanx,2027-01-02T18:15:36Z,6933,1895,scan
+250332,Cleric's Elixir,2027-01-02T18:15:36Z,7985,150,scan
+250333,Greater Cleric's Elixir,2027-01-02T18:15:36Z,4243,2020,scan
+250335,Elixir of Greater Fortitude,2027-01-02T18:15:36Z,4245,637,scan
+250336,Elixir of Wicked Regeneration,2027-01-02T18:15:36Z,9039,128,scan
+250337,Elixir of the Owl,2027-01-02T18:15:36Z,14400,1061,scan
+250338,Elixir of Sages,2027-01-02T18:15:36Z,17479,425,scan
+250341,Greater Mageblood Elixir,2027-01-02T18:15:36Z,6901,1383,scan
+250343,Elixir of Nature Power,2027-01-02T18:15:36Z,7840,137,scan
+250347,Elixir of Greater Spirit,2027-01-02T18:15:36Z,4313,86,scan
+250348,Elixir of the Whale,2027-01-02T18:15:36Z,13596,354,scan
+250350,Elixir of Ferocity,2027-01-02T18:15:36Z,11087,594,scan
+250351,Elixir of the Grizzly,2027-01-02T18:15:36Z,12396,1081,scan
+274030,Malleable Essence of Nature,2027-01-02T18:15:36Z,630020,221,scan
+274273,Flask of Natural Accuracy,2027-01-02T18:15:36Z,313099,89,scan
+274274,Flask of Natural Aggression,2027-01-02T18:15:36Z,471299,65,scan
+274275,Flask of Natural Precision,2027-01-02T18:15:36Z,343868,168,scan
+274276,Flask of Natural Swiftness,2027-01-02T18:15:36Z,435000,30,scan
